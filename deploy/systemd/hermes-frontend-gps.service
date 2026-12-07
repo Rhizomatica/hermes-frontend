@@ -10,6 +10,7 @@ Group=hermes
 WorkingDirectory=/opt/hermes-frontend/current/gps
 ExecStart=/usr/bin/node apps/hermes-gps/server.js
 EnvironmentFile=/etc/hermes-frontend/gps.env
+Environment=NODE_OPTIONS=--max-old-space-size=256
 Restart=on-failure
 RestartSec=5
 Nice=10
