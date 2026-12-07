@@ -213,8 +213,12 @@ Build-time (one artifact for every station):
 | `NEXT_PUBLIC_BASE_PATH` | empty | empty |
 | `NEXT_PUBLIC_ENABLE_CHAT` | `false` for first deploy | — |
 | `NEXT_PUBLIC_PMTILES_URL` | — | `/brazil.pmtiles` |
-| `NEXT_PUBLIC_APP_TIME_ZONE` | station timezone | station timezone |
+| `NEXT_PUBLIC_APP_TIME_ZONE` | `UTC` | `UTC` |
 | `GIT_COMMIT_HASH` | version stamp | version stamp |
+
+`NEXT_PUBLIC_APP_TIME_ZONE` is fixed to `UTC` in the shippable artifacts: it is a
+build-time value, so a per-station timezone would reintroduce a station-specific
+build. The apps render timestamps in the user's locale at runtime.
 
 Runtime (read by the Next server process):
 
@@ -226,7 +230,7 @@ Runtime (read by the Next server process):
 | `PORT` | `4100` / `4101` / `4102` |
 | `HOSTNAME` | `127.0.0.1` |
 | `NODE_ENV` | `production` |
-| `NODE_OPTIONS` | `--max-old-space-size=256` (tune after measurement) |
+| `NODE_OPTIONS` | `--max-old-space-size=256` (set in the systemd unit; tune there after measurement) |
 
 ### Cookies and sessions
 
@@ -257,8 +261,9 @@ One unit per app: `hermes-frontend-shell`, `hermes-frontend-gps`, and later
 - `ExecStart=/usr/bin/node apps/<app>/server.js`.
 - `EnvironmentFile=/etc/hermes-frontend/<app>.env`.
 - `Restart=on-failure`, `After=network-online.target`.
-- `NODE_OPTIONS=--max-old-space-size=256` from the start.
-- `Nice=10` and `CPUWeight=50` so radiod and the modem keep priority.
+- `NODE_OPTIONS=--max-old-space-size=256` in the unit from the start.
+- `Nice=10` and `CPUWeight=50` so radiod and the modem keep priority; confirm in
+  D9 that radiod's own priority is equal or higher.
 - Optional `MemoryHigh`/`MemoryMax` once the real footprint is measured.
 - No hard dependency on a specific radio controller unit name.
 
@@ -381,6 +386,8 @@ manual deploy.
 - `/opt/hermes-frontend/current` points to the installed release.
 - `/etc/hermes-frontend/<app>.env` contains only runtime variables.
 - A repeated install preserves `previous` and does not delete the GUI tree.
+- With `--enable`, the script refuses to start the units unless
+  `/api/v2/health` returns `200`.
 - `HERMES_FRONTEND_RELEASE_URL` is the primary artifact source; the installer
   downloads the assets and verifies their SHA256.
 - `HERMES_FRONTEND_ARTIFACTS` is supported as a local fallback for air-gapped
@@ -397,8 +404,10 @@ manual deploy.
   `apps/<pkg>/server.js` and `node_modules/`.
 - Runtime env files are written to `/etc/hermes-frontend/<app>.env` with the
   internal port (`4100`/`4101`/`4102`), `HERMES_API_URL=https://127.0.0.1:8080`,
-  the station-derived `HERMES_API_TLS_SERVERNAME`, `NODE_ENV=production`,
-  `HOSTNAME=127.0.0.1`, and `NODE_OPTIONS=--max-old-space-size=256`.
+  the station-derived `HERMES_API_TLS_SERVERNAME`, `NODE_ENV=production`, and
+  `HOSTNAME=127.0.0.1`.
+- `--enable` first checks `/api/v2/health` (200 required); on failure it installs
+  the files but leaves the units disabled, matching the installer task.
 - `current` is switched atomically with a temporary symlink; the prior target
   becomes `previous` and is preserved on repeated installs.
 - The script refuses paths under `/var/www/html`, so HERMES-GUI is never touched.
@@ -417,7 +426,8 @@ reboot check happen on the station in D8.
 
 **Acceptance**:
 - Units run as `hermes`, bind to `127.0.0.1`, and restart on failure.
-- `NODE_OPTIONS=--max-old-space-size=256`, `Nice=10`, and `CPUWeight=50` are set.
+- `NODE_OPTIONS=--max-old-space-size=256` is set in the units, with `Nice=10`
+  and `CPUWeight=50`.
 - `systemctl start hermes-frontend-shell hermes-frontend-gps` succeeds.
 - Apps survive `daemon-reload` and a station reboot.
 - Logs are available through `journalctl -u hermes-frontend-*`.
@@ -427,7 +437,7 @@ reboot check happen on the station in D8.
   `User=hermes`, `WorkingDirectory=/opt/hermes-frontend/current/<app>`,
   `ExecStart=/usr/bin/node apps/<pkg>/server.js`, and
   `EnvironmentFile=/etc/hermes-frontend/<app>.env` (which sets
-  `HOSTNAME=127.0.0.1`, `PORT`, and `NODE_OPTIONS`).
+  `HOSTNAME=127.0.0.1` and `PORT`), and `Environment=NODE_OPTIONS=...`.
 - `Restart=on-failure`, `RestartSec=5`, `Nice=10`, `CPUWeight=50`,
   `LimitNOFILE=65536`, and `WantedBy=multi-user.target`.
 - The chat unit carries a `ConditionPathExists` guard so it stays inert until
@@ -595,7 +605,8 @@ no Mercury test is running. The GUI must remain available throughout.
 **System**:
 - [ ] Both units start on reboot.
 - [ ] Memory use stays within the 1.8 GB station budget.
-- [ ] Next does not starve radiod or the modem under load.
+- [ ] Next does not starve radiod or the modem under load; radiod's unit priority
+  (`CPUWeight`/`Nice`) is equal or higher than the frontend's.
 - [ ] `journalctl` shows no TLS or proxy errors.
 - [ ] Re-running the deploy is idempotent and `previous` is usable.
 
