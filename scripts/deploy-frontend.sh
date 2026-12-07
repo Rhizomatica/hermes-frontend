@@ -68,6 +68,7 @@ Environment:
   HERMES_FRONTEND_ARTIFACTS         local fallback for air-gapped stations
   HERMES_FRONTEND_APPS              default "shell gps"
   HERMES_FRONTEND_STATION           daemon TLS server name
+  HERMES_FRONTEND_HEALTH_URL        default https://<station>:8080/api/v2/health
   HERMES_FRONTEND_ENABLE            true to enable/start the units
 EOF
 }
@@ -108,6 +109,15 @@ if [ -z "$STATION" ]; then
   STATION="$(hostname -f 2>/dev/null || true)"
 fi
 [ -n "$STATION" ] || die "station name unavailable; pass --station or set HERMES_FRONTEND_STATION"
+
+# radiod only exposes /api/v2 when it is built with its Go API (Go 1.27).
+# Enabling the units on a radiod without it leaves the apps answering 404.
+HEALTH_URL="${HERMES_FRONTEND_HEALTH_URL:-https://$STATION:8080/api/v2/health}"
+radiod_api_ok() {
+  command -v curl >/dev/null 2>&1 || return 1
+  curl -fsS --max-time 5 --resolve "$STATION:8080:127.0.0.1" "$HEALTH_URL" \
+    >/dev/null 2>&1
+}
 
 DEFAULT_ROOT="/opt/hermes-frontend"
 DEFAULT_ETC="/etc/hermes-frontend"
@@ -217,7 +227,6 @@ HERMES_API_TLS_SERVERNAME=$STATION
 NODE_ENV=production
 HOSTNAME=127.0.0.1
 PORT=$port
-NODE_OPTIONS=--max-old-space-size=256
 EOF
 done
 
@@ -303,6 +312,13 @@ ln -sfn "$RELEASE_DIR" "$ROOT/.current.tmp"
 mv -Tf "$ROOT/.current.tmp" "$ROOT/current"
 
 echo "==> current -> $RELEASE_DIR"
+
+if [ "$ENABLE" = true ] && ! radiod_api_ok; then
+  echo "==> WARNING: $HEALTH_URL did not return 200." >&2
+  echo "==> radiod may lack the Go API; installing the files but not enabling the units." >&2
+  echo "==> Fix radiod or set HERMES_FRONTEND_HEALTH_URL, then enable the units manually." >&2
+  ENABLE=false
+fi
 
 if [ "$(id -u)" -eq 0 ] && command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   systemctl daemon-reload
