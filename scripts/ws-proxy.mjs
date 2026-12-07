@@ -15,7 +15,7 @@
  * `NEXT_PUBLIC_WS_URL` at it (e.g. ws://localhost:8082/api/v2/ws).
  *
  * Usage:
- *   WS_PROXY_PORT=8082 HERMES_API_URL=http://10.70.96.19:8080/ node scripts/ws-proxy.mjs
+ *   WS_PROXY_PORT=8082 HERMES_API_URL=http://192.0.2.10:8080/ node scripts/ws-proxy.mjs
  */
 import http from 'node:http';
 import { config as loadEnv } from 'dotenv';

@@ -32,11 +32,12 @@ npm run dev:chat     # Chat only (port 4002)
 When the station that runs `hermes-radio-daemon` is reachable over the VPN, point
 the frontend directly at its API. The daemon listens on `8080` and serves HTTPS
 with a certificate for `*.hermes.radio`, so use a certificate name even when the
-URL contains an IP address:
+URL contains an IP address. Replace `192.0.2.10` (a documentation address) and
+`<station>` with your station:
 
 ```env
-HERMES_API_URL=https://10.70.96.210:8080/
-HERMES_API_TLS_SERVERNAME=caldono.hermes.radio
+HERMES_API_URL=https://192.0.2.10:8080/
+HERMES_API_TLS_SERVERNAME=<station>.hermes.radio
 NEXT_PUBLIC_WS_URL=ws://localhost:8082/api/v2/ws
 ```
 
@@ -54,8 +55,8 @@ npm run dev:all
 Verify the daemon is reachable before logging in:
 
 ```bash
-curl --resolve caldono.hermes.radio:8080:10.70.96.210 \
-  https://caldono.hermes.radio:8080/api/v2/health
+curl --resolve <station>.hermes.radio:8080:192.0.2.10 \
+  https://<station>.hermes.radio:8080/api/v2/health
 ```
 
 Use `/api/v2/health`, not `/api/v2/system`: the deployed daemon does not expose
@@ -77,7 +78,7 @@ npm run lint         # ESLint
 
 ```bash
 ./scripts/build-arm64.sh hermes-shell
-./scripts/deploy-sbitx.sh hermes-shell 10.70.96.5
+./scripts/deploy-sbitx.sh hermes-shell 192.0.2.10
 ./scripts/rollback-sbitx.sh hermes-shell
 ```
 
