@@ -38,13 +38,25 @@ export function appUrl(app: HermesApp, path = '/'): string | null {
 }
 
 /**
- * Same-origin WebSocket endpoint proxied by nginx on each app's port.
- * Uses `wss:` on HTTPS pages and `ws:` on HTTP (local development).
- * Returns null on the server.
+ * WebSocket endpoint for the station API.
+ *
+ * In production nginx proxies the same-origin `/ws` path on each app's port,
+ * which is derived from `location` at runtime so one build serves every
+ * station. In local development `next dev` does not proxy WebSocket upgrades,
+ * so `NEXT_PUBLIC_WS_URL` points at `scripts/ws-proxy.mjs` instead (see
+ * `.env.example`); it is read only in development builds so a station
+ * artifact never bakes in a localhost URL.
+ *
+ * Uses `wss:` on HTTPS pages and `ws:` on HTTP. Returns null on the server.
  */
 export function wsUrl(): string | null {
   const location = browserLocation();
   if (!location) return null;
+
+  const configured =
+    process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_WS_URL?.trim() : undefined;
+  if (configured) return configured;
+
   const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${location.host}/ws`;
 }
