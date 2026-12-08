@@ -75,19 +75,18 @@ jobs:
         with:
           path: ./artifacts
 
-      - name: Deploy to staging sBitx
+      - name: Deploy to staging sBitx (placeholder)
         run: |
-          echo "Deploying to staging sBitx..."
-          echo "This step requires:"
+          echo "Automated deploy is not implemented yet; use scripts/deploy-frontend.sh."
+          echo "This step will require:"
           echo "  1. SSH key configured in GitHub Secrets (SBITX_STAGING_SSH_KEY)"
           echo "  2. Staging sBitx hostname in GitHub Secrets (SBITX_STAGING_HOST)"
-          echo "  3. systemd service files on the sBitx: hermes-shell, hermes-gps, hermes-chat"
+          echo "  3. A radiod with the Go API, i.e. /api/v2/health returns 200"
           echo ""
-          echo "Deploy command (uncomment when secrets are configured):"
-          echo "# for app in hermes-shell hermes-gps hermes-chat-final; do"
-          echo "#   scp artifacts/\${app}-arm64/*.tar.gz \${SBITX_STAGING_HOST}:/opt/hermes/"
-          echo "#   ssh \${SBITX_STAGING_HOST} 'cd /opt/hermes && tar -xzf \${app}.tar.gz && systemctl restart hermes-\${app}'"
-          echo "# done"
+          echo "Intended contract:"
+          echo "# scripts/deploy-frontend.sh --version <v> --apps \"shell gps\" \\"
+          echo "#   --release-url <asset-url> --station <station> --enable"
+          echo "# Installs under /opt/hermes-frontend with hermes-frontend-<app>.service."
 
   deploy-production:
     name: Deploy to Production sBitx
@@ -101,15 +100,15 @@ jobs:
         with:
           path: ./artifacts
 
-      - name: Deploy to production
+      - name: Deploy to production (placeholder)
         run: |
-          echo "Deploying to production sBitx..."
-          echo "This step requires:"
+          echo "Automated deploy is not implemented yet; use scripts/deploy-frontend.sh."
+          echo "This step will require:"
           echo "  1. SSH key configured in GitHub Secrets (SBITX_PROD_SSH_KEY)"
           echo "  2. Production sBitx hostname in GitHub Secrets (SBITX_PROD_HOST)"
+          echo "  3. A radiod with the Go API, i.e. /api/v2/health returns 200"
           echo ""
-          echo "Deploy command (uncomment when secrets are configured):"
-          echo "# for app in hermes-shell hermes-gps hermes-chat-final; do"
-          echo "#   scp artifacts/\${app}-arm64/*.tar.gz \${SBITX_PROD_HOST}:/opt/hermes/"
-          echo "#   ssh \${SBITX_PROD_HOST} 'cd /opt/hermes && tar -xzf \${app}.tar.gz && systemctl restart hermes-\${app}'"
-          echo "# done"
+          echo "Intended contract:"
+          echo "# scripts/deploy-frontend.sh --version <v> --apps \"shell gps\" \\"
+          echo "#   --release-url <asset-url> --station <station> --enable"
+          echo "# Installs under /opt/hermes-frontend with hermes-frontend-<app>.service."
