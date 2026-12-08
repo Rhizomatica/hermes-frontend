@@ -13,7 +13,8 @@
 | **Phase 1**: Shell, Foundation & Login | Weeks 1–2 | Login working. 3 apps scaffolded. Auth shared. Design system configured for sBitx. CI/CD pipeline active. | 17 tasks | ⏳ Ready |
 | **Phase 2**: GPS Application | Weeks 3–5 | Offline map. Real-time GPS tracking via radio-daemon WS. Breadcrumb trail. Tile download. | 12 tasks | 📋 Planned |
 | **Phase 3**: Chat Application | Weeks 6–9 | Full messaging. Offline queue. File uploads. Encrypted messages. Radio info dashboard. | 17 tasks | 📋 Planned |
-| **Total** | **9 weeks** | Both apps production-ready on sBitx | **46 tasks** | |
+| **Phase 4**: Remote Radio App | Weeks 10–14 | Voice operation over WebRTC: tune, mode, profiles, PTT, RX/TX audio, core rig controls, meters, spectrum. One responsive app for sBitx, PC and mobile. | 22 tasks | 📋 Planned |
+| **Total** | **14 weeks** | All apps production-ready on sBitx | **68 tasks** | |
 
 ---
 
