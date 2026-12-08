@@ -21,11 +21,18 @@ nginx: / → shell  /gps → gps  /chat → chat
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev          # All three apps
+npm run dev:all      # All three apps + the WebSocket proxy (needed for login)
 npm run dev:shell    # Shell only (port 4000)
 npm run dev:gps      # GPS only (port 4001)
 npm run dev:chat     # Chat only (port 4002)
+npm run ws:proxy     # WebSocket proxy only (port 8082)
 ```
+
+`next dev` does not proxy WebSocket upgrades, so the browser connects to
+`scripts/ws-proxy.mjs` (via `NEXT_PUBLIC_WS_URL` in `.env.local`) instead of
+the same-origin `/ws`. Start the proxy alongside the apps — `npm run dev:all`
+does both. The per-app commands above do not start it; run `npm run ws:proxy`
+in another terminal if you use one of them.
 
 ## Developing against a remote station (direct over VPN)
 
