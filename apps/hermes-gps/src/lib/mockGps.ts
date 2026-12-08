@@ -45,7 +45,7 @@ export function mockGps(): Gps {
  * A breadcrumb trail simulating recent movement toward the base position.
  *
  * Returned oldest-first (index 0 = oldest), matching the ordering of
- * hermes-radio-daemon's `GET /api/v2/gps/trip` (`GpsPoint[]`).
+ * hermes-radio-daemon's `GET /api/v2/gps/track` (`GpsPoint[]`).
  */
 export function mockHistory(): GpsPoint[] {
   const now = Date.now();
@@ -141,11 +141,35 @@ export function mockTripPoints(tripId: number): TripPoints {
 
 /**
  * The trip returned by `POST /api/v2/gps/trip/close`: the trip that was just
- * closed (now with an `ended_at` timestamp).
+ * closed (now with an `ended_at` timestamp). Mutates the mock list so a
+ * subsequent `mockTrips()` reflects the closed state. Returns null when no
+ * trip is open, matching the daemon's 409 reply.
  */
-export function mockClosedTrip(): Trip {
-  const open = TRIPS.find((t) => t.ended_at == null) ?? TRIPS[0];
-  return { ...open, ended_at: new Date().toISOString() };
+export function mockClosedTrip(): Trip | null {
+  const open = TRIPS.find((t) => t.ended_at == null);
+  if (!open) return null;
+
+  open.ended_at = new Date().toISOString();
+  return { ...open };
+}
+
+/**
+ * The trip returned by `POST /api/v2/gps/trip/open`: a new open trip over the
+ * track. Returns null when a trip is already open, matching the daemon's 409
+ * reply.
+ */
+export function mockOpenTrip(name: string): Trip | null {
+  if (TRIPS.some((t) => t.ended_at == null)) return null;
+
+  const trip: Trip = {
+    id: Math.max(...TRIPS.map((t) => t.id)) + 1,
+    name,
+    started_at: new Date().toISOString(),
+    ended_at: null,
+    point_count: 0,
+  };
+  TRIPS.unshift(trip);
+  return { ...trip };
 }
 
 /** Number of mock recorded position files. */

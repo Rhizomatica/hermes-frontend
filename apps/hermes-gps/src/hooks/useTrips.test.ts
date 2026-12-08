@@ -22,6 +22,9 @@ function installMockFetch() {
   const mock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? 'GET';
+    if (url.includes('/trip/open')) {
+      return jsonResponse({ ...tripFixture, name: 'Field day' });
+    }
     if (url.includes('/trip/close')) {
       return jsonResponse({ ...tripFixture, ended_at: '2026-08-12T12:00:00Z' });
     }
@@ -88,6 +91,28 @@ describe('useTrips', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/gps/trip/close',
       expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('opens a named trip and refreshes the list', async () => {
+    const fetchMock = installMockFetch();
+
+    const { result } = renderHook(() => useTrips());
+    await waitFor(() => expect(result.current.trips).toHaveLength(2));
+
+    let opened = false;
+    await act(async () => {
+      opened = await result.current.openTrip('Field day');
+    });
+
+    expect(opened).toBe(true);
+    expect(result.current.opening).toBe(false);
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/gps/trip/open',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ name: 'Field day' }),
+      }),
     );
   });
 

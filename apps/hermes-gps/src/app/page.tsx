@@ -58,7 +58,7 @@ export default function GpsPage() {
 
   // Append new live positions to the breadcrumb history
   const prevTimestampRef = useRef<string | null>(null);
-  const SHELL_URL = process.env.NEXT_PUBLIC_SHELL_URL ?? 'localhost:4000';
+  const SHELL_URL = process.env.NEXT_PUBLIC_SHELL_URL ?? 'http://localhost:4000';
 
   useEffect(() => {
     if (
@@ -115,7 +115,7 @@ export default function GpsPage() {
 
         {/* Back link overlay */}
         <Link
-          href={{ pathname: SHELL_URL }}
+          href={SHELL_URL}
           className="inline-flex left-4 top-4 z-10 rounded-lg bg-background/80 px-3 py-2 text-sm text-blue-500 backdrop-blur-sm"
           aria-label={tc('backToHermes')}>
           <ChevronLeft/>{tc('backToHermes')}

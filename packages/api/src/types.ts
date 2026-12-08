@@ -71,7 +71,8 @@ export interface Gps {
 
 /**
  * A single recorded position (breadcrumb point), as listed by
- * `GET /api/v2/gps/trip` (`GpsPoint` in api-rest.yaml).
+ * `GET /api/v2/gps/track` and `GET /api/v2/gps/trip`
+ * (`GpsPoint` in api-rest.yaml).
  */
 export interface GpsPoint {
   at: string;

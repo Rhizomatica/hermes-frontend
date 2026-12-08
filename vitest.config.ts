@@ -21,6 +21,7 @@ export default defineConfig({
       // so a single global `@/` alias cannot point at more than one app. Map the
       // specific `@/*` imports exercised by unit tests to their real locations.
       '@/lib/gpsCache': resolve(__dirname, 'apps/hermes-gps/src/lib/gpsCache'),
+      '@/hooks/useTrips': resolve(__dirname, 'apps/hermes-gps/src/hooks/useTrips'),
       '@/components/InfoList': resolve(__dirname, 'apps/hermes-shell/src/components/InfoList'),
       '@/hooks/useRadioStatus': resolve(__dirname, 'apps/hermes-shell/src/hooks/useRadioStatus'),
       '@/hooks/useStationInfo': resolve(__dirname, 'apps/hermes-shell/src/hooks/useStationInfo'),

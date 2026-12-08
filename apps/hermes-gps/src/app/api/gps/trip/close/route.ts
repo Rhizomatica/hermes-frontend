@@ -16,7 +16,14 @@ import { mockClosedTrip } from '@/lib/mockGps';
 export async function POST(request: NextRequest) {
   try {
     if (process.env.NEXT_PUBLIC_MOCK_GPS === 'true') {
-      return NextResponse.json(mockClosedTrip(), { status: 200 });
+      const closed = mockClosedTrip();
+      if (!closed) {
+        return NextResponse.json(
+          { code: 'no_open_trip', message: 'No trip is open' },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json(closed, { status: 200 });
     }
 
     const cookie = request.headers.get('cookie') ?? undefined;

@@ -7,7 +7,7 @@ import type { GpsPoint } from '@hermes/api';
  * ServerState<T> for GPS position history.
  *
  * Fetches historical GPS positions from GET /api/gps/history (which proxies
- * hermes-radio-daemon `GET /api/v2/gps/trip`) and appends new positions as
+ * hermes-radio-daemon `GET /api/v2/gps/track`) and appends new positions as
  * they arrive via a callback.
  */
 export interface GpsHistoryState {

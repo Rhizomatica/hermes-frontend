@@ -66,10 +66,25 @@ jobs:
       - run: npx turbo build --filter=${{ matrix.app }}
       - name: Verify standalone output exists
         run: test -d apps/${{ matrix.app }}/.next/standalone
+      - name: Smoke-test standalone server
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          PORT=3100 node .next/standalone/apps/${{ matrix.app }}/server.js &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for _ in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null http://localhost:3100/; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "standalone server did not answer on :3100" >&2
+          exit 1
 
   e2e:
     name: E2E Tests
-    needs: [build-verify]
+    # Playwright's webServer starts the dev server, so e2e neither needs nor
+    # reuses the production builds from build-verify.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

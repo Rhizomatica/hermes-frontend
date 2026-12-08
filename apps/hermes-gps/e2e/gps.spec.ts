@@ -69,13 +69,45 @@ test.describe('GPS Main Page', () => {
     await expect(mapContainer).toBeVisible({ timeout: 10_000 });
   });
 
-  test('shows the position panel once the page is ready', async ({ page }) => {
+  test('shows placeholder coordinates until a fix arrives', async ({ page }) => {
+    // The daemon is unavailable, so there is no position to show.
+    await page.route('**/api/gps', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'GPS service unavailable' }),
+      }),
+    );
+
     await page.goto(GPS_URL);
 
-    // The panel renders whether or not a fix is available.
+    // The panel renders the coordinate buttons with a placeholder, and the
+    // page surfaces the failed fetch rather than silently showing a stale fix.
     const copyLat = page.getByRole('button', { name: /copy latitude/i });
-    const noPosition = page.getByText(/waiting for gps position/i);
-    await expect(copyLat.or(noPosition).first()).toBeVisible({ timeout: 10_000 });
+    await expect(copyLat).toBeVisible({ timeout: 10_000 });
+    await expect(copyLat).toContainText('—');
+    await expect(page.getByRole('button', { name: /copy longitude/i })).toContainText('—');
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
+  });
+
+  test('shows the position returned by the GPS API', async ({ page }) => {
+    await page.route('**/api/gps', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(GPS_RESPONSE),
+      }),
+    );
+
+    await page.goto(GPS_URL);
+
+    await expect(page.getByRole('button', { name: /copy latitude/i })).toContainText(
+      '-23.450000',
+      { timeout: 10_000 },
+    );
+    await expect(page.getByRole('button', { name: /copy longitude/i })).toContainText(
+      '-46.780000',
+    );
   });
 
   test('back link navigates to shell home', async ({ page }) => {
@@ -83,7 +115,8 @@ test.describe('GPS Main Page', () => {
 
     const backLink = page.getByRole('link', { name: /^back$/i });
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute('href', /4000/);
+    // The default shell URL includes its scheme, so the browser can navigate.
+    await expect(backLink).toHaveAttribute('href', /^http:\/\/localhost:4000\/?$/);
   });
 
   test('refresh button is present and clickable', async ({ page }) => {
