@@ -66,15 +66,33 @@ jobs:
       - run: npx turbo build --filter=${{ matrix.app }}
       - name: Verify standalone output exists
         run: test -d apps/${{ matrix.app }}/.next/standalone
+      - name: Smoke-test standalone server
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          PORT=3100 node .next/standalone/apps/${{ matrix.app }}/server.js &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for _ in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null http://localhost:3100/; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "standalone server did not answer on :3100" >&2
+          exit 1
 
   e2e:
     name: E2E Tests
-    needs: [build-verify]
+    # E2E builds and runs the app it tests, so it does not wait on build-verify.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       matrix:
-        app: [hermes-shell]
+        include:
+          - app: hermes-shell
+            port: 3000
+          - app: hermes-gps
+            port: 4001
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,15 +103,15 @@ jobs:
       - run: npx turbo build --filter=${{ matrix.app }}
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-      - name: Start app in background
+      - name: Start standalone app
         run: |
           cd apps/${{ matrix.app }}
           mkdir -p .next/standalone/apps/${{ matrix.app }}/.next
           cp -r .next/static .next/standalone/apps/${{ matrix.app }}/.next/static
           cp -r public .next/standalone/apps/${{ matrix.app }}/public
-          node .next/standalone/apps/${{ matrix.app }}/server.js &
+          PORT=${{ matrix.port }} node .next/standalone/apps/${{ matrix.app }}/server.js &
           sleep 5
-          curl --retry 10 --retry-delay 2 --retry-connrefused http://localhost:3000
+          curl --retry 10 --retry-delay 2 --retry-connrefused http://localhost:${{ matrix.port }}
       - name: Run Playwright E2E
         run: npx playwright test --project=chromium
         working-directory: apps/${{ matrix.app }}

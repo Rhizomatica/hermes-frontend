@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import type { GpsPoint, HermesRole, Trip } from '@hermes/api';
 import { useTrips } from '@/hooks/useTrips';
 import { ConfirmDialog, ErrorBanner, InlineSpinner, LoadingSpinner } from '@hermes/ui';
-import { ChevronRight, Clock, MapPin, X } from 'lucide-react';
+import { ChevronRight, Clock, MapPin, Plus, X } from 'lucide-react';
 
 export interface TripsPanelProps {
   /** Close the panel. */
@@ -32,7 +32,8 @@ function formatWhen(iso: string): string {
 
 /**
  * Slide-over panel listing the station's recorded GPS trips. Selecting a trip
- * shows its breadcrumb on the map; operators can close the open trip.
+ * shows its breadcrumb on the map; operators can open a named trip or close
+ * the open one.
  *
  * @example
  * <TripsPanel
@@ -51,12 +52,26 @@ export default function TripsPanel({
   const t = useTranslations('gps');
   const trips = useTrips();
   const [confirmClose, setConfirmClose] = useState(false);
+  const [showOpenForm, setShowOpenForm] = useState(false);
+  const [tripName, setTripName] = useState('');
 
-  const canClose = role === 'operator' || role === 'admin';
+  const canOpen = role === 'operator' || role === 'admin';
 
   async function handleSelect(trip: Trip) {
     const points = await trips.selectTrip(trip);
     onViewTrip(points);
+  }
+
+  async function handleOpenTrip(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = tripName.trim();
+    if (!name) return;
+
+    const opened = await trips.openTrip(name);
+    if (opened) {
+      setTripName('');
+      setShowOpenForm(false);
+    }
   }
 
   async function handleCloseCurrent() {
@@ -88,7 +103,7 @@ export default function TripsPanel({
           </button>
         </header>
 
-        {canClose && trips.currentTrip && (
+        {canOpen && trips.currentTrip && (
           <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <button
               onClick={() => setConfirmClose(true)}
@@ -103,6 +118,59 @@ export default function TripsPanel({
               )}
               {t('tripsCloseCurrent')}
             </button>
+          </div>
+        )}
+
+        {canOpen && !trips.currentTrip && (
+          <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+            {showOpenForm ? (
+              <form onSubmit={(event) => void handleOpenTrip(event)} className="flex flex-col gap-2">
+                <label htmlFor="trip-name" className="text-xs font-medium text-foreground/70">
+                  {t('tripsOpenTripName')}
+                </label>
+                <input
+                  id="trip-name"
+                  value={tripName}
+                  onChange={(event) => setTripName(event.target.value)}
+                  maxLength={64}
+                  required
+                  placeholder={t('tripsOpenTripNamePlaceholder')}
+                  className="rounded-lg border border-gray-300 bg-background px-3 py-2 text-sm dark:border-gray-600"
+                  style={{ minHeight: '44px' }}
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={trips.opening || !tripName.trim()}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
+                    style={{ minHeight: '44px' }}
+                  >
+                    {trips.opening && <InlineSpinner label={t('tripsOpenTripAction')} />}
+                    {t('tripsOpenTripAction')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowOpenForm(false);
+                      setTripName('');
+                    }}
+                    className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium dark:bg-gray-700"
+                    style={{ minHeight: '44px' }}
+                  >
+                    {t('tripsCancel')}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                onClick={() => setShowOpenForm(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600"
+                style={{ minHeight: '44px' }}
+              >
+                <Plus className="h-4 w-4" />
+                {t('tripsOpenTrip')}
+              </button>
+            )}
           </div>
         )}
 
@@ -132,6 +200,15 @@ export default function TripsPanel({
               {trips.trips.map((trip) => {
                 const isCurrent = trip.ended_at == null;
                 const isSelected = trips.selectedTrip?.id === trip.id;
+                // Older daemons send no name; fall back to the start time.
+                const title = trip.name || formatWhen(trip.started_at);
+                const subtitle = [
+                  formatWhen(trip.started_at),
+                  isCurrent
+                    ? t('tripsInProgress')
+                    : t('tripsEnded', { date: formatWhen(trip.ended_at ?? '') }),
+                  t('tripsPointCount', { count: trip.point_count ?? 0 }),
+                ].join(' · ');
                 return (
                   <li key={trip.id}>
                     <button
@@ -147,15 +224,17 @@ export default function TripsPanel({
                       <span className="flex min-w-0 items-center gap-2">
                         <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium">
-                            {formatWhen(trip.started_at)}
+                          <span
+                            className="block truncate text-sm font-medium"
+                            title={title}
+                          >
+                            {title}
                           </span>
-                          <span className="block truncate text-xs text-foreground/60">
-                            {isCurrent
-                              ? t('tripsInProgress')
-                              : t('tripsEnded', { date: formatWhen(trip.ended_at ?? '') })}
-                            {' · '}
-                            {t('tripsPointCount', { count: trip.point_count ?? 0 })}
+                          <span
+                            className="block truncate text-xs text-foreground/60"
+                            title={subtitle}
+                          >
+                            {subtitle}
                           </span>
                         </span>
                       </span>

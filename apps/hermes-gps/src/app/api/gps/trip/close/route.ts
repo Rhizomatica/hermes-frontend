@@ -7,17 +7,23 @@ import { mockClosedTrip } from '@/lib/mockGps';
  *
  * Closes the station's open trip via hermes-radio-daemon
  * `POST /api/v2/gps/trip/close` (operator role). The daemon sets `ended_at` on
- * the open trip and starts a new one; the closed trip is returned unchanged
- * from history.
+ * the open trip; closing a trip does not open a new one.
  *
  * @example
  * POST /api/gps/trip/close
- * → 200 { id, started_at, ended_at, point_count }
+ * → 200 { id, name, started_at, ended_at, point_count }
  */
 export async function POST(request: NextRequest) {
   try {
     if (process.env.NEXT_PUBLIC_MOCK_GPS === 'true') {
-      return NextResponse.json(mockClosedTrip(), { status: 200 });
+      const closed = mockClosedTrip();
+      if (!closed) {
+        return NextResponse.json(
+          { code: 'no_open_trip', message: 'No trip is open' },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json(closed, { status: 200 });
     }
 
     const cookie = request.headers.get('cookie') ?? undefined;

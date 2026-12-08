@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Playwright configuration for hermes-gps E2E tests.
  *
- * Runs against the GPS dev server on port 4001. Reuses an already-running
- * server locally; in CI it starts the server automatically.
+ * Runs against port 4001. Reuses an already-running server (CI starts the
+ * built standalone server there); otherwise it starts the dev server.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     url: 'http://localhost:4001',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: true,
     timeout: 120_000,
   },
 });

@@ -7,9 +7,9 @@ import type { GpsPoint, Trip, TripPoints, TripsResponse } from '@hermes/api';
  * ServerState<T> for the station's recorded GPS trips.
  *
  * Backs the trips panel: lists recorded trips (newest first), loads the
- * breadcrumb of a selected trip, and closes the open trip. All requests proxy
- * the hermes-radio-daemon `/api/v2/gps/trips*` endpoints through the app's
- * `/api/gps/*` routes.
+ * breadcrumb of a selected trip, and opens or closes the current trip. All
+ * requests proxy the hermes-radio-daemon `/api/v2/gps/trip*` endpoints through
+ * the app's `/api/gps/*` routes.
  */
 export interface TripsState {
   /** Recorded trips, newest first. */
@@ -32,12 +32,16 @@ export interface TripsState {
   error: string | null;
   /** A closeCurrentTrip request is in flight. */
   closing: boolean;
+  /** An openTrip request is in flight. */
+  opening: boolean;
   /** Reload the first page of trips. */
   refresh: () => Promise<void>;
   /** Load the next page of trips, when `nextCursor` is set. */
   loadMore: () => Promise<void>;
   /** Load a trip's breadcrumb points into `points` and resolve to them. */
   selectTrip: (trip: Trip) => Promise<GpsPoint[]>;
+  /** Open a named trip over the track. Resolves to success. */
+  openTrip: (name: string) => Promise<boolean>;
   /** Close the open trip. Resolves to success. */
   closeCurrentTrip: () => Promise<boolean>;
 }
@@ -50,7 +54,7 @@ function messageFrom(data: unknown, fallback: string): string {
 }
 
 /**
- * Hook to list, inspect, and close the station's recorded GPS trips.
+ * Hook to list, inspect, open and close the station's recorded GPS trips.
  *
  * @example
  * const trips = useTrips();
@@ -67,6 +71,7 @@ export function useTrips(): TripsState {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
+  const [opening, setOpening] = useState(false);
   const mountedRef = useRef(true);
 
   // Track mounted state (re-asserted on mount to survive StrictMode remounts).
@@ -175,6 +180,41 @@ export function useTrips(): TripsState {
     }
   }, []);
 
+  const openTrip = useCallback(
+    async (name: string) => {
+      setOpening(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/gps/trip/open', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (mountedRef.current) {
+            setError(messageFrom(data, 'Failed to open trip'));
+          }
+          return false;
+        }
+        if (mountedRef.current) {
+          setSelectedTrip(null);
+          setPoints([]);
+        }
+        await refresh();
+        return true;
+      } catch (err) {
+        if (mountedRef.current) {
+          setError(err instanceof Error ? err.message : 'Failed to open trip');
+        }
+        return false;
+      } finally {
+        if (mountedRef.current) setOpening(false);
+      }
+    },
+    [refresh],
+  );
+
   const closeCurrentTrip = useCallback(async () => {
     setClosing(true);
     setError(null);
@@ -224,9 +264,11 @@ export function useTrips(): TripsState {
     loadingMore,
     error,
     closing,
+    opening,
     refresh,
     loadMore,
     selectTrip,
+    openTrip,
     closeCurrentTrip,
   };
 }
