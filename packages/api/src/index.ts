@@ -1,5 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
+import { buildRequestOptions } from './requestOptions';
 
 function getBase(): string {
   const url = process.env.HERMES_API_URL ?? 'http://localhost:8080';
@@ -49,19 +50,18 @@ function hermesRequest(
     const transport = isHttps ? https : http;
 
     const req = transport.request(
-      {
-        hostname: url.hostname,
-        port: url.port || (isHttps ? 443 : 80),
-        path: url.pathname + url.search,
-        method,
-        headers,
-      },
+      buildRequestOptions(url, method, headers),
       (res) => {
         let raw = '';
         res.on('data', (chunk: string) => { raw += chunk; });
         res.on('end', () => {
+          const status = res.statusCode ?? 200;
+          if (raw.trim() === '') {
+            resolve({ data: null, status });
+            return;
+          }
           try {
-            resolve({ data: JSON.parse(raw), status: res.statusCode ?? 200 });
+            resolve({ data: JSON.parse(raw), status });
           } catch {
             resolve({ data: { message: 'Invalid API response', raw: raw.slice(0, 400) }, status: 502 });
           }
@@ -101,6 +101,11 @@ export type {
   Station,
   HermesUser,
   HermesRole,
+  UserPage,
+  UserCreate,
+  UserPatch,
+  PasswordChange,
+  Problem,
 } from './types';
 export { destArray, stationId, canonicalize } from './normalize';
 export { buildConversations, filterConversation } from './conversation';
@@ -113,6 +118,9 @@ export const hermesPost = (path: string, body: unknown, cookie?: string, authori
 
 export const hermesPatch = (path: string, body: unknown, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'PATCH', JSON.stringify(body), cookie, authorization);
+
+export const hermesPut = (path: string, body: unknown, cookie?: string, authorization?: string) =>
+  hermesRequest(path, 'PUT', JSON.stringify(body), cookie, authorization);
 
 export const hermesDelete = (path: string, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'DELETE', undefined, cookie, authorization);
@@ -158,13 +166,7 @@ export function hermesPostMultipart(
     };
 
     const req = transport.request(
-      {
-        hostname: url.hostname,
-        port: url.port || (isHttps ? 443 : 80),
-        path: url.pathname + url.search,
-        method: 'POST',
-        headers,
-      },
+      buildRequestOptions(url, 'POST', headers),
       (res) => {
         let raw = '';
         res.on('data', (chunk: string) => { raw += chunk; });
@@ -198,13 +200,7 @@ export function hermesGetBuffer(
   return new Promise((resolve) => {
     const extraHeaders: Record<string, string> = buildAuthHeaders(cookie);
     const req = transport.request(
-      {
-        hostname: url.hostname,
-        port: url.port || (isHttps ? 443 : 80),
-        path: url.pathname + url.search,
-        method: 'GET',
-        headers: { ...extraHeaders },
-      },
+      buildRequestOptions(url, 'GET', { ...extraHeaders }),
       (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (chunk: Buffer) => { chunks.push(chunk); });

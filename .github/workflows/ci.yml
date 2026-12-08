@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - run: npm run lint
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - run: npm test -- --coverage
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - run: npx turbo build --filter=${{ matrix.app }}
@@ -83,23 +83,35 @@ jobs:
 
   e2e:
     name: E2E Tests
-    # Playwright's webServer starts the dev server, so e2e neither needs nor
-    # reuses the production builds from build-verify.
+    # E2E builds and runs the app it tests, so it does not wait on build-verify.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       matrix:
-        app: [hermes-gps]
+        include:
+          - app: hermes-shell
+            port: 3000
+          - app: hermes-gps
+            port: 4001
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
-      - name: Install Playwright browser
+      - run: npx turbo build --filter=${{ matrix.app }}
+      - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-        working-directory: apps/${{ matrix.app }}
+      - name: Start standalone app
+        run: |
+          cd apps/${{ matrix.app }}
+          mkdir -p .next/standalone/apps/${{ matrix.app }}/.next
+          cp -r .next/static .next/standalone/apps/${{ matrix.app }}/.next/static
+          cp -r public .next/standalone/apps/${{ matrix.app }}/public
+          PORT=${{ matrix.port }} node .next/standalone/apps/${{ matrix.app }}/server.js &
+          sleep 5
+          curl --retry 10 --retry-delay 2 --retry-connrefused http://localhost:${{ matrix.port }}
       - name: Run Playwright E2E
         run: npx playwright test --project=chromium
         working-directory: apps/${{ matrix.app }}
@@ -118,7 +130,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.0
+          node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - run: npx turbo build

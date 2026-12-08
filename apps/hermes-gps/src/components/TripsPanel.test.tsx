@@ -38,6 +38,7 @@ vi.mock('next-intl', () => ({
 vi.mock('@hermes/ui', () => ({
   ConfirmDialog: () => null,
   ErrorBanner: ({ message }: { message: string }) => <div role="alert">{message}</div>,
+  InlineSpinner: ({ label }: { label?: string }) => <span>{label}</span>,
   LoadingSpinner: () => <div>loading</div>,
 }));
 
