@@ -90,26 +90,23 @@ Verified against the repositories and the read-only station review:
   to `hermes-radio-daemon` `/api/v2` and use their own `/api/auth/*` routes.
 - The real standalone layout is `apps/<app>/server.js` plus a sibling
   `node_modules/`; it is **not** a flat `server.js` at the release root.
-- The client currently builds cross-app URLs from `NEXT_PUBLIC_*_URL` at compile
-  time. That bakes one station per build; the review asks for runtime derivation
-  from `location` instead.
+- Cross-app and login URLs are derived from `location` at runtime
+  (`packages/shared-auth/src/appUrls.ts`), so one build serves every station.
 - `hermes-installer/tasks/frontend_setup.sh` exists but is **not wired into
   `installer.sh`**. It also has stale values: `hermes-gps-final`,
   `NEXT_PUBLIC_RADIO_DAEMON_WS_URL` (code reads `NEXT_PUBLIC_WS_URL`), and
   `HERMES_API_URL=https://<host>/api` (should be the daemon on `:8080`).
-- `scripts/deploy-sbitx.sh`, `scripts/rollback-sbitx.sh`, and the release workflow
-  assume `/opt/hermes/<app>` plus `hermes-<app>.service`. The installer creates
-  neither, so there is no agreed deployment contract. The workflow's staging and
-  production deploy jobs are still placeholders.
+- `scripts/deploy-sbitx.sh` and `scripts/rollback-sbitx.sh` assume
+  `/opt/hermes/<app>` plus `hermes-<app>.service`; the new contract is
+  `/opt/hermes-frontend` plus `hermes-frontend-<app>.service`, implemented in
+  `scripts/deploy-frontend.sh`. The release workflow's staging and production
+  deploy jobs are still placeholders.
 - The installer already clones other projects from GitHub, but an installed
   station may be air-gapped. Release downloads need a local-artifact fallback.
 - `ServiceWorkerRegistrator` registers `/sw.js` whenever the base path is empty
   and the environment is production. Only `hermes-shell/public/sw.js` exists;
   GPS and chat would request a missing file.
-- The shell always renders the Chat link. With chat not deployed, it will 404.
-- `apps/hermes-gps/src/app/page.tsx` uses
-  `href={{ pathname: NEXT_PUBLIC_SHELL_URL }}` and a default of
-  `'localhost:4000'`; this needs a plain absolute URL.
+- The shell hides the Chat card unless `NEXT_PUBLIC_ENABLE_CHAT=true`.
 
 Review facts (read-only):
 
@@ -691,6 +688,5 @@ only if a single origin becomes a hard requirement.
 
 - Confirm artifact delivery (GitHub Release vs local fallback).
 - Agree the maintenance window with the bench owners.
-- Confirm whether to deploy GPS given `HAS_GPS=false`, or shell only.
 - Plan the Node 24 fleet move and widen `engines` when it happens.
 - Keep the real station address and certificate name out of the repository.
