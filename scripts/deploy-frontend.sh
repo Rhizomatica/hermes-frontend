@@ -25,6 +25,7 @@ RUN_GROUP="${HERMES_FRONTEND_GROUP:-hermes}"
 GUI_ROOT="/var/www/html"
 
 VERSION=""
+ARCH="${HERMES_FRONTEND_ARCH:-}"
 APPS="${HERMES_FRONTEND_APPS:-shell gps}"
 ARTIFACTS="${HERMES_FRONTEND_ARTIFACTS:-}"
 RELEASE_URL="${HERMES_FRONTEND_RELEASE_URL:-}"
@@ -45,6 +46,8 @@ Usage: scripts/deploy-frontend.sh --version <version> [options]
 
 Options:
   --version <v>        Release version (matches the artifact names)
+  --arch <arch>        Station architecture, arm64 or amd64
+                       (default: dpkg --print-architecture)
   --apps "<list>"      Apps to install: shell gps chat (default: $HERMES_FRONTEND_APPS or "shell gps")
   --artifacts <dir>    Local artifact directory (air-gapped fallback)
   --release-url <url>  Base URL holding the release assets
@@ -67,6 +70,7 @@ Environment:
   HERMES_FRONTEND_RELEASE_URL       primary artifact source
   HERMES_FRONTEND_ARTIFACTS         local fallback for air-gapped stations
   HERMES_FRONTEND_APPS              default "shell gps"
+  HERMES_FRONTEND_ARCH              default dpkg --print-architecture
   HERMES_FRONTEND_STATION           daemon TLS server name
   HERMES_FRONTEND_HEALTH_URL        default https://<station>:8080/api/v2/health
   HERMES_FRONTEND_ENABLE            true to enable/start the units
@@ -78,6 +82,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --version) VERSION="${2:?--version requires a value}"; shift 2 ;;
+    --arch) ARCH="${2:?--arch requires a value}"; shift 2 ;;
     --apps) APPS="${2:?--apps requires a value}"; shift 2 ;;
     --artifacts) ARTIFACTS="${2:?--artifacts requires a value}"; shift 2 ;;
     --release-url) RELEASE_URL="${2:?--release-url requires a value}"; shift 2 ;;
@@ -91,6 +96,24 @@ done
 
 [ -n "$VERSION" ] || { usage >&2; die "--version is required"; }
 [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid version: $VERSION"
+
+# The release carries one tarball per app and architecture; pick the station's.
+if [ -z "$ARCH" ]; then
+  ARCH="$(dpkg --print-architecture 2>/dev/null || true)"
+fi
+if [ -z "$ARCH" ]; then
+  ARCH="$(uname -m 2>/dev/null || true)"
+  case "$ARCH" in
+    aarch64) ARCH=arm64 ;;
+    x86_64) ARCH=amd64 ;;
+  esac
+fi
+case "$ARCH" in
+  arm64|amd64) ;;
+  *) die "unsupported architecture: ${ARCH:-unknown} (use arm64 or amd64, or --arch)" ;;
+esac
+echo "==> Architecture: $ARCH"
+
 RELEASE_URL="${RELEASE_URL%/}"
 
 case "$ROOT" in
@@ -182,7 +205,7 @@ echo "==> Station:  $STATION"
 # ── 1. Fetch and verify every artifact before touching the install ───────────
 for app in $APPS; do
   pkg="$(app_pkg "$app")"
-  tarball="$pkg-$VERSION-arm64.tar.gz"
+  tarball="$pkg-$VERSION-$ARCH.tar.gz"
   sha_file="$tarball.sha256"
 
   if [ "$SOURCE_KIND" = remote ]; then
@@ -209,7 +232,7 @@ mkdir -p "$STAGE" "$ENV_STAGE"
 for app in $APPS; do
   pkg="$(app_pkg "$app")"
   port="$(app_port "$app")"
-  tarball="$pkg-$VERSION-arm64.tar.gz"
+  tarball="$pkg-$VERSION-$ARCH.tar.gz"
 
   echo "==> Extracting $tarball"
   mkdir -p "$STAGE/$app"

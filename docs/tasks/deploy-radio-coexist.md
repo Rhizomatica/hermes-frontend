@@ -351,13 +351,14 @@ stamp are build-time inputs.
 - `Dockerfile` — `ARG`/`ENV` for `NEXT_PUBLIC_BASE_PATH`,
   `NEXT_PUBLIC_ENABLE_CHAT`, `NEXT_PUBLIC_PMTILES_URL`,
   `NEXT_PUBLIC_APP_TIME_ZONE`, and `GIT_COMMIT_HASH`
-- `scripts/build-frontend-arm64.sh` — new script using the scratch `artifact`
-  stage and `--output type=local`
+- `scripts/build-frontend.sh` — new script using the scratch `artifact`
+  stage and `--output type=local`; `--arch` selects arm64 or amd64
 - `.github/workflows/release.yml` — publish the tarballs, `.sha256` files, and
   manifest as release assets
 
 **Acceptance**:
-- Produces `hermes-shell-*.tar.gz` and `hermes-gps-*.tar.gz` plus `.sha256`.
+- Produces `hermes-<app>-<version>-<arch>.tar.gz` plus `.sha256` for both
+  arm64 and amd64.
 - The manifest records the version and build time, not a station address.
 - The GitHub Release contains every asset the installer expects, including the
   `hermes-frontend-deploy-<version>.tar.gz` bundle with units, nginx templates,
@@ -508,7 +509,7 @@ task. Add it to `installer.sh` imports, `TASKS`, descriptions, and `run_task`.
 - The task runs after `webserver` and `hermesnet`, before `db` and `firstboot`.
 
 **Implementation**:
-- `scripts/build-frontend-arm64.sh` now publishes
+- `scripts/build-frontend.sh` now publishes
   `hermes-frontend-deploy-<version>.tar.gz` (units, nginx templates, and
   `scripts/deploy-frontend.sh`) plus its `.sha256`, so the installer does not
   clone or build anything on the station.
