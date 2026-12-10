@@ -98,17 +98,17 @@ breaking existing subscribers.
 
 ---
 
-### [ ] Task 4.1.4: Preserve command error codes in `sendCommand`
+### [x] Task 4.1.4: Preserve command error codes in `sendCommand`
 
 **Description**: The provider rejects with a plain `Error`, losing the
 daemon's `code` (`no_ptt`, `busy`, `rate_limited`, `tx_timeout`, ...). The
 radio UI needs the code to show the right recovery.
 
 **Acceptance Criteria**:
-- [ ] A `HermesCommandError` (or equivalent) carries `code`, `message` and the command id
-- [ ] Existing callers still receive an `Error` instance
-- [ ] PTT, rate limit and reconnect paths have tests for the code value
-- [ ] Exported from `@hermes/shared-auth`
+- [x] A `HermesCommandError` (or equivalent) carries `code`, `message` and the command id
+- [x] Existing callers still receive an `Error` instance
+- [x] PTT, rate limit and reconnect paths have tests for the code value
+- [x] Exported from `@hermes/shared-auth`
 
 **Files to Create/Edit**:
 - `packages/shared-auth/src/WebSocketProvider.tsx`
