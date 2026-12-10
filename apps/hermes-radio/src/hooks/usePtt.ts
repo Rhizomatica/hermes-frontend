@@ -1,0 +1,175 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { WebSocketState } from '@hermes/shared-auth';
+
+export interface PttError {
+  code: string;
+  message: string;
+}
+
+export type PttMode = 'hold' | 'latch';
+
+interface UsePttOptions {
+  send: (cmd: string, args?: unknown) => Promise<unknown>;
+  /** `radio.state.tx`, the daemon's confirmation. */
+  tx: boolean;
+  connectionState: WebSocketState;
+  /** False for readonly users or before radio state arrives. */
+  enabled?: boolean;
+  watchdogMs?: number;
+  /** How long to wait for `radio.state.tx` after a successful key. */
+  txConfirmMs?: number;
+}
+
+const RATE_LIMIT_COOLDOWN_S = 10;
+
+/**
+ * usePtt — hold-to-talk state machine with every release path from the
+ * contract plan (§6.3): pointer/capture handled by the button, plus window
+ * blur, tab hidden, pagehide, beforeunload, socket loss and a local watchdog.
+ *
+ * It never retries `rate_limited` and never re-keys after a reconnect.
+ */
+export function usePtt({
+  send,
+  tx,
+  connectionState,
+  enabled = true,
+  watchdogMs = 180_000,
+  txConfirmMs = 2_000,
+}: UsePttOptions) {
+  const [keyed, setKeyed] = useState(false);
+  const [latched, setLatched] = useState(false);
+  const [error, setError] = useState<PttError | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  const keyedRef = useRef(false);
+  // True from press() until release(): if the reply lands after the operator
+  // let go, we must unkey immediately instead of staying in TX.
+  const intentRef = useRef(false);
+
+  useEffect(() => {
+    keyedRef.current = keyed;
+  }, [keyed]);
+
+  const release = useCallback(
+    (options?: { send?: boolean }) => {
+      intentRef.current = false;
+      setLatched(false);
+      if (!keyedRef.current) return;
+      keyedRef.current = false;
+      setKeyed(false);
+      if (options?.send !== false) {
+        void send('radio.ptt', { on: false }).catch(() => {});
+      }
+    },
+    [send],
+  );
+
+  const press = useCallback(
+    async (mode: PttMode = 'hold') => {
+      if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current) return;
+
+      intentRef.current = true;
+      setError(null);
+
+      try {
+        await send('radio.ptt', { on: true });
+
+        if (!intentRef.current) {
+          // Released before the reply: unkey right away.
+          void send('radio.ptt', { on: false }).catch(() => {});
+          return;
+        }
+
+        keyedRef.current = true;
+        setKeyed(true);
+        setLatched(mode === 'latch');
+      } catch (e) {
+        intentRef.current = false;
+        keyedRef.current = false;
+        setKeyed(false);
+        setLatched(false);
+
+        const err = e as { code?: string; message?: string };
+        const code = err.code ?? 'unknown';
+        setError({ code, message: err.message ?? 'Could not key the transmitter.' });
+        if (code === 'rate_limited') setCooldown(RATE_LIMIT_COOLDOWN_S);
+      }
+    },
+    [cooldown, enabled, send],
+  );
+
+  const toggleLatch = useCallback(() => {
+    if (keyedRef.current) release();
+    else void press('latch');
+  }, [press, release]);
+
+  // Rate-limit cooldown: never retry automatically, just block until it ends.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1_000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  // Local watchdog.
+  useEffect(() => {
+    if (!keyed) return;
+    const timer = setTimeout(() => release(), watchdogMs);
+    return () => clearTimeout(timer);
+  }, [keyed, release, watchdogMs]);
+
+  // A successful key that never produces tx means the station did not key.
+  useEffect(() => {
+    if (!keyed || tx) return;
+    const timer = setTimeout(() => {
+      setError({ code: 'tx_not_confirmed', message: 'The station did not key.' });
+      release({ send: false });
+    }, txConfirmMs);
+    return () => clearTimeout(timer);
+  }, [keyed, tx, release, txConfirmMs]);
+
+  // Every non-pointer release path.
+  useEffect(() => {
+    if (!keyed) return;
+
+    const onBlur = () => release();
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') release();
+    };
+    const onPageHide = () => release();
+    const onBeforeUnload = () => release();
+
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [keyed, release]);
+
+  // Socket loss: stop local TX but do not send an unkey over a dead socket.
+  useEffect(() => {
+    if (keyed && connectionState !== 'connected') {
+      queueMicrotask(() => release({ send: false }));
+    }
+  }, [connectionState, keyed, release]);
+
+  return {
+    keyed,
+    latched,
+    error,
+    cooldown,
+    canTransmit: enabled && cooldown === 0,
+    press,
+    release,
+    toggleLatch,
+    clearError: () => setError(null),
+  };
+}
