@@ -5,6 +5,7 @@ import type { Gps, GpsEvent } from '@hermes/api';
 import { useWebSocket } from '@hermes/shared-auth';
 
 const POLL_INTERVAL_MS = 60_000;
+const MOCK_STORAGE_KEY = 'hermes-mock-gps';
 
 /**
  * useGpsPosition — the station's current position for the dashboard map card.
@@ -14,6 +15,31 @@ const POLL_INTERVAL_MS = 60_000;
  * card does not stay stale. Returns null until a position is available; the
  * card is hidden rather than showing an empty map.
  */
+/**
+ * Persist the dev preview flag so it survives the login redirect and later
+ * reloads. Visit `/?mockGps=1` once to enable it; `/?mockGps=0` clears it.
+ */
+function persistMockFlag(): void {
+  if (typeof window === 'undefined') return;
+  const flag = new URLSearchParams(window.location.search).get('mockGps');
+  if (flag !== '1' && flag !== '0') return;
+  try {
+    if (flag === '1') localStorage.setItem(MOCK_STORAGE_KEY, '1');
+    else localStorage.removeItem(MOCK_STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable in private/kiosk modes.
+  }
+}
+
+function mockGpsRequested(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(MOCK_STORAGE_KEY) === '1';
+  } catch {
+    return new URLSearchParams(window.location.search).get('mockGps') === '1';
+  }
+}
+
 export function useGpsPosition(): Gps | null {
   const { subscribe, connected } = useWebSocket();
   const [gps, setGps] = useState<Gps | null>(null);
@@ -21,9 +47,7 @@ export function useGpsPosition(): Gps | null {
 
   const refresh = useCallback(async () => {
     try {
-      const mock =
-        typeof window !== 'undefined' &&
-        new URLSearchParams(window.location.search).get('mockGps') === '1';
+      const mock = mockGpsRequested();
       const res = await fetch(mock ? '/api/gps?mockGps=1' : '/api/gps');
       if (!res.ok) return;
       const next = (await res.json()) as Gps;
@@ -31,6 +55,10 @@ export function useGpsPosition(): Gps | null {
     } catch {
       // Keep the last known position; the card shows its timestamp.
     }
+  }, []);
+
+  useEffect(() => {
+    persistMockFlag();
   }, []);
 
   useEffect(() => {
