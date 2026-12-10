@@ -22,6 +22,7 @@ export default defineConfig({
       // specific `@/*` imports exercised by unit tests to their real locations.
       '@/lib/gpsCache': resolve(__dirname, 'apps/hermes-gps/src/lib/gpsCache'),
       '@/components/InfoList': resolve(__dirname, 'apps/hermes-shell/src/components/InfoList'),
+      '@/components/AppCard': resolve(__dirname, 'apps/hermes-shell/src/components/AppCard'),
       '@/components/users': resolve(__dirname, 'apps/hermes-shell/src/components/users'),
       '@/hooks/useRadioStatus': resolve(__dirname, 'apps/hermes-shell/src/hooks/useRadioStatus'),
       '@/hooks/useStationInfo': resolve(__dirname, 'apps/hermes-shell/src/hooks/useStationInfo'),
