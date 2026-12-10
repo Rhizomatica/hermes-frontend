@@ -42,7 +42,7 @@ export default function UsersPage() {
           <UsersPanel currentUser={user} />
         ) : (
           <p
-            className="rounded-2xl border border-gray-200/70 bg-white/70 p-6 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-300"
+            className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground"
             role="alert"
           >
             {t('forbidden')}

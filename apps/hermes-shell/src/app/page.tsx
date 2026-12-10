@@ -84,7 +84,7 @@ export default function AppSelector() {
         radio?.tx == null ? na : (
           <span className="inline-flex items-center gap-2">
             <span
-              className={`inline-block h-2 w-2 rounded-full ${radio.tx ? 'bg-red-500' : 'bg-green-500'}`}
+              className={`inline-block h-2 w-2 rounded-full ${radio.tx ? 'bg-error' : 'bg-success'}`}
               aria-hidden="true"
             />
             {radio.tx ? tr('tx') : tr('rx')}
@@ -123,24 +123,24 @@ export default function AppSelector() {
 
       <PageContainer paddingY="sm">
         {/* Greeting hero — compact so all app tiles fit the 800×480 frame. */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200/70 bg-white/70 p-3 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 text-base font-black text-white shadow-lg shadow-orange-500/20">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-black text-primary-foreground">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 {t('welcome')}
               </p>
-              <h1 className="truncate text-lg font-bold text-gray-900 dark:text-white">
+              <h1 className="truncate text-lg font-bold text-foreground">
                 {user.display_name || user.username}
               </h1>
-              <p className="truncate text-xs text-gray-600 dark:text-gray-400">
+              <p className="truncate text-xs text-muted-foreground">
                 {user.username}
               </p>
             </div>
           </div>
-          <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-800 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-700/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
+          <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary">
             <UserRound className="h-4 w-4" />
             {tu('profile')}
           </Link>

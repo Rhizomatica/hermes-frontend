@@ -17,7 +17,7 @@ import {
 } from '@/lib/userOptions';
 
 const inputClass =
-  'w-full rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none placeholder-gray-400 focus:ring-2 focus:ring-orange-700 dark:bg-gray-700 dark:text-white';
+  'w-full rounded-lg border border-input bg-elevated px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:ring-2 focus:ring-ring';
 
 /**
  * Self-service profile page.
@@ -60,34 +60,34 @@ export default function ProfilePage() {
       <PageContainer className="space-y-4">
         {profile.error && <ErrorBanner message={profile.error} />}
 
-        <section className="rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/60">
-          <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">
+        <section className="rounded-xl border border-border bg-card p-5">
+          <h2 className="mb-4 text-lg font-bold text-foreground">
             {t('accountTitle')}
           </h2>
           <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.username')}</dt>
-              <dd className="font-semibold text-gray-900 dark:text-white">{current.username}</dd>
+              <dt className="text-muted-foreground">{tu('fields.username')}</dt>
+              <dd className="font-semibold text-foreground">{current.username}</dd>
             </div>
             <div>
-              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.role')}</dt>
-              <dd className="font-semibold text-gray-900 dark:text-white">
+              <dt className="text-muted-foreground">{tu('fields.role')}</dt>
+              <dd className="font-semibold text-foreground">
                 {isUserRole(current.role)
                   ? tu(`roles.${current.role}`)
                   : tu('roles.unknown')}
               </dd>
             </div>
             <div>
-              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.locale')}</dt>
-              <dd className="font-semibold text-gray-900 dark:text-white">
+              <dt className="text-muted-foreground">{tu('fields.locale')}</dt>
+              <dd className="font-semibold text-foreground">
                 {isUserLocale(current.locale)
                   ? tu(`locales.${current.locale}`)
                   : tu('locales.unknown')}
               </dd>
             </div>
             <div>
-              <dt className="text-gray-600 dark:text-gray-400">{t('lastLogin')}</dt>
-              <dd className="font-semibold text-gray-900 dark:text-white">
+              <dt className="text-muted-foreground">{t('lastLogin')}</dt>
+              <dd className="font-semibold text-foreground">
                 {formatDate(current.last_login_at, locale)}
               </dd>
             </div>
@@ -184,8 +184,8 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
 
   return (
     <>
-      <section className="rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/60">
-        <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-foreground">
           {t('editTitle')}
         </h2>
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -198,7 +198,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
               aria-invalid={Boolean(errorFor('display_name'))}
             />
             {errorFor('display_name') && (
-              <span className="mt-1 block text-xs text-red-600 dark:text-red-400">
+              <span className="mt-1 block text-xs text-error">
                 {errorFor('display_name')}
               </span>
             )}
@@ -212,7 +212,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
               aria-invalid={Boolean(errorFor('phone'))}
             />
             {errorFor('phone') && (
-              <span className="mt-1 block text-xs text-red-600 dark:text-red-400">
+              <span className="mt-1 block text-xs text-error">
                 {errorFor('phone')}
               </span>
             )}
@@ -226,7 +226,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
               aria-invalid={Boolean(errorFor('location'))}
             />
             {errorFor('location') && (
-              <span className="mt-1 block text-xs text-red-600 dark:text-red-400">
+              <span className="mt-1 block text-xs text-error">
                 {errorFor('location')}
               </span>
             )}
@@ -235,7 +235,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
           {formError && <ErrorBanner message={formError} />}
           {success && (
             <p
-              className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-300"
+              className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success"
               role="status"
             >
               {success}
@@ -246,7 +246,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
             <button
               type="button"
               onClick={() => setPasswordOpen(true)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated"
             >
               <KeyRound className="h-4 w-4" aria-hidden="true" />
               {t('changePassword')}
@@ -254,7 +254,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pending && <InlineSpinner label={t('saving')} />}
               {pending ? t('saving') : t('save')}
