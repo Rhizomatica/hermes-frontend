@@ -143,7 +143,7 @@ export default function VfoDial({
           placeholder={t('frequencyPlaceholder')}
           aria-label={t('directEntry')}
           aria-invalid={entryError}
-          className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-900 outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-background px-3 py-2 font-mono text-sm text-foreground outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-40 dark:border-gray-700"
           style={{ minHeight: '44px' }}
         />
         <button

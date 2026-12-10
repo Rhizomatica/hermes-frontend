@@ -17,18 +17,20 @@ function Readout({
 }: {
   label: string;
   value: string;
-  tone?: 'tx' | 'protection';
+  tone?: 'tx' | 'rx' | 'protection';
   live?: boolean;
 }) {
   const toneClass =
     tone === 'tx'
       ? 'text-red-600 dark:text-red-400'
-      : tone === 'protection'
-        ? 'text-red-600 dark:text-red-400'
-        : 'text-gray-900 dark:text-white';
+      : tone === 'rx'
+        ? 'text-green-600 dark:text-green-400'
+        : tone === 'protection'
+          ? 'text-red-600 dark:text-red-400'
+          : 'text-gray-900 dark:text-white';
 
   return (
-    <div className="rounded-xl border border-gray-200/70 bg-white/70 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
+    <div className="rounded-xl border border-gray-200/70 bg-white/70 px-3 py-2 dark:border-gray-800 dark:bg-gray-800/60">
       <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
         {label}
       </div>
@@ -56,7 +58,7 @@ export default function StatusStrip({ state, onResetProtection }: StatusStripPro
         <Readout
           label={t('txRx')}
           value={tx == null ? '—' : tx ? t('tx') : t('rx')}
-          tone={tx ? 'tx' : undefined}
+          tone={tx ? 'tx' : tx === false ? 'rx' : undefined}
           live
         />
         <Readout label={t('sMeter')} value={formatSMeter(state?.s_meter_db)} />

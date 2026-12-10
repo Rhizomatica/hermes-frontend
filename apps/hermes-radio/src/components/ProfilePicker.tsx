@@ -32,7 +32,7 @@ export default function ProfilePicker({
           value={activeProfile ?? ''}
           onChange={(event) => onSelect(Number(event.target.value))}
           disabled={disabled || profiles.length === 0}
-          className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-900 outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          className="mt-2 w-full rounded-xl border border-gray-200 bg-background px-3 py-2 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-40 dark:border-gray-700"
           style={{ minHeight: '44px' }}
         >
           {profiles.length === 0 && <option value="">{t('noProfiles')}</option>}

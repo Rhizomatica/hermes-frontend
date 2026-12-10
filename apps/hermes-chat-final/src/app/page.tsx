@@ -111,7 +111,7 @@ export default function ConversationListPage() {
             <ErrorBanner message={error} />
             <button
               onClick={refresh}
-              className="mt-2 min-h-touch w-full rounded-lg px-4 py-2 text-sm text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="mt-2 min-h-touch w-full rounded-lg px-4 py-2 text-sm text-orange-600 hover:bg-gray-100 dark:text-orange-400 dark:hover:bg-gray-800"
             >
               {t('retry')}
             </button>
