@@ -207,6 +207,14 @@ describe('AppSelector', () => {
     expect(screen.getByTestId('icon-radio')).toBeTruthy();
   });
 
+  it('shows the chat card in development without the flag', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    guardState.user = makeUser();
+    render(<AppSelector />);
+
+    expect(screen.getByTestId('icon-chat')).toBeTruthy();
+  });
+
   it('renders the chat card when chat is deployed', () => {
     vi.stubEnv('NEXT_PUBLIC_ENABLE_CHAT', 'true');
     guardState.user = makeUser();

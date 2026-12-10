@@ -49,7 +49,9 @@ export default function AppSelector() {
   const radioEnabled =
     process.env.NEXT_PUBLIC_ENABLE_RADIO === 'true' ||
     process.env.NODE_ENV === 'development';
-  const chatEnabled = process.env.NEXT_PUBLIC_ENABLE_CHAT === 'true';
+  const chatEnabled =
+    process.env.NEXT_PUBLIC_ENABLE_CHAT === 'true' ||
+    process.env.NODE_ENV === 'development';
 
   if (!user) {
     return (
