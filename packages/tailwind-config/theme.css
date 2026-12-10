@@ -30,3 +30,106 @@ textarea,
 [role='button'] {
   touch-action: manipulation;
 }
+
+/*
+ * HERMES signal loader — a radio beacon with concentric HF waves.
+ * Colour comes from the parent's `currentColor`; geometry is sized inline.
+ */
+@keyframes hermes-signal-wave {
+  0% {
+    transform: scale(0.32);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hermes-signal-core {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes hermes-signal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hermes-signal-loader__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: hermes-signal-wave 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.hermes-signal-loader__ring:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+.hermes-signal-loader__ring:nth-child(4) {
+  animation-delay: 1.6s;
+}
+
+.hermes-signal-loader__core {
+  position: relative;
+  width: 22%;
+  height: 22%;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow:
+    0 0 8px currentColor,
+    0 0 18px currentColor;
+  animation: hermes-signal-core 1.2s ease-in-out infinite;
+}
+
+.hermes-signal-loader__sweep {
+  position: absolute;
+  inset: -7%;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  opacity: 0.55;
+  animation: hermes-signal-spin 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hermes-signal-loader__ring,
+  .hermes-signal-loader__core,
+  .hermes-signal-loader__sweep {
+    animation: none;
+  }
+
+  .hermes-signal-loader__sweep {
+    opacity: 0.3;
+    transform: rotate(45deg);
+  }
+
+  .hermes-signal-loader__ring {
+    opacity: 0.25;
+    transform: none;
+  }
+
+  .hermes-signal-loader__ring:nth-child(3) {
+    opacity: 0.18;
+    transform: scale(0.72);
+  }
+
+  .hermes-signal-loader__ring:nth-child(4) {
+    opacity: 0.12;
+    transform: scale(0.44);
+  }
+}

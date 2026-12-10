@@ -6,19 +6,39 @@ interface LoadingSpinnerProps {
   label?: string;
 }
 
+/**
+ * Full-page loading state: a central beacon with concentric HF signal waves.
+ *
+ * The wave geometry lives in `@hermes/tailwind-config/theme.css` so the
+ * animation stays CSS-only and works offline. When the user prefers reduced
+ * motion, the waves settle into a static signal glyph.
+ *
+ * @example
+ * <LoadingSpinner label={t('loading')} />
+ */
 export default function LoadingSpinner({
   className = "",
   size = 64,
   label = "Loading…",
 }: LoadingSpinnerProps) {
   return (
-    <div className={`flex flex-col items-center justify-center gap-3 bg-transparent${className ? ` ${className}` : ""}`}>
-      <Loader2
-        className="animate-spin text-orange-800 dark:text-orange-400"
+    <div
+      role="status"
+      aria-live="polite"
+      className={`flex flex-col items-center justify-center gap-3 bg-transparent${className ? ` ${className}` : ""}`}
+    >
+      <span
+        aria-hidden="true"
+        className="hermes-signal-loader relative inline-flex shrink-0 items-center justify-center text-orange-500 dark:text-orange-400"
         style={{ width: size, height: size }}
-        aria-label={label}
-      />
-      <span className="text-lg font-medium text-orange-800 dark:text-orange-400 animate-pulse tracking-wide">
+      >
+        <span className="hermes-signal-loader__sweep" />
+        <span className="hermes-signal-loader__ring" />
+        <span className="hermes-signal-loader__ring" />
+        <span className="hermes-signal-loader__ring" />
+        <span className="hermes-signal-loader__core" />
+      </span>
+      <span className="animate-pulse text-lg font-medium uppercase tracking-[0.18em] text-orange-800 motion-reduce:animate-none dark:text-orange-400">
         {label}
       </span>
     </div>
