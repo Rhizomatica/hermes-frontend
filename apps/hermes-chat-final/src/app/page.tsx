@@ -71,7 +71,6 @@ export default function ConversationListPage() {
     <PageShell>
       <AppNavbar
         variant="app"
-        width="content"
         backHref={shellUrl}
         backLabel={tc('backToHermes')}
         title={t('title')}
@@ -86,7 +85,7 @@ export default function ConversationListPage() {
         }
       />
 
-      <PageContainer width="content" paddingY="none" paddingX={false} className="flex min-h-0 flex-1 flex-col">
+      <PageContainer paddingY="none" paddingX={false} className="flex min-h-0 flex-1 flex-col">
         <SearchInput
           value={query}
           onChange={setQuery}

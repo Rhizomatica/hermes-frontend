@@ -109,7 +109,6 @@ export default function AppSelector() {
     <PageShell>
       <AppNavbar
         variant="brand"
-        width="wide"
         title={t('title')}
         subtitle={stationLabel || t('noStation')}
         logo={
@@ -122,7 +121,7 @@ export default function AppSelector() {
         }
       />
 
-      <PageContainer width="wide" paddingY="lg">
+      <PageContainer>
         {/* Greeting hero */}
         <section className="flex flex-col gap-4 rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">

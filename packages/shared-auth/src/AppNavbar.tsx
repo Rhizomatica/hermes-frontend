@@ -37,6 +37,8 @@ const ICON_BUTTON =
   'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
 const TEXT_BUTTON =
   'flex h-10 min-h-touch items-center justify-center rounded-full px-3 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
+const DANGER_BUTTON =
+  'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-900/20 dark:hover:text-red-400';
 
 /**
  * AppNavbar — the shared navigation bar for every app.
@@ -110,7 +112,7 @@ export function AppNavbar({
           }}
           aria-label={t('logout')}
           title={t('logout')}
-          className={ICON_BUTTON}
+          className={DANGER_BUTTON}
         >
           <LogOut className="h-5 w-5" />
         </button>

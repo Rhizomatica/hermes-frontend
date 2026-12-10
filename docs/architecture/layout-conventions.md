@@ -11,14 +11,18 @@ Use `PageContainer` instead of hand-written `mx-auto max-w-*` wrappers.
 
 | `width` | Class | Use |
 | --- | --- | --- |
-| `immersive` | — | Full-bleed views (GPS map, split panels) |
-| `wide` | `max-w-5xl` | Shell dashboard and app selector |
-| `content` | `max-w-3xl` | Normal app pages (radio, chat, users) |
-| `form` | `max-w-2xl` | Single-column forms (profile) |
+| `immersive` | — | GPS: full-bleed map, no max width |
+| `wide` (default) | `max-w-5xl` | Every content page (shell, radio, chat, profile, users) |
+| `content` | `max-w-3xl` | Reserved for a deliberately narrow page |
+| `form` | `max-w-2xl` | Reserved for a deliberately narrow form |
 | `auth` | `max-w-sm` | Login |
 
-Padding: `px-4` everywhere except immersive. Vertical: `py-6` for content and
-forms, `py-8` for the dashboard. Do not add another `max-w-*` to a page.
+`PageContainer` and `AppHeader`/`AppNavbar` default to `wide`, so a new page
+matches the shell without passing a width. Only GPS passes `immersive`.
+
+Padding: `px-4` everywhere except immersive. Vertical: `py-8` by default; chat
+uses `paddingY="none"` because its list scrolls under the navbar. Do not add
+another `max-w-*` to a page.
 
 `paddingX={false}` is for lists whose children already carry `px-4` (chat).
 
@@ -41,8 +45,8 @@ Customization:
 - `onLogout` overrides the logout handler.
 
 The navbar is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
-the same `PageContainer` width as the page. Keep navbar and content widths in
-sync (`wide`/`wide`, `content`/`content`, `form`/`form`, `immersive` for GPS).
+the same `PageContainer` width as the page. Both default to `wide`; GPS passes
+`immersive`. Keep navbar and content widths in sync.
 
 ## Surfaces and links
 

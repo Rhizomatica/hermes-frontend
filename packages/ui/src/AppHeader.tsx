@@ -44,7 +44,7 @@ export default function AppHeader({
   status,
   actions,
 }: AppHeaderProps) {
-  const containerWidth = width ?? (variant === 'brand' ? 'wide' : 'content');
+  const containerWidth = width ?? 'wide';
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200/70 bg-background/80 backdrop-blur-md dark:border-gray-800">
