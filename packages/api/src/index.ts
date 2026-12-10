@@ -102,6 +102,8 @@ export type {
   RadioSetArgs,
   PttArgs,
   SelectProfileArgs,
+  RtcOfferArgs,
+  RtcAnswer,
   Mode,
   Message,
   Conversation,

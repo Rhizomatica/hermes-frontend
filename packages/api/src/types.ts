@@ -388,3 +388,25 @@ export interface PttArgs {
 export interface SelectProfileArgs {
   profile: number;
 }
+
+/**
+ * Arguments of the `rtc.offer` command (daemon `API-WS-REFERENCE.md`).
+ *
+ * `rx` receives the station's audio (default true); `tx` adds the client's
+ * microphone and requires the operator role. `sdp` is the client's offer with
+ * its ICE candidates already gathered (max 16384 chars).
+ */
+export interface RtcOfferArgs {
+  sdp: string;
+  rx?: boolean;
+  tx?: boolean;
+}
+
+/**
+ * Reply data of a successful `rtc.offer`: the station's SDP answer with its
+ * host candidates. The client applies it with
+ * `setRemoteDescription({ type: 'answer', sdp })`.
+ */
+export interface RtcAnswer {
+  sdp: string;
+}
