@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import InfoList from './InfoList';
 
 describe('InfoList', () => {
@@ -40,14 +40,13 @@ describe('InfoList', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('collapses titled groups by default and expands on title click', () => {
+  it('renders titled groups without a collapse control', () => {
     render(
       <InfoList title="User Information" items={[{ label: 'Callsign', value: 'PU2UIT' }]} />,
     );
 
-    expect(screen.queryByText('Callsign')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'User Information' }));
+    expect(screen.getByText('User Information')).toBeTruthy();
     expect(screen.getByText('Callsign')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

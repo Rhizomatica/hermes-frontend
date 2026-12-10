@@ -48,10 +48,10 @@ export function formatUptime(value: number | null): string | null {
 function StatusPill({ label, tone }: { label: string; tone: Tone }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${TONE_CLASS[tone]}`}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${TONE_CLASS[tone]}`}
       aria-live="polite"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+      <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
       {label}
     </span>
   );
@@ -144,16 +144,16 @@ export default function StationStatusCard({
             href={profileHref}
             aria-label={tu('profile')}
             title={tu('profile')}
-            className="flex min-h-touch items-center gap-1.5 rounded-full border border-border py-1 pl-1 pr-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary"
+            className="flex min-h-touch items-center gap-2 rounded-lg border border-border bg-elevated py-1 pl-1 pr-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary"
           >
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
               aria-hidden="true"
             >
               {user.initials}
             </span>
-            <span className="hidden max-w-[8rem] truncate sm:inline">{user.name}</span>
-            <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden max-w-[9rem] truncate sm:inline">{user.name}</span>
+            <UserRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         </div>
       </div>

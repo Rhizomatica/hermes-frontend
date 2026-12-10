@@ -180,8 +180,8 @@ export default function AppSelector() {
         </section>
 
         <div className="grid gap-3 md:grid-cols-2">
-          <InfoList title={tu('title')} items={userItems} defaultOpen />
-          <InfoList title={tr('title')} items={stationItems} defaultOpen />
+          <InfoList title={tu('title')} items={userItems} />
+          <InfoList title={tr('title')} items={stationItems} />
         </div>
       </PageContainer>
     </PageShell>
