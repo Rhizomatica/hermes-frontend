@@ -77,14 +77,14 @@ export default function RadioPage() {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
               connectionState === 'connected'
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                ? 'bg-success-soft text-success'
+                : 'bg-warning-soft text-warning'
             }`}
             aria-live="polite"
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                connectionState === 'connected' ? 'bg-green-500' : 'bg-amber-500'
+                connectionState === 'connected' ? 'bg-success' : 'bg-warning'
               }`}
               aria-hidden="true"
             />
@@ -97,12 +97,12 @@ export default function RadioPage() {
         {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
           {readonly && (
-            <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
+            <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('readOnly')}
             </p>
           )}
           {disconnected && (
-            <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
+            <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('disconnectedHint')}
             </p>
           )}
@@ -151,7 +151,7 @@ export default function RadioPage() {
             <button
               type="button"
               onClick={refresh}
-              className="rounded-lg px-3 py-2 text-xs font-semibold text-foreground/70 hover:text-orange-800 dark:hover:text-orange-400"
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
               style={{ minHeight: '44px' }}
             >
               {t('refresh')}
@@ -159,7 +159,7 @@ export default function RadioPage() {
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-gray-200 pt-3 dark:border-gray-700">
+        <div className="shrink-0 border-t border-border pt-3">
           <PttButton />
         </div>
       </PageContainer>

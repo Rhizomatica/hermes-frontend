@@ -19,7 +19,7 @@ export default function BandModeBar({ mode, disabled = false, onSelect }: BandMo
 
   return (
     <Surface aria-label={t('mode')}>
-      <div className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {t('mode')}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -36,8 +36,8 @@ export default function BandModeBar({ mode, disabled = false, onSelect }: BandMo
               title={digital ? t('digitalReadOnly') : undefined}
               className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
                 active
-                  ? 'bg-orange-700 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-40 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-elevated text-muted-foreground hover:bg-border disabled:opacity-40'
               }`}
               style={{ minHeight: '36px' }}
             >
