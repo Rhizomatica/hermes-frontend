@@ -49,7 +49,7 @@ export default function LocationMapPreview({ latitude, longitude }: LocationMapP
       container,
       style: miniMapStyle(initialDarkRef.current),
       center,
-      zoom: 8,
+      zoom: 6,
       interactive: false,
       attributionControl: false,
       fadeDuration: 0,
