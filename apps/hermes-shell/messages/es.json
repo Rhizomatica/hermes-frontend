@@ -1,0 +1,171 @@
+{
+  "login": {
+    "tagline": "Sistema de intercambio multimedia rural y de emergencia en alta frecuencia",
+    "usernameLabel": "Usuario",
+    "passwordLabel": "Contraseña",
+    "submit": "Iniciar sesión",
+    "submitting": "Iniciando sesión…",
+    "loading": "Cargando…",
+    "invalidCredentials": "Usuario o contraseña no válidos.",
+    "networkError": "No se pudo conectar con el servidor."
+  },
+  "home": {
+    "title": "HERMES",
+    "greeting": "Bienvenido(a), {name}",
+    "welcome": "Bienvenido(a) de nuevo",
+    "gpsViewer": "HERMES GPS",
+    "gpsDescription": "Vea la posición en tiempo real y mapas sin conexión",
+    "chat": "HERMES Chat",
+    "chatDescription": "Mensajes e información de radio",
+    "radioApp": "HERMES Radio",
+    "radioAppDescription": "Opere la estación de forma remota",
+    "logout": "Cerrar sesión",
+    "open": "Abrir",
+    "loading": "Cargando…",
+    "noStation": "Estación no disponible",
+    "users": "HERMES Usuarios",
+    "usersDescription": "Cree y administre las cuentas de la estación",
+    "applications": "Aplicaciones",
+    "stationOverview": "Resumen de la estación",
+    "linkConnected": "Enlace en línea",
+    "linkConnecting": "Conectando",
+    "linkReconnecting": "Reconectando",
+    "linkDisconnected": "Enlace fuera de línea",
+    "refresh": "Actualizar",
+    "appsUnavailable": "No habilitado en esta estación: {apps}"
+  },
+  "user": {
+    "title": "Información del usuario",
+    "username": "Usuario",
+    "displayName": "Nombre para mostrar",
+    "role": "Rol",
+    "locale": "Idioma",
+    "na": "N/D",
+    "profile": "Perfil"
+  },
+  "radio": {
+    "title": "Información de la radio",
+    "stationName": "Nombre de la estación",
+    "callsign": "Indicativo",
+    "frequency": "Frecuencia",
+    "mode": "Modo",
+    "status": "Estado",
+    "tx": "Transmitiendo",
+    "rx": "Recibiendo",
+    "power": "Potencia",
+    "domain": "Dominio",
+    "version": "Versión",
+    "uptime": "Tiempo activo",
+    "na": "N/D",
+    "lastFix": "Última posición"
+  },
+  "common": {
+    "backToHermes": "Volver",
+    "themeToggle": "Cambiar tema",
+    "localeToggle": "Cambiar idioma",
+    "logout": "Cerrar sesión"
+  },
+  "users": {
+    "title": "Usuarios",
+    "listTitle": "Cuentas de la estación",
+    "listDescription": "Personas con una cuenta y buzón en esta estación.",
+    "create": "Agregar usuario",
+    "createTitle": "Crear usuario",
+    "editTitle": "Editar usuario",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "loading": "Cargando usuarios…",
+    "loadingMore": "Cargando…",
+    "loadMore": "Cargar más",
+    "empty": "Aún no hay usuarios.",
+    "noMatches": "Ningún usuario coincide con la búsqueda.",
+    "searchPlaceholder": "Buscar usuarios cargados",
+    "created": "Usuario creado.",
+    "updated": "Usuario actualizado.",
+    "deleted": "Usuario {username} eliminado.",
+    "forbidden": "Solo un administrador puede administrar usuarios.",
+    "rootHint": "Cuenta de recuperación. Debe seguir siendo administradora y no puede eliminarse.",
+    "rootMustStayAdmin": "Root debe seguir siendo administrador.",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar usuario?",
+    "deleteMessage": "Esto elimina de forma permanente a {username} y su buzón.",
+    "roles": {
+      "readonly": "Solo lectura",
+      "user": "Usuario",
+      "operator": "Operador",
+      "admin": "Administrador",
+      "unknown": "Desconocido"
+    },
+    "locales": {
+      "en": "Inglés",
+      "es": "Español",
+      "pt-BR": "Portugués (Brasil)",
+      "fr": "Francés",
+      "unknown": "Desconocido"
+    },
+    "badges": {
+      "you": "Tú",
+      "root": "Root",
+      "disabled": "Deshabilitado"
+    },
+    "actions": {
+      "editAria": "Editar {username}",
+      "passwordAria": "Cambiar contraseña de {username}",
+      "deleteAria": "Eliminar {username}"
+    },
+    "fields": {
+      "username": "Usuario",
+      "password": "Contraseña",
+      "displayName": "Nombre para mostrar",
+      "role": "Rol",
+      "locale": "Idioma",
+      "phone": "Teléfono",
+      "location": "Ubicación",
+      "disabled": "Cuenta deshabilitada",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña"
+    },
+    "validation": {
+      "username": "1 a 32 caracteres: a-z, 0-9, . _ -",
+      "password": "Al menos 8 caracteres.",
+      "displayName": "Como máximo 64 caracteres.",
+      "role": "Elija un rol válido.",
+      "locale": "Elija un idioma válido.",
+      "currentPassword": "Ingrese su contraseña actual.",
+      "passwordMatch": "Las contraseñas no coinciden.",
+      "usernameReserved": "Este nombre de usuario está reservado."
+    },
+    "password": {
+      "title": "Cambiar contraseña",
+      "forUser": "Establezca una nueva contraseña para {username}.",
+      "endsSessions": "Se cerrarán las demás sesiones de este usuario.",
+      "changed": "Contraseña cambiada."
+    },
+    "errors": {
+      "generic": "Algo salió mal."
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "accountTitle": "Cuenta",
+    "editTitle": "Editar perfil",
+    "loading": "Cargando perfil…",
+    "lastLogin": "Último inicio de sesión",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Perfil guardado.",
+    "changePassword": "Cambiar contraseña",
+    "passwordChanged": "Contraseña cambiada."
+  },
+  "location": {
+    "title": "Posición actual",
+    "fix3d": "Fijación 3D",
+    "fix2d": "Fijación 2D",
+    "noFix": "Sin fijación",
+    "updated": "actualizado {time}",
+    "open": "Abrir GPS",
+    "stale": "La posición puede estar desactualizada"
+  }
+}

@@ -5,8 +5,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { DEFAULT_TIME_ZONE, useLocale } from '@hermes/shared-auth';
 import en from '../../messages/en.json';
 import pt from '../../messages/pt.json';
+import es from '../../messages/es.json';
 
-const messagesByLocale = { en, pt } as const;
+const messagesByLocale = { en, pt, es } as const;
 
 /**
  * Locale-aware next-intl provider.
