@@ -32,6 +32,7 @@ function persistMockFlag(): void {
 }
 
 function mockGpsRequested(): boolean {
+  if (process.env.NEXT_PUBLIC_MOCK_GPS === 'true') return true;
   if (typeof window === 'undefined') return false;
   try {
     return localStorage.getItem(MOCK_STORAGE_KEY) === '1';
@@ -44,6 +45,7 @@ export function useGpsPosition(): Gps | null {
   const { subscribe, connected } = useWebSocket();
   const [gps, setGps] = useState<Gps | null>(null);
   const mountedRef = useRef(true);
+  const mockRef = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -59,6 +61,9 @@ export function useGpsPosition(): Gps | null {
 
   useEffect(() => {
     persistMockFlag();
+    // Mock mode is authoritative: a real `gps` snapshot must not replace the
+    // fixture a second after the card appears.
+    mockRef.current = mockGpsRequested();
   }, []);
 
   useEffect(() => {
@@ -74,7 +79,7 @@ export function useGpsPosition(): Gps | null {
   }, [refresh]);
 
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || mockRef.current) return;
 
     return subscribe('gps', (event) => {
       const payload = event.data as GpsEvent | undefined;
