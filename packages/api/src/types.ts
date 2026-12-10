@@ -309,3 +309,82 @@ export interface Problem {
   request_id?: string;
   errors?: Record<string, string[]>;
 }
+
+// ---------------------------------------------------------------------------
+// Radio (Phase 4)
+// ---------------------------------------------------------------------------
+
+/** Operating modes from `Mode` in api-rest.yaml. */
+export type Mode = 'LSB' | 'USB' | 'CW' | 'FM' | 'AM' | 'DRM' | 'FT8' | 'JS8' | 'RTTY' | 'DSTAR';
+
+/**
+ * Live radio state (`radio.state` topic and `GET /api/v2/radio`).
+ *
+ * Optional fields are only present in partial topic events; a snapshot carries
+ * them all. Keep this shape as the daemon sends it — do not derive a separate
+ * TX flag or duplicate a field in app state.
+ */
+export interface RadioState {
+  active_profile: number;
+  tx: boolean;
+  frequency_hz: number;
+  mode: Mode;
+  power?: number;
+  swr?: number | null;
+  fwd_w?: number | null;
+  ref_w?: number | null;
+  s_meter_db?: number | null;
+  protection?: boolean;
+  digital_voice?: boolean;
+  noise_reduction?: boolean;
+  backend: 'sbitx' | 'hamlib' | 'none';
+  rig_model?: string | null;
+  clock_offset_s?: number | null;
+  tx_peak?: number | null;
+  tx_clipped?: number | null;
+  tx_calibration?: unknown;
+}
+
+/** A saved radio profile (`RadioProfile`). */
+export interface RadioProfile {
+  profile: number;
+  frequency_hz: number;
+  mode: Mode;
+  power?: number;
+  volume?: number;
+  filter_width_hz?: number | null;
+  digital_voice?: boolean;
+  noise_reduction?: boolean;
+}
+
+/** Station-wide radio settings (`RadioSettings`). */
+export interface RadioSettings {
+  default_profile: number;
+  default_profile_fallback_s: number | null;
+  step_hz: number;
+  swr_limit: number;
+  bfo_hz: number | null;
+  tx_timeout_s?: number | null;
+}
+
+/** Arguments of the `radio.set` command. */
+export interface RadioSetArgs {
+  profile?: number;
+  frequency_hz?: number;
+  mode?: Mode;
+  power?: number;
+  volume?: number;
+  filter_width_hz?: number;
+  digital_voice?: boolean;
+  noise_reduction?: boolean;
+}
+
+/** Arguments of the `radio.ptt` command. */
+export interface PttArgs {
+  on: boolean;
+}
+
+/** Arguments of the `radio.select_profile` command. */
+export interface SelectProfileArgs {
+  profile: number;
+}

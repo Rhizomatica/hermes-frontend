@@ -96,6 +96,13 @@ export type {
   TripPoints,
   TripsResponse,
   RadioStatus,
+  RadioState,
+  RadioProfile,
+  RadioSettings,
+  RadioSetArgs,
+  PttArgs,
+  SelectProfileArgs,
+  Mode,
   Message,
   Conversation,
   Station,
@@ -109,6 +116,7 @@ export type {
 } from './types';
 export { destArray, stationId, canonicalize } from './normalize';
 export { buildConversations, filterConversation } from './conversation';
+export { MODES, DIGITAL_MODES, isDigitalMode } from './radio';
 
 export const hermesGet = (path: string, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'GET', undefined, cookie, authorization);
@@ -124,6 +132,19 @@ export const hermesPut = (path: string, body: unknown, cookie?: string, authoriz
 
 export const hermesDelete = (path: string, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'DELETE', undefined, cookie, authorization);
+
+/**
+ * Radio REST helpers used by the app's same-origin proxy routes.
+ * The browser never calls the daemon REST directly.
+ */
+export const getRadioState = (cookie?: string, authorization?: string) =>
+  hermesGet('/api/v2/radio', cookie, authorization);
+
+export const listProfiles = (cookie?: string, authorization?: string) =>
+  hermesGet('/api/v2/radio/profiles', cookie, authorization);
+
+export const getRadioSettings = (cookie?: string, authorization?: string) =>
+  hermesGet('/api/v2/radio/settings', cookie, authorization);
 
 interface MultipartFile {
   fieldName: string;
