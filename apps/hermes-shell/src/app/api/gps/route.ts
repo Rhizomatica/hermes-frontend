@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { hermesGet } from '@hermes/api';
+import { hermesGet, mockGps } from '@hermes/api';
 
 /**
  * GET /api/gps
@@ -13,6 +13,15 @@ import { hermesGet } from '@hermes/api';
  * → 200 { fix, latitude, longitude, altitude_m, at, settings }
  */
 export async function GET(request: NextRequest) {
+  const mockRequested =
+    process.env.NEXT_PUBLIC_MOCK_GPS === 'true' ||
+    (process.env.NODE_ENV === 'development' &&
+      request.nextUrl.searchParams.get('mockGps') === '1');
+
+  if (mockRequested) {
+    return NextResponse.json(mockGps(), { status: 200 });
+  }
+
   try {
     const cookie = request.headers.get('cookie') ?? undefined;
     const authorization = request.headers.get('authorization') ?? undefined;

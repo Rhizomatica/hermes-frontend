@@ -241,3 +241,5 @@ export function hermesGetBuffer(
     req.end();
   });
 }
+
+export { mockGps, MOCK_GPS_BASE } from './mock-gps';

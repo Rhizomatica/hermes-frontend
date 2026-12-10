@@ -21,7 +21,10 @@ export function useGpsPosition(): Gps | null {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/gps');
+      const mock =
+        typeof window !== 'undefined' &&
+        new URLSearchParams(window.location.search).get('mockGps') === '1';
+      const res = await fetch(mock ? '/api/gps?mockGps=1' : '/api/gps');
       if (!res.ok) return;
       const next = (await res.json()) as Gps;
       if (mountedRef.current) setGps(next);
