@@ -122,12 +122,15 @@ describe('AppNavbar', () => {
     expect(state.logout).not.toHaveBeenCalled();
   });
 
-  it('shares the neutral navbar hover with custom actions', () => {
+  it('shares the orange navbar hover with custom actions in fixed circles', () => {
     render(<NavbarButton label="Refresh">R</NavbarButton>);
 
     const button = screen.getByRole('button', { name: 'Refresh' });
-    expect(button.className).toContain('hover:bg-gray-100');
-    expect(button.className).toContain('dark:hover:bg-gray-800');
-    expect(button.className).not.toContain('red');
+    expect(button.className).toContain('h-touch');
+    expect(button.className).toContain('w-touch');
+    expect(button.className).toContain('rounded-full');
+    expect(button.className).toContain('hover:bg-orange-50');
+    expect(button.className).toContain('dark:hover:bg-orange-500/10');
+    expect(button.className).not.toContain('hover:bg-gray-100');
   });
 });

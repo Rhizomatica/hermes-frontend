@@ -47,4 +47,11 @@ describe('AppHeader', () => {
     expect(screen.getByText('PU2UIT · 7.100 MHz')).toBeTruthy();
     expect(screen.queryByTestId('icon-back')).toBeNull();
   });
+
+  it('uses the 8px navbar gap rhythm for actions', () => {
+    render(<AppHeader title="HERMES" actions={<button type="button">Action</button>} />);
+
+    const container = screen.getByRole('button', { name: 'Action' }).parentElement;
+    expect(container?.className).toContain('gap-2');
+  });
 });

@@ -46,8 +46,18 @@ Customization:
 - `renderActions` replaces the default controls entirely.
 - `onLogout` overrides the logout handler.
 
-Every navbar item uses the same neutral hover (`hover:bg-gray-100`,
-`dark:hover:bg-gray-800`); the shell’s control hover is the reference.
+Every navbar item is a fixed 44×44 (`h-touch w-touch`) circle with the same
+orange-tinted hover: `hover:bg-orange-50 hover:text-orange-600` /
+`dark:hover:bg-orange-500/10 dark:hover:text-orange-400`. The size never
+changes on hover or focus.
+
+Spacing pattern:
+
+- 8px (`gap-2`) between navbar controls.
+- 8px between a status badge/custom action and the default controls.
+- 12px (`gap-3`) in the left cluster (back link, logo, title).
+- `BackLink` stays a pill (icon + text); the round controls are icon/text
+  actions only, never the back link.
 
 The navbar is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
 the same `PageContainer` width as the page. Both default to `wide`; GPS passes
