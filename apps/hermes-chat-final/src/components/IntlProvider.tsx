@@ -6,7 +6,9 @@ import { DEFAULT_TIME_ZONE, useLocale } from '@hermes/shared-auth';
 import en from '../../messages/en.json';
 import pt from '../../messages/pt.json';
 
-const messagesByLocale = { en, pt } as const;
+// hermes-chat-final is not translated to Spanish yet; Spanish falls back to
+// English so the shared language switcher still works without a missing bundle.
+const messagesByLocale = { en, pt, es: en } as const;
 
 /**
  * Locale-aware next-intl provider.

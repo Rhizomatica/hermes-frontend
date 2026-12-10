@@ -8,10 +8,14 @@ export default getRequestConfig(async () => {
   const stored = (await cookies()).get('hermes-locale')?.value;
   const locale: Locale = isLocale(stored) ? stored : 'en';
 
+  // hermes-chat-final is not translated to Spanish yet; fall back to English
+  // so the shared language switcher doesn't request a missing bundle.
+  const messageLocale: Locale = locale === 'es' ? 'en' : locale;
+
   return {
     locale,
     // Deterministic global default to avoid server/client markup mismatches.
     timeZone: DEFAULT_TIME_ZONE,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: (await import(`../../messages/${messageLocale}.json`)).default,
   };
 });
