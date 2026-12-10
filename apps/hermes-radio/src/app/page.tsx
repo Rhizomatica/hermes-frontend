@@ -67,7 +67,7 @@ export default function RadioPage() {
   }
 
   return (
-    <PageShell>
+    <PageShell className="h-screen min-h-0 overflow-hidden">
       <AppNavbar
         variant="app"
         backHref={shellUrl}
@@ -93,69 +93,74 @@ export default function RadioPage() {
         }
       />
 
-      <PageContainer className="flex-1 space-y-3">
-        {readonly && (
-          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
-            {t('readOnly')}
-          </p>
-        )}
-        {disconnected && (
-          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
-            {t('disconnectedHint')}
-          </p>
-        )}
-        {loading && state == null && (
-          <div className="flex justify-center py-4">
-            <LoadingSpinner label={t('loading')} />
-          </div>
-        )}
-        {loadError && <ErrorBanner message={loadError} />}
-        {actionError && <ErrorBanner message={actionError} />}
-        {tune.error && <ErrorBanner message={tune.error} />}
+      <PageContainer paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-3">
+        {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+          {readonly && (
+            <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
+              {t('readOnly')}
+            </p>
+          )}
+          {disconnected && (
+            <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
+              {t('disconnectedHint')}
+            </p>
+          )}
+          {loading && state == null && (
+            <div className="flex justify-center py-4">
+              <LoadingSpinner label={t('loading')} />
+            </div>
+          )}
+          {loadError && <ErrorBanner message={loadError} />}
+          {actionError && <ErrorBanner message={actionError} />}
+          {tune.error && <ErrorBanner message={tune.error} />}
 
-        <StatusStrip
-          state={state}
-          onResetProtection={
-            disabled ? undefined : () => void run(() => send('radio.reset_protection'))
-          }
-        />
-
-        <VfoDial
-          frequency={tune.frequency}
-          stepHz={stepHz}
-          disabled={disabled}
-          onStep={tune.step}
-          onSet={(hz) => void tune.setFrequency(hz)}
-          onStepChange={setSelectedStep}
-        />
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <BandModeBar
-            mode={state?.mode ?? null}
-            disabled={disabled}
-            onSelect={(mode) => void run(() => send('radio.set', { mode }))}
-          />
-          <ProfilePicker
-            profiles={profiles}
-            activeProfile={state?.active_profile ?? null}
-            disabled={disabled}
-            onSelect={(profile) =>
-              void run(() => send('radio.select_profile', { profile }))
+          <StatusStrip
+            state={state}
+            onResetProtection={
+              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
             }
           />
+
+          <VfoDial
+            frequency={tune.frequency}
+            stepHz={stepHz}
+            disabled={disabled}
+            onStep={tune.step}
+            onSet={(hz) => void tune.setFrequency(hz)}
+            onStepChange={setSelectedStep}
+          />
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <BandModeBar
+              mode={state?.mode ?? null}
+              disabled={disabled}
+              onSelect={(mode) => void run(() => send('radio.set', { mode }))}
+            />
+            <ProfilePicker
+              profiles={profiles}
+              activeProfile={state?.active_profile ?? null}
+              disabled={disabled}
+              onSelect={(profile) =>
+                void run(() => send('radio.select_profile', { profile }))
+              }
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={refresh}
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-foreground/70 hover:text-orange-800 dark:hover:text-orange-400"
+              style={{ minHeight: '44px' }}
+            >
+              {t('refresh')}
+            </button>
+          </div>
         </div>
 
-        <PttButton />
-
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={refresh}
-            className="rounded-lg px-3 py-2 text-xs font-semibold text-foreground/70 hover:text-orange-800 dark:hover:text-orange-400"
-            style={{ minHeight: '44px' }}
-          >
-            {t('refresh')}
-          </button>
+        <div className="shrink-0 border-t border-gray-200 pt-3 dark:border-gray-700">
+          <PttButton />
         </div>
       </PageContainer>
     </PageShell>
