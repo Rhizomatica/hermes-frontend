@@ -30,14 +30,14 @@ export default function AppCard({ href, title, description, icon, actionLabel }:
     <Link
       href={href}
       data-testid="app-card"
-      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-elevated/40"
+      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-elevated/40"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-elevated text-foreground">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-elevated text-foreground">
         {icon}
       </span>
-      <h2 className="mt-3 text-lg font-bold text-foreground">{title}</h2>
-      <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">{description}</p>
-      <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-primary">
+      <h2 className="mt-2 text-base font-bold text-foreground">{title}</h2>
+      <p className="mt-1 line-clamp-2 text-xs leading-snug text-muted-foreground">{description}</p>
+      <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold text-primary">
         {actionLabel}
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </span>

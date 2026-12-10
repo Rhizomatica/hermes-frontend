@@ -24,7 +24,13 @@
     "loading": "Carregando…",
     "noStation": "Estação indisponível",
     "users": "HERMES Usuários",
-    "usersDescription": "Crie e gerencie contas da estação"
+    "usersDescription": "Crie e gerencie contas da estação",
+    "applications": "Aplicativos",
+    "stationOverview": "Visão da estação",
+    "linkConnected": "Link ativo",
+    "linkConnecting": "Conectando",
+    "linkReconnecting": "Reconectando",
+    "linkDisconnected": "Link offline"
   },
   "user": {
     "title": "Informações do Usuário",
@@ -33,7 +39,8 @@
     "role": "Função",
     "locale": "Idioma",
     "na": "N/D",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "lastLogin": "Último acesso"
   },
   "radio": {
     "title": "Informações do Rádio",

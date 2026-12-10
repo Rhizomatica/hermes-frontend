@@ -24,7 +24,13 @@
     "loading": "Loading…",
     "noStation": "Unavailable station",
     "users": "HERMES Users",
-    "usersDescription": "Create and manage station accounts"
+    "usersDescription": "Create and manage station accounts",
+    "applications": "Applications",
+    "stationOverview": "Station overview",
+    "linkConnected": "Link online",
+    "linkConnecting": "Connecting",
+    "linkReconnecting": "Reconnecting",
+    "linkDisconnected": "Link offline"
   },
   "user": {
     "title": "User Information",
@@ -33,7 +39,8 @@
     "role": "Role",
     "locale": "Locale",
     "na": "N/A",
-    "profile": "Profile"
+    "profile": "Profile",
+    "lastLogin": "Last login"
   },
   "radio": {
     "title": "Radio Information",

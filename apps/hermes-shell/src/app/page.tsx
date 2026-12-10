@@ -1,28 +1,33 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { AppNavbar, useAppUrl, useAuthGuard, useLocale } from '@hermes/shared-auth';
-import { MapPin, MessagesSquare, RadioTower, Users, UserRound } from 'lucide-react';
+import {
+  AppNavbar,
+  useAppUrl,
+  useAuthGuard,
+  useLocale,
+  useWebSocket,
+} from '@hermes/shared-auth';
+import { MapPin, MessagesSquare, RadioTower, Users } from 'lucide-react';
 import { PageContainer, PageShell, LoadingSpinner } from '@hermes/ui';
 import AppCard from '@/components/AppCard';
 import InfoList from '@/components/InfoList';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
 import { useStationInfo } from '@/hooks/useStationInfo';
+import { isUserLocale } from '@/lib/userOptions';
+import StationStatusCard, { formatUptime } from '@/components/StationStatusCard';
 
-/** Format a raw uptime value (seconds when numeric) into a compact string. */
-function formatUptime(value: number | string | null): string {
-  if (value == null) return '—';
-  if (typeof value === 'number') {
-    const totalSeconds = Math.max(0, Math.floor(value));
-    const days = Math.floor(totalSeconds / 86_400);
-    const hours = Math.floor((totalSeconds % 86_400) / 3_600);
-    const minutes = Math.floor((totalSeconds % 3_600) / 60);
-    if (days > 0) return `${days}d ${hours}h`;
-    if (hours > 0) return `${hours}h ${minutes}m`;
-    return `${minutes}m`;
+/** Format a user timestamp for the account panel. */
+function formatLogin(value: string | null, locale: string): string {
+  if (!value) return '—';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(value));
+  } catch {
+    return value;
   }
-  return value;
 }
 
 /**
@@ -32,9 +37,11 @@ export default function AppSelector() {
   const t = useTranslations('home');
   const tu = useTranslations('user');
   const tr = useTranslations('radio');
+  const tUsers = useTranslations('users');
   const user = useAuthGuard();
   const { locale } = useLocale();
   const radio = useRadioStatus();
+  const { connectionState } = useWebSocket();
   const stationInfo = useStationInfo();
   const gpsUrl = useAppUrl('gps', '/', '/gps');
   const radioUrl = useAppUrl('radio', '/', '/radio');
@@ -59,8 +66,14 @@ export default function AppSelector() {
   const userItems = [
     { label: tu('username'), value: user.username },
     { label: tu('displayName'), value: user.display_name || user.username },
-    { label: tu('role'), value: user.role },
-    { label: tu('locale'), value: user.locale || locale },
+    { label: tu('role'), value: tUsers(`roles.${user.role}`) },
+    {
+      label: tu('locale'),
+      value: isUserLocale(user.locale)
+        ? tUsers(`locales.${user.locale}`)
+        : user.locale,
+    },
+    { label: tu('lastLogin'), value: formatLogin(user.last_login_at, locale) },
   ];
 
   const na = tr('na');
@@ -69,32 +82,12 @@ export default function AppSelector() {
     .filter(Boolean)
     .join(' · ');
 
-  const radioItems = [
+  const stationItems = [
     { label: tr('stationName'), value: stationInfo.stationName ?? na },
     { label: tr('callsign'), value: stationInfo.callsign ?? na },
-    {
-      label: tr('frequency'),
-      value:
-        radio?.frequency != null ? `${(radio.frequency / 1e6).toFixed(3)} MHz` : na,
-    },
-    { label: tr('mode'), value: radio?.mode ?? na },
-    {
-      label: tr('status'),
-      value:
-        radio?.tx == null ? na : (
-          <span className="inline-flex items-center gap-2">
-            <span
-              className={`inline-block h-2 w-2 rounded-full ${radio.tx ? 'bg-error' : 'bg-success'}`}
-              aria-hidden="true"
-            />
-            {radio.tx ? tr('tx') : tr('rx')}
-          </span>
-        ),
-    },
-    { label: tr('power'), value: radio?.power != null ? `${radio.power}%` : na },
     { label: tr('domain'), value: stationInfo.domain ?? na },
     { label: tr('version'), value: stationInfo.version ?? na },
-    { label: tr('uptime'), value: formatUptime(stationInfo.uptime) },
+    { label: tr('uptime'), value: formatUptime(stationInfo.uptime) ?? na },
   ];
 
   const initials = (user.display_name || user.username)
@@ -121,80 +114,74 @@ export default function AppSelector() {
         }
       />
 
-      <PageContainer paddingY="sm">
-        {/* Greeting hero — compact so all app tiles fit the 800×480 frame. */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-black text-primary-foreground">
-              {initials}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {t('welcome')}
-              </p>
-              <h1 className="truncate text-lg font-bold text-foreground">
-                {user.display_name || user.username}
-              </h1>
-              <p className="truncate text-xs text-muted-foreground">
-                {user.username}
-              </p>
-            </div>
+      <PageContainer paddingY="sm" className="space-y-3">
+        <StationStatusCard
+          stationName={stationInfo.stationName}
+          callsign={stationInfo.callsign}
+          domain={stationInfo.domain}
+          uptime={stationInfo.uptime}
+          radio={radio}
+          connectionState={connectionState}
+          user={{
+            name: user.display_name || user.username,
+            initials,
+          }}
+          profileHref="/profile"
+        />
+
+        <section aria-labelledby="applications-heading">
+          <h2
+            id="applications-heading"
+            className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+          >
+            {t('applications')}
+          </h2>
+
+          {/* App cards: one row at 800 px once the md breakpoint applies. */}
+          <div data-testid="app-grid" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <AppCard
+              href={gpsUrl}
+              title={t('gpsViewer')}
+              description={t('gpsDescription')}
+              icon={<MapPin className="h-7 w-7" />}
+              actionLabel={t('open')}
+            />
+
+            {radioEnabled && (
+              <AppCard
+                href={radioUrl}
+                title={t('radioApp')}
+                description={t('radioAppDescription')}
+                icon={<RadioTower className="h-7 w-7" />}
+                actionLabel={t('open')}
+              />
+            )}
+
+            {chatEnabled && (
+              <AppCard
+                href={chatUrl}
+                title={t('chat')}
+                description={t('chatDescription')}
+                icon={<MessagesSquare className="h-7 w-7" />}
+                actionLabel={t('open')}
+              />
+            )}
+
+            {user.role === 'admin' && (
+              <AppCard
+                href="/users"
+                title={t('users')}
+                description={t('usersDescription')}
+                icon={<Users className="h-7 w-7" />}
+                actionLabel={t('open')}
+              />
+            )}
           </div>
-          <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary">
-            <UserRound className="h-4 w-4" />
-            {tu('profile')}
-          </Link>
         </section>
 
-        {/* App cards: one row at 800 px once the md breakpoint applies. */}
-        <div data-testid="app-grid" className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <AppCard
-            href={gpsUrl}
-            title={t('gpsViewer')}
-            description={t('gpsDescription')}
-            icon={<MapPin className="h-7 w-7" />}
-            actionLabel={t('open')}
-          />
-
-          {radioEnabled && (
-            <AppCard
-              href={radioUrl}
-              title={t('radioApp')}
-              description={t('radioAppDescription')}
-              icon={<RadioTower className="h-7 w-7" />}
-              actionLabel={t('open')}
-            />
-          )}
-
-          {chatEnabled && (
-            <AppCard
-              href={chatUrl}
-              title={t('chat')}
-              description={t('chatDescription')}
-              icon={<MessagesSquare className="h-7 w-7" />}
-              actionLabel={t('open')}
-            />
-          )}
-
-          {user.role === 'admin' && (
-            <AppCard
-              href="/users"
-              title={t('users')}
-              description={t('usersDescription')}
-              icon={<Users className="h-7 w-7" />}
-              actionLabel={t('open')}
-            />
-          )}
-        </div>
-
-        {/* User info */}
-        <div className="mt-4">
-          <InfoList title={tu('title')} items={userItems} />
-        </div>
-
-        {/* Radio info */}
-        <div className="mt-4">
-          <InfoList title={tr('title')} items={radioItems} />
+        <div className="grid gap-3 md:grid-cols-2">
+          <InfoList title={tu('title')} items={userItems} defaultOpen />
+          <InfoList title={tr('title')} items={stationItems} defaultOpen />
         </div>
       </PageContainer>
     </PageShell>
