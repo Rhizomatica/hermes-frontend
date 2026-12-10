@@ -17,6 +17,8 @@
     "gpsDescription": "Veja posição em tempo real e mapas offline",
     "chat": "HERMES Chat",
     "chatDescription": "Mensagens e informações de rádio",
+    "radioApp": "HERMES Rádio",
+    "radioAppDescription": "Opere a estação remotamente",
     "logout": "Sair",
     "open": "Abrir",
     "loading": "Carregando…",

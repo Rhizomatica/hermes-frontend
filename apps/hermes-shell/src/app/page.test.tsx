@@ -55,7 +55,13 @@ vi.mock('@hermes/shared-auth', () => ({
   useAuthGuard: () => guardState.user,
   useLocale: () => ({ locale: localeState.locale, setLocale: localeState.setLocale }),
   useAppUrl: (app: string, _path?: string, fallback = '/') =>
-    app === 'gps' ? 'http://localhost:4001/' : app === 'chat' ? 'http://localhost:4002/' : fallback,
+    app === 'gps'
+      ? 'http://localhost:4001/'
+      : app === 'chat'
+        ? 'http://localhost:4002/'
+        : app === 'radio'
+          ? 'http://localhost:4003/'
+          : fallback,
 }));
 
 vi.mock('@hermes/ui', () => ({
@@ -83,6 +89,7 @@ vi.mock('lucide-react', () => ({
   Sun: () => <span data-testid="icon-sun" />,
   MapPin: () => <span data-testid="icon-map" />,
   MessagesSquare: () => <span data-testid="icon-chat" />,
+  RadioTower: () => <span data-testid="icon-radio" />,
   ArrowRight: () => <span data-testid="icon-arrow-right" />,
   Users: () => <span data-testid="icon-users" />,
   UserRound: () => <span data-testid="icon-user" />,
@@ -172,6 +179,24 @@ describe('AppSelector', () => {
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
 
     expect(hrefs).toEqual(['/profile', 'http://localhost:4001/']);
+  });
+
+  it('renders the radio card when radio is enabled', () => {
+    vi.stubEnv('NEXT_PUBLIC_ENABLE_RADIO', 'true');
+    guardState.user = makeUser();
+    render(<AppSelector />);
+
+    const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
+
+    expect(hrefs).toEqual(['/profile', 'http://localhost:4001/', 'http://localhost:4003/']);
+  });
+
+  it('shows the radio card in development without the flag', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    guardState.user = makeUser();
+    render(<AppSelector />);
+
+    expect(screen.getByTestId('icon-radio')).toBeTruthy();
   });
 
   it('renders the chat card when chat is deployed', () => {

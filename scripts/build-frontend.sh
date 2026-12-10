@@ -23,6 +23,7 @@ BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 NEXT_PUBLIC_BASE_PATH="${NEXT_PUBLIC_BASE_PATH:-}"
 NEXT_PUBLIC_ENABLE_CHAT="${NEXT_PUBLIC_ENABLE_CHAT:-false}"
+NEXT_PUBLIC_ENABLE_RADIO="${NEXT_PUBLIC_ENABLE_RADIO:-false}"
 NEXT_PUBLIC_PMTILES_URL="${NEXT_PUBLIC_PMTILES_URL:-/brazil.pmtiles}"
 NEXT_PUBLIC_APP_TIME_ZONE="${NEXT_PUBLIC_APP_TIME_ZONE:-UTC}"
 
@@ -40,6 +41,7 @@ Options:
 Build-time inputs (override via environment):
   NEXT_PUBLIC_BASE_PATH       default: empty
   NEXT_PUBLIC_ENABLE_CHAT     default: false
+  NEXT_PUBLIC_ENABLE_RADIO    default: false
   NEXT_PUBLIC_PMTILES_URL     default: /brazil.pmtiles
   NEXT_PUBLIC_APP_TIME_ZONE   default: UTC
 EOF
@@ -94,6 +96,7 @@ for app in $APPS; do
     --build-arg GIT_COMMIT_HASH="$GIT_COMMIT_HASH" \
     --build-arg NEXT_PUBLIC_BASE_PATH="$NEXT_PUBLIC_BASE_PATH" \
     --build-arg NEXT_PUBLIC_ENABLE_CHAT="$NEXT_PUBLIC_ENABLE_CHAT" \
+    --build-arg NEXT_PUBLIC_ENABLE_RADIO="$NEXT_PUBLIC_ENABLE_RADIO" \
     --build-arg NEXT_PUBLIC_PMTILES_URL="$NEXT_PUBLIC_PMTILES_URL" \
     --build-arg NEXT_PUBLIC_APP_TIME_ZONE="$NEXT_PUBLIC_APP_TIME_ZONE" \
     -f "$REPO_ROOT/Dockerfile" \
