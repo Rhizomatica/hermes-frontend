@@ -60,7 +60,7 @@ export default function LocationMapCard({
   return (
     <section
       aria-label={t('title')}
-      className={`overflow-hidden rounded-xl border border-border bg-card ${className}`.trim()}
+      className={`flex flex-col overflow-hidden rounded-xl border border-border bg-card ${className}`.trim()}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -77,7 +77,7 @@ export default function LocationMapCard({
         </span>
       </div>
 
-      <div className="relative h-40 bg-elevated">
+      <div className="relative min-h-40 flex-1 bg-elevated">
         <LocationMapPreview latitude={latitude} longitude={longitude} />
         <a
           href="https://www.openstreetmap.org/copyright"

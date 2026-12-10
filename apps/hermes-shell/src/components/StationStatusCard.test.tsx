@@ -39,6 +39,7 @@ describe('StationStatusCard', () => {
         stationName="pu2uit-3"
         callsign="PU2UIT"
         domain="hermes.radio"
+        version="1.4.2"
         uptime={3_600}
         radio={{ tx: false, frequency: 7_100_000, mode: 'USB', power: 50 }}
         connectionState="connected"
@@ -48,7 +49,7 @@ describe('StationStatusCard', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'PU2UIT' })).toBeTruthy();
-    expect(screen.getByText('pu2uit-3 · hermes.radio')).toBeTruthy();
+    expect(screen.getByText('pu2uit-3 · hermes.radio · v1.4.2')).toBeTruthy();
     expect(screen.getByText('Link online')).toBeTruthy();
     expect(screen.getByText('Receiving')).toBeTruthy();
     expect(screen.getByText('7.100 MHz')).toBeTruthy();
@@ -66,6 +67,7 @@ describe('StationStatusCard', () => {
         stationName={null}
         callsign={null}
         domain={null}
+        version={null}
         uptime={null}
         radio={null}
         connectionState="reconnecting"
@@ -85,6 +87,7 @@ describe('StationStatusCard', () => {
         stationName="pu2uit-3"
         callsign="PU2UIT"
         domain={null}
+        version={null}
         uptime={0}
         radio={{ tx: true, frequency: 3_700_000, mode: 'LSB', power: 100 }}
         connectionState="disconnected"

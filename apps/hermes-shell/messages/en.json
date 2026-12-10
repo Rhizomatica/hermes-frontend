@@ -39,8 +39,7 @@
     "role": "Role",
     "locale": "Locale",
     "na": "N/A",
-    "profile": "Profile",
-    "lastLogin": "Last login"
+    "profile": "Profile"
   },
   "radio": {
     "title": "Radio Information",

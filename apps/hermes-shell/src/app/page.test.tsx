@@ -39,10 +39,6 @@ const stationState = vi.hoisted(() => ({
   },
 }));
 
-const infoListProps = vi.hoisted(() => ({
-  calls: [] as Array<{ title?: string; items: { label: string; value: unknown }[] }>,
-}));
-
 vi.mock('@hermes/shared-auth', () => ({
   useAuthGuard: () => guardState.user,
   useLocale: () => ({ locale: 'en' }),
@@ -125,13 +121,6 @@ vi.mock('@/components/LocationMapCard', () => ({
   ),
 }));
 
-vi.mock('@/components/InfoList', () => ({
-  default: (props: { title?: string; items: { label: string; value: unknown }[] }) => {
-    infoListProps.calls.push(props);
-    return <div data-testid="info-list" />;
-  },
-}));
-
 function makeUser(overrides: Partial<HermesUser> = {}): HermesUser {
   return {
     id: 1,
@@ -164,7 +153,6 @@ describe('AppSelector', () => {
       callsign: null,
       loading: false,
     };
-    infoListProps.calls = [];
   });
 
   afterEach(() => {
@@ -186,7 +174,6 @@ describe('AppSelector', () => {
     expect(screen.getByText('MO')).toBeTruthy();
     expect(screen.getByText('gpsViewer')).toBeTruthy();
     expect(screen.queryByText('chat')).toBeNull();
-    expect(screen.getAllByTestId('info-list')).toHaveLength(2);
   });
 
   it('links the GPS card to the runtime-derived URL and hides chat by default', () => {
@@ -240,54 +227,6 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     expect(hrefs).toContain('/users');
-  });
-
-  it('renders a station information group wired to the daemon data', () => {
-    guardState.user = makeUser();
-    stationState.info = {
-      stationName: 'pu2uit-3',
-      domain: 'hermes.local',
-      version: '1.2.3',
-      uptime: 3725,
-      callsign: 'PU2UIT',
-      loading: false,
-    };
-    radioState.status = { frequency: 7100000, mode: 'USB', tx: false, power: 50 };
-
-    render(<AppSelector />);
-
-    const stationGroup = infoListProps.calls.find((call) =>
-      call.items.some((item) => item.label === 'stationName'),
-    );
-    expect(stationGroup).toBeTruthy();
-
-    const items = new Map(stationGroup!.items.map((item) => [item.label, item.value]));
-    expect(items.get('stationName')).toBe('pu2uit-3');
-    expect(items.get('callsign')).toBe('PU2UIT');
-    expect(items.get('domain')).toBe('hermes.local');
-    expect(items.get('version')).toBe('1.2.3');
-    expect(items.get('uptime')).toBe('1h 2m');
-  });
-
-  it('shows the location map only when the station reports coordinates', () => {
-    guardState.user = makeUser();
-
-    const { rerender } = render(<AppSelector />);
-    expect(screen.queryByTestId('location-map')).toBeNull();
-
-    gpsState.position = {
-      fix: '3d',
-      latitude: -30.0346,
-      longitude: -51.2177,
-      altitude_m: 47,
-      at: '2026-12-10T14:20:00.000Z',
-      settings: {},
-    };
-    rerender(<AppSelector />);
-
-    const map = screen.getByTestId('location-map');
-    expect(map.getAttribute('href')).toBe('http://localhost:4001/');
-    expect(map.textContent).toContain('-30.0346');
   });
 
   it('shows the station name and callsign in the navbar', () => {

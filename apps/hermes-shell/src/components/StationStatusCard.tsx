@@ -10,6 +10,7 @@ export interface StationStatusCardProps {
   stationName: string | null;
   callsign: string | null;
   domain: string | null;
+  version: string | null;
   uptime: number | null;
   radio: RadioStatus | null;
   connectionState: WebSocketState;
@@ -94,6 +95,7 @@ export default function StationStatusCard({
   stationName,
   callsign,
   domain,
+  version,
   uptime,
   radio,
   connectionState,
@@ -113,7 +115,9 @@ export default function StationStatusCard({
 
   const na = tr('na');
   const identity = callsign ?? stationName ?? na;
-  const secondary = [stationName, domain].filter(Boolean).join(' · ') || na;
+  const secondary =
+    [stationName, domain, version ? `v${version}` : null].filter(Boolean).join(' · ') ||
+    na;
   const radioTone: Tone =
     radio?.tx == null ? 'neutral' : radio.tx ? 'error' : 'success';
   const radioLabel =
