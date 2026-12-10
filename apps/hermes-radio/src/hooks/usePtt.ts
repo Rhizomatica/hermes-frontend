@@ -10,6 +10,19 @@ export interface PttError {
 
 export type PttMode = 'hold' | 'latch';
 
+/** The state and controls returned by `usePtt`. */
+export interface UsePttResult {
+  keyed: boolean;
+  latched: boolean;
+  error: PttError | null;
+  cooldown: number;
+  canTransmit: boolean;
+  press: (mode?: PttMode) => Promise<void>;
+  release: (options?: { send?: boolean }) => void;
+  toggleLatch: () => void;
+  clearError: () => void;
+}
+
 interface UsePttOptions {
   send: (cmd: string, args?: unknown) => Promise<unknown>;
   /** `radio.state.tx`, the daemon's confirmation. */
@@ -38,7 +51,7 @@ export function usePtt({
   enabled = true,
   watchdogMs = 180_000,
   txConfirmMs = 2_000,
-}: UsePttOptions) {
+}: UsePttOptions): UsePttResult {
   const [keyed, setKeyed] = useState(false);
   const [latched, setLatched] = useState(false);
   const [error, setError] = useState<PttError | null>(null);

@@ -43,7 +43,17 @@
     "pttNotKeyed": "The station accepted the command but did not key.",
     "notConnected": "The station link is not connected.",
     "dismiss": "Dismiss",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "audio": "Audio",
+    "audioLive": "Live",
+    "listen": "Listen",
+    "stopAudio": "Stop audio",
+    "startingAudio": "Starting…",
+    "enableTx": "Enable transmit",
+    "disableTx": "Disable transmit",
+    "micRequesting": "Requesting microphone…",
+    "audioNotSupported": "WebRTC is not available in this browser.",
+    "audioUnlock": "Tap to enable audio"
   },
   "common": {
     "backToHermes": "Back",

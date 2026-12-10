@@ -43,7 +43,17 @@
     "pttNotKeyed": "La estación aceptó el comando pero no transmitió.",
     "notConnected": "El enlace con la estación no está conectado.",
     "dismiss": "Descartar",
-    "refresh": "Actualizar"
+    "refresh": "Actualizar",
+    "audio": "Audio",
+    "audioLive": "En vivo",
+    "listen": "Escuchar",
+    "stopAudio": "Detener audio",
+    "startingAudio": "Iniciando…",
+    "enableTx": "Habilitar transmisión",
+    "disableTx": "Deshabilitar transmisión",
+    "micRequesting": "Solicitando micrófono…",
+    "audioNotSupported": "WebRTC no está disponible en este navegador.",
+    "audioUnlock": "Toque para habilitar el audio"
   },
   "common": {
     "backToHermes": "Volver",

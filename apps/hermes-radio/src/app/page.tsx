@@ -6,11 +6,13 @@ import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
+import { usePtt } from '@/hooks/usePtt';
 import StatusStrip from '@/components/StatusStrip';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
+import AudioControls from '@/components/AudioControls';
 
 const CONNECTION_LABELS = {
   connecting: 'stateConnecting',
@@ -20,8 +22,8 @@ const CONNECTION_LABELS = {
 } as const;
 
 /**
- * Radio operating page — tune, mode, profile, PTT and status over `hermes.v1`.
- * Control-only v1: audio over WebRTC lands in the next phase.
+ * Radio operating page — tune, mode, profile, PTT, status and WebRTC audio
+ * over `hermes.v1`. Audio uses `useRadioAudio` (Listen / Enable transmit).
  */
 export default function RadioPage() {
   const t = useTranslations('radio');
@@ -44,6 +46,14 @@ export default function RadioPage() {
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
+  const pttEnabled = connectionState === 'connected' && state != null && role !== 'readonly';
+  const ptt = usePtt({
+    send,
+    tx: state?.tx ?? false,
+    connectionState,
+    enabled: pttEnabled,
+  });
 
   if (!user) {
     return (
@@ -122,6 +132,8 @@ export default function RadioPage() {
             }
           />
 
+          <AudioControls keyed={ptt.keyed} />
+
           <VfoDial
             frequency={tune.frequency}
             stepHz={stepHz}
@@ -160,7 +172,11 @@ export default function RadioPage() {
         </div>
 
         <div className="shrink-0 border-t border-border pt-3">
-          <PttButton />
+          <PttButton
+            ptt={ptt}
+            mode={pttMode}
+            onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
+          />
         </div>
       </PageContainer>
     </PageShell>

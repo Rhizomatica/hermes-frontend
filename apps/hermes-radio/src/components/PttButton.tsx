@@ -1,11 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { usePtt, type PttError } from '@/hooks/usePtt';
-import { useRadio } from '@/providers/RadioProvider';
+import type { PttError, UsePttResult } from '@/hooks/usePtt';
 
 type Mode = 'hold' | 'latch';
+
+interface PttButtonProps {
+  /** The lifted `usePtt` state, owned by the page so audio can follow PTT. */
+  ptt: UsePttResult;
+  mode: Mode;
+  onToggleMode: () => void;
+}
 
 /**
  * PttButton — hold-to-talk by default, with an optional latch mode.
@@ -13,13 +19,8 @@ type Mode = 'hold' | 'latch';
  * Every release path lives in `usePtt`; this component wires the pointer
  * events (down/up/cancel/leave/lost capture) and the Escape key.
  */
-export default function PttButton() {
+export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
   const t = useTranslations('radio');
-  const { state, send, connectionState, role } = useRadio();
-  const [mode, setMode] = useState<Mode>('hold');
-
-  const enabled = connectionState === 'connected' && state != null && role !== 'readonly';
-  const ptt = usePtt({ send, tx: state?.tx ?? false, connectionState, enabled });
   const { keyed, release } = ptt;
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export default function PttButton() {
           type="button"
           onClick={() => {
             if (ptt.keyed) ptt.release();
-            setMode((current) => (current === 'hold' ? 'latch' : 'hold'));
+            onToggleMode();
           }}
           aria-pressed={mode === 'latch'}
           className={`w-20 shrink-0 rounded-xl border text-xs font-semibold ${
