@@ -1,11 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { ChevronLeft } from 'lucide-react';
-import { useTheme, ErrorBanner, LoadingSpinner } from '@hermes/ui';
+import { BackLink, useTheme, ErrorBanner, LoadingSpinner } from '@hermes/ui';
 import type { GpsPoint } from '@hermes/api';
 import { useGpsCoords } from '@/hooks/useGpsCoords';
 import { useGpsHistory } from '@/hooks/useGpsHistory';
@@ -114,12 +112,13 @@ export default function GpsPage() {
         </div>
 
         {/* Back link overlay */}
-        <Link
-          href={shellUrl}
-          className="inline-flex left-4 top-4 z-10 rounded-lg bg-background/80 px-3 py-2 text-sm text-blue-500 backdrop-blur-sm"
-          aria-label={tc('backToHermes')}>
-          <ChevronLeft/>{tc('backToHermes')}
-        </Link>
+        <div className="absolute left-4 top-4 z-10">
+          <BackLink
+            href={shellUrl}
+            label={tc('backToHermes')}
+            className="bg-background/80 px-3 backdrop-blur-sm"
+          />
+        </div>
 
         {/* Error banner */}
         {error && (

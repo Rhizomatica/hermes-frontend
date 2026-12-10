@@ -1,11 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { useAuthGuard, useLocale } from '@hermes/shared-auth';
-import { ErrorBanner, InlineSpinner, LoadingSpinner } from '@hermes/ui';
+import { AppHeader, ErrorBanner, InlineSpinner, LoadingSpinner, PageContainer } from '@hermes/ui';
 import type { HermesUser } from '@hermes/api';
 import { useProfile } from '@/hooks/useProfile';
 import type { UserMutationResult } from '@/hooks/useUsers';
@@ -51,23 +50,15 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50/60 via-background to-background dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
-      <header className="sticky top-0 z-10 border-b border-gray-200/70 bg-background/70 backdrop-blur-md dark:border-gray-800">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-sm font-medium text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10"
-            aria-label={tc('backToHermes')}
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {tc('backToHermes')}
-          </Link>
-          <h1 className="text-lg font-black tracking-tight text-gray-900 dark:text-white">
-            {t('title')}
-          </h1>
-        </div>
-      </header>
+      <AppHeader
+        variant="app"
+        width="form"
+        backHref="/"
+        backLabel={tc('backToHermes')}
+        title={t('title')}
+      />
 
-      <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+      <PageContainer width="form" paddingY="md" className="space-y-4">
         {profile.error && <ErrorBanner message={profile.error} />}
 
         <section className="rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/60">
@@ -116,7 +107,7 @@ export default function ProfilePage() {
             onChangePassword={profile.changePassword}
           />
         )}
-      </div>
+      </PageContainer>
     </main>
   );
 }

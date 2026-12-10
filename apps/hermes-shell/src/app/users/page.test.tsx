@@ -15,6 +15,8 @@ vi.mock('next-intl', () => ({
 
 vi.mock('@hermes/ui', () => ({
   LoadingSpinner: ({ label }: { label?: string }) => <div role="status">{label}</div>,
+  AppHeader: ({ title }: { title?: string }) => <header>{title}</header>,
+  PageContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 vi.mock('lucide-react', () => ({

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { Surface } from '@hermes/ui';
 import { formatFrequency, parseFrequencyInput } from '@/lib/radioFormat';
 
 const STEP_CHOICES = [10, 100, 1_000, 5_000, 9_000, 10_000] as const;
@@ -49,9 +50,9 @@ export default function VfoDial({
   }
 
   return (
-    <section
+    <Surface
       aria-label={t('frequency')}
-      className="rounded-2xl border border-gray-200/70 bg-white/70 p-4 dark:border-gray-700 dark:bg-gray-800/60"
+      className="rounded-2xl"
     >
       <div className="flex items-start justify-between gap-3">
         <div
@@ -157,6 +158,6 @@ export default function VfoDial({
       <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
         {entryError ? t('frequencyInvalid') : t('frequencyHint')}
       </p>
-    </section>
+    </Surface>
   );
 }

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner } from '@hermes/ui';
+import { AuthLayout, ErrorBanner, LoadingSpinner } from '@hermes/ui';
 
 export default function LoginPage() {
   const t = useTranslations('login');
@@ -33,16 +33,17 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-orange-50/60 via-background to-background p-4 dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
-        <LoadingSpinner label={t('loading')} />
-      </main>
+      <AuthLayout>
+        <div className="flex justify-center">
+          <LoadingSpinner label={t('loading')} />
+        </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-orange-50/60 via-background to-background p-4 dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
-      <div className="w-full max-w-sm">
-        <div className="rounded-2xl border border-gray-200/70 bg-white/70 p-8 shadow-lg shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/80">
+    <AuthLayout>
+      <div className="rounded-2xl border border-gray-200/70 bg-white/70 p-8 shadow-lg shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/80">
           <div className="mb-8 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -103,8 +104,7 @@ export default function LoginPage() {
               {submitting ? t('submitting') : t('submit')}
             </button>
           </form>
-        </div>
       </div>
-    </main>
+    </AuthLayout>
   );
 }

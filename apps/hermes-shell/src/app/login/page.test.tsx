@@ -31,6 +31,7 @@ vi.mock('next-intl', () => ({
 vi.mock('@hermes/ui', () => ({
   ErrorBanner: ({ message }: { message: string }) => <div role="alert">{message}</div>,
   LoadingSpinner: ({ label }: { label?: string }) => <div role="status">{label}</div>,
+  AuthLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 describe('LoginPage', () => {
