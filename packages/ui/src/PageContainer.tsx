@@ -36,8 +36,8 @@ interface PageContainerProps {
  * <PageContainer width="immersive" paddingY="none" paddingX={false}>…</PageContainer>
  */
 export default function PageContainer({
-  width = 'content',
-  paddingY = 'md',
+  width = 'wide',
+  paddingY = 'lg',
   paddingX = true,
   className = '',
   children,

@@ -52,13 +52,12 @@ export default function ProfilePage() {
     <PageShell>
       <AppNavbar
         variant="app"
-        width="form"
         backHref="/"
         backLabel={tc('backToHermes')}
         title={t('title')}
       />
 
-      <PageContainer width="form" paddingY="md" className="space-y-4">
+      <PageContainer className="space-y-4">
         {profile.error && <ErrorBanner message={profile.error} />}
 
         <section className="rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/60">
