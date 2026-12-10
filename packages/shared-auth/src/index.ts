@@ -8,6 +8,8 @@ export {
   useWebSocket,
   type WebSocketContextValue,
   type WebSocketState,
+  type WsBinaryFrame,
+  type WsBinaryHandler,
   type WsTopicEvent,
   type WsHello,
 } from './useWebSocket';
