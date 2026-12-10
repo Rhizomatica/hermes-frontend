@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, PageShell, SearchInput } from '@hermes/ui';
+import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, SearchInput } from '@hermes/ui';
 import { buildConversations } from '@hermes/api';
 import { useChatData } from '@/hooks/useChatData';
 import { useStationAlias } from '@/hooks/useStationAlias';
@@ -23,7 +23,6 @@ import { ConversationList } from '@/components/home/ConversationList';
 export default function ConversationListPage() {
   const t = useTranslations('home');
   const user = useAuthGuard();
-  const { logout } = useAuth();
   const { messages, loading, error, refresh } = useChatData();
   const { aliasMap, getAlias } = useStationAlias();
   const tc = useTranslations('common');
@@ -52,10 +51,6 @@ export default function ConversationListPage() {
     return getAlias(station) ?? station.toUpperCase();
   }
 
-  function handleLogout() {
-    logout();
-  }
-
   if (!user) {
     return (
       <PageShell className="items-center justify-center p-4">
@@ -74,28 +69,20 @@ export default function ConversationListPage() {
 
   return (
     <PageShell>
-      <AppHeader
+      <AppNavbar
         variant="app"
         width="content"
         backHref={shellUrl}
         backLabel={tc('backToHermes')}
         title={t('title')}
         actions={
-          <>
-            <button
-              onClick={refresh}
-              aria-label={t('refresh')}
-              className="min-h-touch min-w-touch rounded-lg p-2 hover:bg-gray-200 dark:hover:bg-gray-700"
-            >
-              🔄
-            </button>
-            <button
-              onClick={handleLogout}
-              className="min-h-touch rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
-            >
-              {t('logout')}
-            </button>
-          </>
+          <button
+            onClick={refresh}
+            aria-label={t('refresh')}
+            className="min-h-touch min-w-touch rounded-lg p-2 hover:bg-gray-200 dark:hover:bg-gray-700"
+          >
+            🔄
+          </button>
         }
       />
 

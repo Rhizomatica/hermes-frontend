@@ -53,7 +53,8 @@
   "common": {
     "backToHermes": "Voltar",
     "themeToggle": "Alternar tema",
-    "localeToggle": "Mudar idioma"
+    "localeToggle": "Mudar idioma",
+    "logout": "Sair"
   },
   "users": {
     "title": "Usuários",

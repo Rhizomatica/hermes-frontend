@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { BackLink, useTheme, ErrorBanner, LoadingSpinner } from '@hermes/ui';
+import { AppNavbar, useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
+import { ErrorBanner, LoadingSpinner, PageShell, useTheme } from '@hermes/ui';
 import type { GpsPoint } from '@hermes/api';
 import { useGpsCoords } from '@/hooks/useGpsCoords';
 import { useGpsHistory } from '@/hooks/useGpsHistory';
@@ -87,89 +87,90 @@ export default function GpsPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col landscape:flex-row">
-      {/* Map region fills remaining space */}
-      <div className="relative min-h-0 min-w-0 flex-1">
-        <div className="absolute inset-0">
-          <MapView
-            latitude={position?.latitude ?? null}
-            longitude={position?.longitude ?? null}
-            heading={null}
-            hdop={null}
-            isDark={theme === 'dark'}
-            breadcrumb={breadcrumb}
-            showBreadcrumb={showBreadcrumb}
-            stations={stations.stations}
-            recenterToken={recenterToken}
-          />
-        </div>
-
-        {/* Back link overlay */}
-        <div className="absolute left-4 top-4 z-10">
-          <BackLink
-            href={shellUrl}
-            label={tc('backToHermes')}
-            className="bg-background/80 px-3 backdrop-blur-sm"
-          />
-        </div>
-
-        {/* Error banner */}
-        {error && (
-          <div className="absolute left-4 right-4 top-16 z-10">
-            <ErrorBanner message={error} />
-          </div>
-        )}
-
-        <SosButton hasPosition={position != null} />
-      </div>
-
-      <GpsSidePanel
-        authUser={authUser}
-        position={position}
-        fix={fix}
-        loading={loading}
-        stale={stale}
-        isCached={isCached}
-        cacheAgeMs={cacheAgeMs}
-        onRefresh={refresh}
-        showTrail={showTrail}
-        trailPointCount={history.length}
-        viewingTrip={viewingTrip}
-        tripPointCount={breadcrumb.length}
-        onToggleTrail={() => setShowTrail((v) => !v)}
-        onClearTrip={() => setTripTrail(null)}
-        onRecenter={() => setRecenterToken((v) => v + 1)}
-        onOpenTrips={() => setTripsOpen(true)}
-        onOpenFiles={() => setFilesOpen(true)}
+    <PageShell>
+      <AppNavbar
+        variant="app"
+        width="immersive"
+        backHref={shellUrl}
+        backLabel={tc('backToHermes')}
+        title={t('title')}
       />
 
-      {/* Trips history drawer */}
-      {tripsOpen && (
-        <TripsPanel
-          onClose={() => setTripsOpen(false)}
-          onViewTrip={(points) => setTripTrail(points)}
-          onTripClosed={() => {
-            void refreshHistory();
-          }}
-          role={authUser?.role}
-        />
-      )}
+      <div className="relative flex min-h-0 flex-1 flex-col landscape:flex-row">
+        {/* Map region fills remaining space */}
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <div className="absolute inset-0">
+            <MapView
+              latitude={position?.latitude ?? null}
+              longitude={position?.longitude ?? null}
+              heading={null}
+              hdop={null}
+              isDark={theme === 'dark'}
+              breadcrumb={breadcrumb}
+              showBreadcrumb={showBreadcrumb}
+              stations={stations.stations}
+              recenterToken={recenterToken}
+            />
+          </div>
 
-      {/* GPS files drawer */}
-      {filesOpen && (
-        <GpsFilesPanel
-          onClose={() => setFilesOpen(false)}
-          settings={position?.settings}
-          role={authUser?.role}
+          {/* Error banner */}
+          {error && (
+            <div className="absolute left-4 right-4 top-4 z-10">
+              <ErrorBanner message={error} />
+            </div>
+          )}
+
+          <SosButton hasPosition={position != null} />
+        </div>
+
+        <GpsSidePanel
+          authUser={authUser}
+          position={position}
+          fix={fix}
+          loading={loading}
+          stale={stale}
+          isCached={isCached}
+          cacheAgeMs={cacheAgeMs}
+          onRefresh={refresh}
+          showTrail={showTrail}
+          trailPointCount={history.length}
+          viewingTrip={viewingTrip}
+          tripPointCount={breadcrumb.length}
+          onToggleTrail={() => setShowTrail((v) => !v)}
+          onClearTrip={() => setTripTrail(null)}
+          onRecenter={() => setRecenterToken((v) => v + 1)}
+          onOpenTrips={() => setTripsOpen(true)}
+          onOpenFiles={() => setFilesOpen(true)}
         />
-      )}
-    </main>
+
+        {/* Trips history drawer */}
+        {tripsOpen && (
+          <TripsPanel
+            onClose={() => setTripsOpen(false)}
+            onViewTrip={(points) => setTripTrail(points)}
+            onTripClosed={() => {
+              void refreshHistory();
+            }}
+            role={authUser?.role}
+          />
+        )}
+
+        {/* GPS files drawer */}
+        {filesOpen && (
+          <GpsFilesPanel
+            onClose={() => setFilesOpen(false)}
+            settings={position?.settings}
+            role={authUser?.role}
+          />
+        )}
+      </div>
+    </PageShell>
   );
 }

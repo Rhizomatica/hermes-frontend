@@ -16,6 +16,7 @@ const profileState = vi.hoisted(() => ({
 vi.mock('@hermes/shared-auth', () => ({
   useAuthGuard: () => guardState.user,
   useLocale: () => ({ locale: 'en' }),
+  AppNavbar: ({ title }: { title?: string }) => <header>{title}</header>,
 }));
 
 vi.mock('next-intl', () => ({

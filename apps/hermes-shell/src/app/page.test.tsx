@@ -1,29 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { HermesUser } from '@hermes/api';
 import AppSelector from './page';
 
 const guardState = vi.hoisted(() => ({
   user: null as HermesUser | null,
-}));
-
-const authState = vi.hoisted(() => ({
-  logout: vi.fn(),
-}));
-
-const themeState = vi.hoisted(() => ({
-  theme: 'light' as 'light' | 'dark',
-  toggle: vi.fn(),
-}));
-
-const localeState = vi.hoisted(() => ({
-  locale: 'en' as 'en' | 'pt',
-  setLocale: vi.fn(),
-}));
-
-const routerState = vi.hoisted(() => ({
-  replace: vi.fn(),
 }));
 
 const radioState = vi.hoisted(() => ({
@@ -51,9 +33,14 @@ const infoListProps = vi.hoisted(() => ({
 }));
 
 vi.mock('@hermes/shared-auth', () => ({
-  useAuth: () => ({ logout: authState.logout }),
   useAuthGuard: () => guardState.user,
-  useLocale: () => ({ locale: localeState.locale, setLocale: localeState.setLocale }),
+  useLocale: () => ({ locale: 'en' }),
+  AppNavbar: ({ title, subtitle }: { title?: ReactNode; subtitle?: ReactNode }) => (
+    <header>
+      <span>{title}</span>
+      <span>{subtitle}</span>
+    </header>
+  ),
   useAppUrl: (app: string, _path?: string, fallback = '/') =>
     app === 'gps'
       ? 'http://localhost:4001/'
@@ -65,23 +52,11 @@ vi.mock('@hermes/shared-auth', () => ({
 }));
 
 vi.mock('@hermes/ui', () => ({
-  useTheme: () => ({ theme: themeState.theme, toggle: themeState.toggle }),
   LoadingSpinner: ({ label }: { label?: string }) => <div role="status">{label}</div>,
-  AppHeader: ({ title, subtitle, actions }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) => (
-    <header>
-      <span>{title}</span>
-      <span>{subtitle}</span>
-      <div>{actions}</div>
-    </header>
-  ),
   PageContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   PageShell: ({ children, className }: { children: ReactNode; className?: string }) => (
     <main className={className}>{children}</main>
   ),
-}));
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => routerState,
 }));
 
 vi.mock('next/link', () => ({
@@ -95,9 +70,6 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('lucide-react', () => ({
-  LogOut: () => <span data-testid="icon-logout" />,
-  Moon: () => <span data-testid="icon-moon" />,
-  Sun: () => <span data-testid="icon-sun" />,
   MapPin: () => <span data-testid="icon-map" />,
   MessagesSquare: () => <span data-testid="icon-chat" />,
   RadioTower: () => <span data-testid="icon-radio" />,
@@ -143,12 +115,6 @@ function makeUser(overrides: Partial<HermesUser> = {}): HermesUser {
 describe('AppSelector', () => {
   beforeEach(() => {
     guardState.user = null;
-    authState.logout.mockReset();
-    themeState.theme = 'light';
-    themeState.toggle.mockReset();
-    localeState.locale = 'en';
-    localeState.setLocale.mockReset();
-    routerState.replace.mockReset();
     radioState.status = null;
     stationState.info = {
       stationName: null,
@@ -234,31 +200,6 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     expect(hrefs).toContain('/users');
-  });
-
-  it('toggles the theme when the theme button is clicked', () => {
-    guardState.user = makeUser();
-    render(<AppSelector />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'themeToggle' }));
-    expect(themeState.toggle).toHaveBeenCalledTimes(1);
-  });
-
-  it('switches locale when the locale button is clicked', () => {
-    guardState.user = makeUser();
-    render(<AppSelector />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'localeToggle' }));
-    expect(localeState.setLocale).toHaveBeenCalledWith('pt');
-  });
-
-  it('logs out and redirects to login when logout is clicked', () => {
-    guardState.user = makeUser();
-    render(<AppSelector />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'logout' }));
-    expect(authState.logout).toHaveBeenCalledTimes(1);
-    expect(routerState.replace).toHaveBeenCalledWith('/login');
   });
 
   it('renders a radio information group wired to the daemon data', () => {

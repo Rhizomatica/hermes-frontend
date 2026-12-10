@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import StatusStrip from '@/components/StatusStrip';
@@ -27,7 +27,6 @@ export default function RadioPage() {
   const t = useTranslations('radio');
   const tc = useTranslations('common');
   const user = useAuthGuard();
-  const { logout } = useAuth();
   const shellUrl = useAppUrl('shell', '/', '/');
   const {
     state,
@@ -69,7 +68,7 @@ export default function RadioPage() {
 
   return (
     <PageShell>
-      <AppHeader
+      <AppNavbar
         variant="app"
         width="content"
         backHref={shellUrl}
@@ -92,14 +91,6 @@ export default function RadioPage() {
             />
             {t(CONNECTION_LABELS[connectionState])}
           </span>
-        }
-        actions={
-          <button
-            onClick={() => void logout()}
-            className="min-h-touch rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
-          >
-            {t('logout')}
-          </button>
         }
       />
 

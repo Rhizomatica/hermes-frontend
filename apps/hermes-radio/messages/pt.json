@@ -46,6 +46,9 @@
     "refresh": "Atualizar"
   },
   "common": {
-    "backToHermes": "Voltar"
+    "backToHermes": "Voltar",
+    "themeToggle": "Alternar tema",
+    "localeToggle": "Mudar idioma",
+    "logout": "Sair"
   }
 }

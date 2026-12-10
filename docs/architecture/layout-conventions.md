@@ -22,19 +22,27 @@ forms, `py-8` for the dashboard. Do not add another `max-w-*` to a page.
 
 `paddingX={false}` is for lists whose children already carry `px-4` (chat).
 
-## Headers
+## Navbar
 
-Use `AppHeader` for every top bar.
+Use `AppNavbar` (from `@hermes/shared-auth`) for every app top bar. It wraps
+`AppHeader` and ships a default control set:
 
-- `variant="brand"` — shell dashboard: logo, title, subtitle, theme/locale.
-- `variant="app"` — sub-app pages: optional `← Back` (`backHref`/`backLabel`),
-  title, optional `status`, then `actions`.
+- dark/light theme toggle,
+- language toggle (en ↔ pt),
+- logout (calls `useAuth().logout()`; the page's `useAuthGuard` redirects).
 
-The header is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
-the same `PageContainer` width as the page. Keep the header and content widths
-in sync (`wide`/`wide`, `content`/`content`, `form`/`form`).
+Customization:
 
-Immersive pages (GPS) may overlay `BackLink` instead of rendering a header.
+- `variant="brand"` (shell dashboard) or `variant="app"` (sub-app).
+- `title`, `subtitle`, `logo`, `backHref`/`backLabel`, `status`.
+- `showThemeToggle`, `showLocaleToggle`, `showLogout` to hide a default.
+- `actions` appends extra buttons before the defaults.
+- `renderActions` replaces the default controls entirely.
+- `onLogout` overrides the logout handler.
+
+The navbar is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
+the same `PageContainer` width as the page. Keep navbar and content widths in
+sync (`wide`/`wide`, `content`/`content`, `form`/`form`, `immersive` for GPS).
 
 ## Surfaces and links
 
@@ -50,7 +58,8 @@ Immersive pages (GPS) may overlay `BackLink` instead of rendering a header.
 - Every content page uses `PageShell`, which applies the branded gradient
   (`from-orange-50/60 via-background to-background`, dark `gray-900→950`).
 - `AuthLayout` uses the same background constant for the login page.
-- Immersive pages (GPS map) render their own `<main>` and opt out.
+- Immersive pages use `PageShell` too; the GPS map fills the remaining flex
+  area below the navbar instead of opting out.
 
 ## Colours
 

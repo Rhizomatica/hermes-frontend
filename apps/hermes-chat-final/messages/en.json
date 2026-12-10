@@ -6,7 +6,10 @@
     "sendMessage": "Send message"
   },
   "common": {
-    "backToHermes": "Back"
+    "backToHermes": "Back",
+    "themeToggle": "Toggle theme",
+    "localeToggle": "Change language",
+    "logout": "Sign out"
   },
   "home": {
     "title": "Conversations",
