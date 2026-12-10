@@ -58,10 +58,12 @@ Immersive pages (GPS) may overlay `BackLink` instead of rendering a header.
   rings, back links, active toggles).
 - **Surfaces:** `bg-white/70` light / `bg-gray-800/60` dark with
   `border-gray-200/70` / `dark:border-gray-800`.
-- **Theme tokens:** every app's `globals.css` must define the same
-  `--background` / `--foreground` values (`#e6e5e5` / `#0f172a` light,
-  `#0f172a` / `#e2e8f0` dark). They are duplicated per app, so
-  `theme-tokens.test.ts` guards against drift.
+- **Theme tokens:** defined once in
+  `packages/tailwind-config/theme.css` and imported by every app's
+  `globals.css`:
+  `@import '@hermes/tailwind-config/theme.css';`.
+  Never redefine `--background`/`--foreground` in an app; a test enforces the
+  import.
 - **Controls** (inputs, selects): `bg-background` with
   `border-gray-200` / `dark:border-gray-700`, so they follow the theme
   variable instead of a hard-coded white.
