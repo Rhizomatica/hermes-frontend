@@ -95,7 +95,7 @@ vi.mock('@/hooks/useStationInfo', () => ({
 }));
 
 vi.mock('@/hooks/useGpsPosition', () => ({
-  useGpsPosition: () => gpsState.position,
+  useGpsPosition: () => ({ position: gpsState.position, refresh: vi.fn() }),
 }));
 
 vi.mock('@/components/StationStatusCard', () => ({
@@ -227,6 +227,13 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     expect(hrefs).toContain('/users');
+  });
+
+  it('notes which apps are not enabled on this station', () => {
+    guardState.user = makeUser();
+    render(<AppSelector />);
+
+    expect(screen.getByText('appsUnavailable')).toBeTruthy();
   });
 
   it('shows the station name and callsign in the navbar', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -52,15 +53,30 @@ export default function LocationMapCard({
 }: LocationMapCardProps) {
   const t = useTranslations('location');
   const locale = useLocale();
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const initial = setTimeout(tick, 0);
+    const interval = setInterval(tick, 30_000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
+  }, []);
 
   const fixLabel =
     fix === '3d' ? t('fix3d') : fix === '2d' ? t('fix2d') : t('noFix');
   const updated = formatFixTime(at, locale);
+  const stale =
+    now != null && at != null && now - new Date(at).getTime() > 90_000;
 
   return (
     <section
       aria-label={t('title')}
-      className={`flex flex-col overflow-hidden rounded-xl border border-border bg-card ${className}`.trim()}
+      className={`flex flex-col overflow-hidden rounded-xl border bg-card ${
+        stale ? 'border-warning/50' : 'border-border'
+      } ${className}`.trim()}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -94,8 +110,16 @@ export default function LocationMapCard({
           {latitude.toFixed(5)}, {longitude.toFixed(5)}
         </span>
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[10px] text-muted-foreground">
-            {updated ? t('updated', { time: updated }) : null}
+          <span
+            className={`truncate text-[10px] ${
+              stale ? 'font-medium text-warning' : 'text-muted-foreground'
+            }`}
+          >
+            {stale
+              ? `${t('stale')}${updated ? ` · ${t('updated', { time: updated })}` : ''}`
+              : updated
+                ? t('updated', { time: updated })
+                : null}
           </span>
           <Link
             href={href}

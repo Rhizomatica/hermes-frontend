@@ -24,6 +24,7 @@ const messages: Record<string, string> = {
   'location.noFix': 'No fix',
   'location.updated': 'updated {time}',
   'location.open': 'Open GPS',
+  'location.stale': 'Position may be stale',
 };
 
 vi.mock('next-intl', () => ({
@@ -53,6 +54,20 @@ describe('LocationMapCard', () => {
     expect(screen.getByRole('link', { name: 'Open GPS' }).getAttribute('href')).toBe(
       'http://localhost:4001/',
     );
+  });
+
+  it('shows a stale warning when the last position is old', async () => {
+    render(
+      <LocationMapCard
+        latitude={1}
+        longitude={2}
+        fix="2d"
+        at="2020-01-01T00:00:00.000Z"
+        href="/gps"
+      />,
+    );
+
+    expect(await screen.findByText(/may be stale/)).toBeTruthy();
   });
 
   it('uses the warning tone for a 2D fix and error tone without a fix', () => {

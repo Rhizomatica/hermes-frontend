@@ -30,7 +30,9 @@
     "linkConnected": "Link ativo",
     "linkConnecting": "Conectando",
     "linkReconnecting": "Reconectando",
-    "linkDisconnected": "Link offline"
+    "linkDisconnected": "Link offline",
+    "refresh": "Atualizar",
+    "appsUnavailable": "Não habilitado nesta estação: {apps}"
   },
   "user": {
     "title": "Informações do Usuário",
@@ -54,7 +56,8 @@
     "domain": "Domínio",
     "version": "Versão",
     "uptime": "Tempo ativo",
-    "na": "N/D"
+    "na": "N/D",
+    "lastFix": "Último fix"
   },
   "common": {
     "backToHermes": "Voltar",
@@ -162,6 +165,7 @@
     "fix2d": "Fix 2D",
     "noFix": "Sem fix",
     "updated": "atualizado {time}",
-    "open": "Abrir GPS"
+    "open": "Abrir GPS",
+    "stale": "A posição pode estar desatualizada"
   }
 }

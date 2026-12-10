@@ -41,7 +41,12 @@ function mockGpsRequested(): boolean {
   }
 }
 
-export function useGpsPosition(): Gps | null {
+export interface GpsPositionState {
+  position: Gps | null;
+  refresh: () => Promise<void>;
+}
+
+export function useGpsPosition(): GpsPositionState {
   const { subscribe, connected } = useWebSocket();
   const [gps, setGps] = useState<Gps | null>(null);
   const mountedRef = useRef(true);
@@ -88,5 +93,5 @@ export function useGpsPosition(): Gps | null {
     });
   }, [connected, subscribe]);
 
-  return gps;
+  return { position: gps, refresh };
 }

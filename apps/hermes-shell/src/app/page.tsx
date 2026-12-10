@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   AppNavbar,
@@ -25,7 +26,8 @@ export default function AppSelector() {
   const radio = useRadioStatus();
   const { connectionState } = useWebSocket();
   const stationInfo = useStationInfo();
-  const gps = useGpsPosition();
+  const { position: gps, refresh: refreshGps } = useGpsPosition();
+  const [refreshing, setRefreshing] = useState(false);
   const gpsUrl = useAppUrl('gps', '/', '/gps');
   const radioUrl = useAppUrl('radio', '/', '/radio');
   const chatUrl = useAppUrl('chat', '/', '/chat');
@@ -51,6 +53,20 @@ export default function AppSelector() {
   const stationLabel = [stationInfo.stationName, stationInfo.callsign]
     .filter(Boolean)
     .join(' · ');
+
+  async function refreshTelemetry() {
+    setRefreshing(true);
+    try {
+      await Promise.all([stationInfo.refresh(), refreshGps()]);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  const unavailableApps = [
+    !radioEnabled ? t('radioApp') : null,
+    !chatEnabled ? t('chat') : null,
+  ].filter(Boolean);
 
   const initials = (user.display_name || user.username)
     .split(' ')
@@ -83,6 +99,9 @@ export default function AppSelector() {
           domain={stationInfo.domain}
           version={stationInfo.version}
           uptime={stationInfo.uptime}
+          lastFixAt={gps?.at ?? null}
+          onRefresh={() => void refreshTelemetry()}
+          refreshing={refreshing}
           radio={radio}
           connectionState={connectionState}
           user={{
@@ -148,6 +167,12 @@ export default function AppSelector() {
                 />
               )}
             </div>
+
+            {unavailableApps.length > 0 && (
+              <p className="mt-2 text-[10px] text-muted-foreground">
+                {t('appsUnavailable', { apps: unavailableApps.join(', ') })}
+              </p>
+            )}
           </section>
 
           {gps?.latitude != null && gps.longitude != null ? (

@@ -42,7 +42,7 @@ describe('useGpsPosition', () => {
     localStorage.setItem('hermes-mock-gps', '1');
     const { result } = renderHook(() => useGpsPosition());
 
-    await waitFor(() => expect(result.current?.latitude).toBe(FIXTURE.latitude));
+    await waitFor(() => expect(result.current.position?.latitude).toBe(FIXTURE.latitude));
     expect(socket.subscribe).not.toHaveBeenCalled();
 
     act(() => {
@@ -54,13 +54,13 @@ describe('useGpsPosition', () => {
       });
     });
 
-    expect(result.current?.latitude).toBe(FIXTURE.latitude);
+    expect(result.current.position?.latitude).toBe(FIXTURE.latitude);
   });
 
   it('follows the gps topic when mock mode is off', async () => {
     const { result } = renderHook(() => useGpsPosition());
 
-    await waitFor(() => expect(result.current?.latitude).toBe(FIXTURE.latitude));
+    await waitFor(() => expect(result.current.position?.latitude).toBe(FIXTURE.latitude));
     expect(socket.subscribe).toHaveBeenCalledWith('gps', expect.any(Function));
 
     act(() => {
@@ -72,6 +72,6 @@ describe('useGpsPosition', () => {
       });
     });
 
-    expect(result.current?.latitude).toBe(-30.03);
+    expect(result.current.position?.latitude).toBe(-30.03);
   });
 });

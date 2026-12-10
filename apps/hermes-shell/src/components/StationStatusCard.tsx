@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { Activity, Clock3, Radio, UserRound, Zap } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Activity, Clock3, Radio, RefreshCw, UserRound, Zap } from 'lucide-react';
 import type { RadioStatus } from '@hermes/api';
 import type { WebSocketState } from '@hermes/shared-auth';
 
@@ -12,7 +12,10 @@ export interface StationStatusCardProps {
   domain: string | null;
   version: string | null;
   uptime: number | null;
+  lastFixAt: string | null;
   radio: RadioStatus | null;
+  onRefresh: () => void;
+  refreshing: boolean;
   connectionState: WebSocketState;
   user: { name: string; initials: string };
   profileHref: string;
@@ -35,6 +38,20 @@ const TONE_CLASS: Record<Tone, string> = {
 };
 
 /** Compact seconds → `2d 3h` / `45m` label. */
+function formatFixTime(value: string | null, locale: string): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return null;
+  }
+}
+
 export function formatUptime(value: number | null): string | null {
   if (value == null) return null;
   const totalSeconds = Math.max(0, Math.floor(value));
@@ -97,7 +114,10 @@ export default function StationStatusCard({
   domain,
   version,
   uptime,
+  lastFixAt,
   radio,
+  onRefresh,
+  refreshing,
   connectionState,
   user,
   profileHref,
@@ -105,6 +125,7 @@ export default function StationStatusCard({
   const t = useTranslations('home');
   const tr = useTranslations('radio');
   const tu = useTranslations('user');
+  const locale = useLocale();
 
   const linkLabel: Record<WebSocketState, string> = {
     connected: t('linkConnected'),
@@ -115,13 +136,18 @@ export default function StationStatusCard({
 
   const na = tr('na');
   const identity = callsign ?? stationName ?? na;
-  const secondary =
-    [stationName, domain, version ? `v${version}` : null].filter(Boolean).join(' · ') ||
-    na;
+  const secondary = [stationName, domain].filter(Boolean).join(' · ') || na;
   const radioTone: Tone =
     radio?.tx == null ? 'neutral' : radio.tx ? 'error' : 'success';
   const radioLabel =
     radio?.tx == null ? tr('na') : radio.tx ? tr('tx') : tr('rx');
+  const linkTone = LINK_TONE[connectionState];
+  const healthStripClass =
+    linkTone === 'success'
+      ? 'border-border bg-card text-muted-foreground'
+      : linkTone === 'error'
+        ? 'border-error/30 bg-error-soft text-error'
+        : 'border-warning/30 bg-warning-soft text-warning';
 
   return (
     <section
@@ -142,8 +168,20 @@ export default function StationStatusCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <StatusPill label={linkLabel[connectionState]} tone={LINK_TONE[connectionState]} />
           {radio?.tx != null && <StatusPill label={radioLabel} tone={radioTone} />}
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={refreshing}
+            aria-label={t('refresh')}
+            title={t('refresh')}
+            className="flex h-touch w-touch shrink-0 items-center justify-center rounded-lg border border-border bg-elevated text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary disabled:cursor-wait disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
           <Link
             href={profileHref}
             aria-label={tu('profile')}
@@ -179,11 +217,28 @@ export default function StationStatusCard({
           icon={<Zap className="h-4 w-4" />}
         />
         <Metric
-          label={tr('uptime')}
-          value={formatUptime(uptime) ?? na}
+          label={tr('lastFix')}
+          value={formatFixTime(lastFixAt, locale) ?? na}
           icon={<Clock3 className="h-4 w-4" />}
         />
       </dl>
+
+      <div
+        className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-[11px] font-medium ${healthStripClass}`}
+        role="status"
+        aria-live="polite"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          {linkLabel[connectionState]}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {tr('uptime')} {formatUptime(uptime) ?? na}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{version ? `v${version}` : na}</span>
+      </div>
     </section>
   );
 }
