@@ -13,6 +13,7 @@ export const APP_PORTS = {
   shell: 4000,
   gps: 4001,
   chat: 4002,
+  radio: 4003,
 } as const;
 
 export type HermesApp = keyof typeof APP_PORTS;

@@ -1,9 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { wsUrl } from './appUrls';
+import { appUrl, wsUrl } from './appUrls';
 
 afterEach(() => {
   vi.unstubAllEnvs();
   window.history.replaceState({}, '', '/');
+});
+
+describe('appUrl', () => {
+  it('derives sibling origins from the reserved app ports', () => {
+    expect(appUrl('shell', '/login')).toBe('http://localhost:4000/login');
+    expect(appUrl('radio')).toBe('http://localhost:4003/');
+  });
 });
 
 describe('wsUrl', () => {
