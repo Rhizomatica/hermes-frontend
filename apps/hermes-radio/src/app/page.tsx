@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
+import { useAudioPreference } from '@/hooks/useAudioPreference';
 import StatusStrip from '@/components/StatusStrip';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
@@ -55,7 +57,25 @@ export default function RadioPage() {
     enabled: pttEnabled,
   });
 
+  const audioPref = useAudioPreference();
+  const router = useRouter();
+
+  // First run: the operator must choose an audio mode before operating.
+  useEffect(() => {
+    if (user && !audioPref.configured) {
+      router.replace('/connect');
+    }
+  }, [user, audioPref.configured, router]);
+
   if (!user) {
+    return (
+      <PageShell className="items-center justify-center p-4">
+        <LoadingSpinner label={t('loading')} />
+      </PageShell>
+    );
+  }
+
+  if (!audioPref.configured) {
     return (
       <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
@@ -132,7 +152,25 @@ export default function RadioPage() {
             }
           />
 
-          <AudioControls keyed={ptt.keyed} />
+          {audioPref.mode === 'browser' ? (
+            <AudioControls keyed={ptt.keyed} />
+          ) : (
+            <Surface className="space-y-1">
+              <p className="text-sm font-semibold">{t('audioHeadset')}</p>
+              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
+            </Surface>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => router.replace('/connect')}
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+              style={{ minHeight: '44px' }}
+            >
+              {t('audioChange')}
+            </button>
+          </div>
 
           <VfoDial
             frequency={tune.frequency}

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Surface } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
+import AudioDevicePicker from '@/components/AudioDevicePicker';
 
 interface AudioControlsProps {
   /** True while this client holds PTT — the mic unmutes only then. */
@@ -111,6 +112,8 @@ export default function AudioControls({ keyed }: AudioControlsProps) {
           {audio.error === 'not_supported' ? t('audioNotSupported') : audio.error}
         </p>
       )}
+
+      <AudioDevicePicker audioRef={audioRef} />
     </Surface>
   );
 }

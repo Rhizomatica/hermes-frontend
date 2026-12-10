@@ -53,7 +53,17 @@
     "disableTx": "Disable transmit",
     "micRequesting": "Requesting microphone…",
     "audioNotSupported": "WebRTC is not available in this browser.",
-    "audioUnlock": "Tap to enable audio"
+    "audioUnlock": "Tap to enable audio",
+    "audioOutput": "Output",
+    "audioDefault": "Default",
+    "audioSetupTitle": "Audio setup",
+    "audioSetupHint": "Choose how you want to hear and speak on this device.",
+    "audioBrowser": "Browser audio",
+    "audioBrowserHint": "Hear and speak through this device's microphone and speaker over the network.",
+    "audioHeadset": "Station headset / control only",
+    "audioHeadsetHint": "Use the station's own headset. This device only shows the controls.",
+    "audioKeep": "Keep current setting",
+    "audioChange": "Change audio setup"
   },
   "common": {
     "backToHermes": "Back",

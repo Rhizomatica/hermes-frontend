@@ -53,7 +53,17 @@
     "disableTx": "Deshabilitar transmisión",
     "micRequesting": "Solicitando micrófono…",
     "audioNotSupported": "WebRTC no está disponible en este navegador.",
-    "audioUnlock": "Toque para habilitar el audio"
+    "audioUnlock": "Toque para habilitar el audio",
+    "audioOutput": "Salida",
+    "audioDefault": "Predeterminada",
+    "audioSetupTitle": "Configuración de audio",
+    "audioSetupHint": "Elija cómo quiere escuchar y hablar en este dispositivo.",
+    "audioBrowser": "Audio del navegador",
+    "audioBrowserHint": "Escuche y hable por el micrófono y el altavoz de este dispositivo a través de la red.",
+    "audioHeadset": "Auriculares de la estación / solo control",
+    "audioHeadsetHint": "Use los auriculares de la estación. Este dispositivo solo muestra los controles.",
+    "audioKeep": "Mantener configuración actual",
+    "audioChange": "Cambiar configuración de audio"
   },
   "common": {
     "backToHermes": "Volver",
