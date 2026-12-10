@@ -2,23 +2,28 @@
  * Theme-aware map color tokens for MapLibre GL styles.
  *
  * These tokens keep offline map rendering consistent with the HERMES design
- * system: neutral terrain/water, graphite labels, brand orange reserved for the
- * active station and its breadcrumb trail.
+ * system: neutral terrain, a calm blue for water, and brand orange reserved for
+ * the active station and its breadcrumb trail.
  *
- * Consumed by `buildStyle()` in `apps/hermes-gps/src/lib/mapStyle.ts` and by
- * `MapView` for runtime layers. Keep them in sync with
+ * Consumed by `buildStyle()` in `apps/hermes-gps/src/lib/mapStyle.ts`, the
+ * shell preview in `apps/hermes-shell/src/lib/miniMapStyle.ts`, and `MapView`
+ * for runtime layers. Keep them in sync with
  * `packages/tailwind-config/theme.css`.
  */
 
 export interface MapThemeTokens {
-  /** Canvas background color */
+  /** Canvas / no-tile background color */
   background: string;
   /** Land / terrain fill color */
   land: string;
   /** Water body fill color */
   water: string;
-  /** Primary road / line color */
+  /** Minor road / line color */
   road: string;
+  /** Major road / highway line color */
+  roadMajor: string;
+  /** Administrative boundary line color */
+  boundary: string;
   /** Label / text color */
   label: string;
   /** Stroke around station dots */
@@ -37,11 +42,13 @@ export interface MapThemeTokens {
 
 /** Light theme tokens */
 export const lightMapTokens: MapThemeTokens = {
-  background: '#f7f8fa',
-  land: '#e2e8f0',
-  water: '#d7e3ea',
-  road: '#cbd5e1',
-  label: '#1f2937',
+  background: '#f8fafc',
+  land: '#e7ebef',
+  water: '#a8c4da',
+  road: '#ffffff',
+  roadMajor: '#dbe1e7',
+  boundary: '#c3ccd6',
+  label: '#475569',
   stationStroke: '#ffffff',
   station: '#64748b',
   marker: '#f28c28',
@@ -52,13 +59,15 @@ export const lightMapTokens: MapThemeTokens = {
 
 /** Dark theme tokens */
 export const darkMapTokens: MapThemeTokens = {
-  background: '#161b22',
-  land: '#1f2937',
-  water: '#1b2c38',
-  road: '#374151',
-  label: '#f3f4f6',
-  stationStroke: '#161b22',
-  station: '#94a3b8',
+  background: '#141a23',
+  land: '#1d2733',
+  water: '#1b3a50',
+  road: '#3d4a5c',
+  roadMajor: '#596b82',
+  boundary: '#2c3846',
+  label: '#cbd5e1',
+  stationStroke: '#141a23',
+  station: '#93a1b3',
   marker: '#f28c28',
   trailRecent: '#f28c28',
   trailMid: '#f6a04d',

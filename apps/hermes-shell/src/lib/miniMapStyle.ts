@@ -75,7 +75,7 @@ export function miniMapStyle(isDark: boolean): StyleSpecification {
         'source-layer': 'roads',
         filter: ['any', ['==', 'kind', 'highway'], ['==', 'kind', 'major_road']],
         paint: {
-          'line-color': tokens.road,
+          'line-color': tokens.roadMajor,
           'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 12, 3],
         },
       },
@@ -85,7 +85,7 @@ export function miniMapStyle(isDark: boolean): StyleSpecification {
         source: 'openmaptiles',
         'source-layer': 'boundaries',
         filter: ['==', 'kind', 'country'],
-        paint: { 'line-color': tokens.label, 'line-width': 0.6 },
+        paint: { 'line-color': tokens.boundary, 'line-width': 0.6 },
       },
     ],
   };
