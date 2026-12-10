@@ -37,8 +37,8 @@ export default function SosButton({ hasPosition }: SosButtonProps) {
         title={sos.emergency > 0 ? t('sosActiveTooltip') : t('sosButtonTooltip')}
         className={
           sos.emergency > 0
-            ? 'absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-red-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-700/40 animate-pulse disabled:opacity-50 disabled:cursor-not-allowed'
-            : 'absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/30 hover:bg-red-700 active:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed'
+            ? 'absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-destructive px-5 py-3 text-sm font-bold text-destructive-foreground shadow-lg shadow-destructive/20 animate-pulse disabled:opacity-50 disabled:cursor-not-allowed'
+            : 'absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-destructive px-5 py-3 text-sm font-bold text-destructive-foreground shadow-lg shadow-destructive/20 hover:bg-destructive/90 active:bg-destructive disabled:opacity-50 disabled:cursor-not-allowed'
         }
         style={{ minHeight: '44px', minWidth: '44px' }}
       >
@@ -60,7 +60,7 @@ export default function SosButton({ hasPosition }: SosButtonProps) {
       {sos.error && (
         <div
           role="alert"
-          className="absolute bottom-20 right-4 z-20 max-w-xs rounded-lg bg-red-100 px-3 py-2 text-xs text-red-700 dark:bg-red-900 dark:text-red-200"
+          className="absolute bottom-20 right-4 z-20 max-w-xs rounded-lg bg-error-soft px-3 py-2 text-xs text-error"
         >
           {t('sosError', { message: sos.error })}
         </div>

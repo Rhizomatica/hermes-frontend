@@ -38,8 +38,8 @@ export default function BreadcrumbToggle({
       aria-label={visible ? t('hideTrail') : t('showTrail')}
       className={`flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-center text-xs leading-tight transition-colors ${
         visible
-          ? 'bg-orange-700 text-white'
-          : 'bg-gray-200 text-foreground hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-elevated text-foreground hover:bg-border'
       }`}
     >
       {visible ? t('trailOn') : t('trailOff')}

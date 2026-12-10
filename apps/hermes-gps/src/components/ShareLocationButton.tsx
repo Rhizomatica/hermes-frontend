@@ -78,10 +78,10 @@ export default function ShareLocationButton({
       disabled={disabled}
       aria-label={t('shareLocation')}
       title={t('shareLocation')}
-      className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-center text-xs leading-tight text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+      className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-center text-xs leading-tight text-muted-foreground hover:bg-elevated disabled:opacity-50"
     >
       {copied ? (
-        <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
+        <Check className="h-5 w-5 text-success" />
       ) : (
         <Share2 className="h-5 w-5" />
       )}

@@ -135,21 +135,21 @@ export default function GpsSidePanel({
   }, []);
 
   return (
-    <div data-testid="gps-side-panel" className="relative z-10 flex min-h-0 flex-col gap-3 overflow-y-auto rounded-t-2xl border-gray-200 bg-background px-4 py-3 shadow-md dark:border-gray-700 landscape:w-72 landscape:shrink-0 landscape:justify-start landscape:gap-2 landscape:rounded-t-none landscape:border-r landscape:order-first">
+    <div data-testid="gps-side-panel" className="relative z-10 flex min-h-0 flex-col gap-3 overflow-y-auto rounded-t-2xl border-t border-border bg-card px-4 py-3 shadow-sm landscape:w-72 landscape:shrink-0 landscape:justify-start landscape:gap-2 landscape:rounded-t-none landscape:border-r landscape:order-first">
       {/* Minimal user info */}
       {authUser && (
-        <div className="flex items-center gap-2 border-b border-gray-200 pb-2 dark:border-gray-700">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-700 text-xs font-bold text-white">
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
             {(authUser.display_name || authUser.username).slice(0, 2).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
               {authUser.display_name || authUser.username}
             </p>
-            <p className="truncate text-xs text-foreground/70">
+            <p className="truncate text-xs text-muted-foreground">
               {t('username')}: {authUser.username}
             </p>
-            <p className="truncate text-xs text-foreground/70">
+            <p className="truncate text-xs text-muted-foreground">
               {t('station')}: <span className="font-semibold uppercase">{callsign ?? '—'}</span>
             </p>
           </div>
@@ -166,10 +166,10 @@ export default function GpsSidePanel({
               handleCopy(position.latitude.toFixed(6), 'lat')
             }
             aria-label={t('copyLatitude')}
-            className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-elevated"
             style={{ minHeight: '44px' }}
           >
-            <span className="text-xs text-foreground/70">Lat</span>
+            <span className="text-xs text-muted-foreground">Lat</span>
             <span className="font-mono text-sm">
               {position?.latitude?.toFixed(6) ?? '—'}
             </span>
@@ -181,10 +181,10 @@ export default function GpsSidePanel({
               handleCopy(position.longitude.toFixed(6), 'lon')
             }
             aria-label={t('copyLongitude')}
-            className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-elevated"
             style={{ minHeight: '44px' }}
           >
-            <span className="text-xs text-foreground/70">Lon</span>
+            <span className="text-xs text-muted-foreground">Lon</span>
             <span className="font-mono text-sm">
               {position?.longitude?.toFixed(6) ?? '—'}
             </span>
@@ -193,7 +193,7 @@ export default function GpsSidePanel({
           {/* Copied toast */}
           {copiedLabel && (
             <span
-              className="self-center text-xs text-green-600 dark:text-green-400"
+              className="self-center text-xs text-success"
               role="status"
               aria-live="polite"
             >
@@ -210,7 +210,7 @@ export default function GpsSidePanel({
         <GpsStatusBadge fix={fix} isStale={stale} logging={position?.settings?.logging} />
         {isCached && (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-900 dark:text-amber-200"
+            className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning"
             role="status"
             title={t('lastKnownTooltip')}
           >
@@ -221,7 +221,7 @@ export default function GpsSidePanel({
       </div>
 
       {/* Info strip: altitude, fix time, radio telemetry */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-foreground/70 landscape:flex-col landscape:items-start landscape:gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted-foreground landscape:flex-col landscape:items-start landscape:gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span>
             {t('altitude')}:{' '}
@@ -238,7 +238,7 @@ export default function GpsSidePanel({
               <span>·</span>
               <span className="inline-flex items-center gap-1" title={t('radioStatus')}>
                 <span
-                  className={`inline-block h-2 w-2 rounded-full ${radio?.tx ? 'bg-red-500' : 'bg-green-500'}`}
+                  className={`inline-block h-2 w-2 rounded-full ${radio?.tx ? 'bg-error' : 'bg-success'}`}
                   aria-hidden="true"
                 />
                 {radioSummary}
@@ -249,12 +249,12 @@ export default function GpsSidePanel({
       </div>
 
       {/* Compact control grid: two 3-up rows in landscape, one row on wide screens. */}
-      <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-2 dark:border-gray-700">
+      <div className="grid grid-cols-3 gap-2 border-t border-border pt-2">
         <button
           onClick={onRefresh}
           disabled={loading}
           aria-label={t('refresh')}
-          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-muted-foreground hover:bg-elevated disabled:opacity-50"
         >
           {loading ? (
             <InlineSpinner size={20} label={t('refreshLabel')} />
@@ -269,7 +269,7 @@ export default function GpsSidePanel({
           disabled={!position}
           aria-label={t('recenter')}
           title={t('recenter')}
-          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-muted-foreground hover:bg-elevated disabled:opacity-50"
         >
           <Crosshair className="h-5 w-5" />
           <span className="text-xs leading-tight">{t('recenterLabel')}</span>
@@ -284,7 +284,7 @@ export default function GpsSidePanel({
           onClick={onOpenTrips}
           aria-label={t('tripsOpen')}
           title={t('tripsOpen')}
-          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-muted-foreground hover:bg-elevated"
         >
           <History className="h-5 w-5" />
           <span className="text-xs leading-tight">{t('tripsLabel')}</span>
@@ -294,7 +294,7 @@ export default function GpsSidePanel({
           onClick={onOpenFiles}
           aria-label={t('gpsFilesOpen')}
           title={t('gpsFilesOpen')}
-          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-muted-foreground hover:bg-elevated"
         >
           <FolderOpen className="h-5 w-5" />
           <span className="text-xs leading-tight">{t('gpsFilesLabel')}</span>
@@ -305,7 +305,7 @@ export default function GpsSidePanel({
             onClick={onClearTrip}
             aria-label={t('clearTripView')}
             title={t('clearTripView')}
-            className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg bg-orange-700 px-1 py-1 text-white hover:bg-orange-800"
+            className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg bg-primary px-1 py-1 text-primary-foreground hover:bg-primary-hover"
           >
             <History className="h-5 w-5" />
             <span className="text-xs leading-tight">
