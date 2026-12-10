@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        app: [hermes-shell]
+        app: [hermes-shell, hermes-radio, hermes-gps]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,7 +95,12 @@ jobs:
           sleep 5
           curl --retry 10 --retry-delay 2 --retry-connrefused http://localhost:3000
       - name: Run Playwright E2E
-        run: npx playwright test --project=chromium
+        run: |
+          if [ "${{ matrix.app }}" = "hermes-gps" ]; then
+            npx playwright test --config=playwright.layout.config.ts --project=chromium
+          else
+            npx playwright test --project=chromium
+          fi
         working-directory: apps/${{ matrix.app }}
       - name: Upload E2E artifacts on failure
         if: failure()
