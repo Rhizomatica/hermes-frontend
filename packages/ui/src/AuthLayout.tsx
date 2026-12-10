@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import PageContainer from './PageContainer';
+import { APP_BACKGROUND_CLASS } from './PageShell';
 
 /**
  * AuthLayout — the login/authentication frame: centered, branded gradient and
@@ -7,7 +8,9 @@ import PageContainer from './PageContainer';
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-orange-50/60 via-background to-background p-4 dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
+    <main
+      className={`flex min-h-screen flex-col items-center justify-center ${APP_BACKGROUND_CLASS} p-4`}
+    >
       <PageContainer width="auth" paddingY="none" paddingX={false}>
         {children}
       </PageContainer>

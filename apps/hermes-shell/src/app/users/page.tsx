@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, LoadingSpinner, PageContainer } from '@hermes/ui';
+import { AppHeader, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import UsersPanel from '@/components/users/UsersPanel';
 
 /**
@@ -22,14 +22,14 @@ export default function UsersPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-orange-50/60 via-background to-background dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
+    <PageShell>
       <AppHeader
         variant="app"
         width="content"
@@ -50,6 +50,6 @@ export default function UsersPage() {
           </p>
         )}
       </PageContainer>
-    </main>
+    </PageShell>
   );
 }

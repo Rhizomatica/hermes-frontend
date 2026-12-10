@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer } from '@hermes/ui';
+import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import StatusStrip from '@/components/StatusStrip';
@@ -48,9 +48,9 @@ export default function RadioPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
@@ -68,7 +68,7 @@ export default function RadioPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <PageShell>
       <AppHeader
         variant="app"
         width="content"
@@ -168,6 +168,6 @@ export default function RadioPage() {
           </button>
         </div>
       </PageContainer>
-    </main>
+    </PageShell>
   );
 }

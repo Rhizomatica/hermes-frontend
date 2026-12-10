@@ -47,8 +47,10 @@ Immersive pages (GPS) may overlay `BackLink` instead of rendering a header.
 
 ## Backgrounds
 
-- Shell, login and auth: branded gradient.
-- Sub-apps (GPS, chat, radio): plain `bg-background`.
+- Every content page uses `PageShell`, which applies the branded gradient
+  (`from-orange-50/60 via-background to-background`, dark `gray-900→950`).
+- `AuthLayout` uses the same background constant for the login page.
+- Immersive pages (GPS map) render their own `<main>` and opt out.
 
 ## Colours
 

@@ -17,6 +17,7 @@ vi.mock('@hermes/ui', () => ({
   LoadingSpinner: ({ label }: { label?: string }) => <div role="status">{label}</div>,
   AppHeader: ({ title }: { title?: string }) => <header>{title}</header>,
   PageContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  PageShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
 
 vi.mock('lucide-react', () => ({
