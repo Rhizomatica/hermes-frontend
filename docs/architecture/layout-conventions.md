@@ -50,6 +50,19 @@ Immersive pages (GPS) may overlay `BackLink` instead of rendering a header.
 - Shell, login and auth: branded gradient.
 - Sub-apps (GPS, chat, radio): plain `bg-background`.
 
+## Colours
+
+- **Primary/brand:** `orange-500` / `orange-600` (primary buttons, focus
+  rings, back links, active toggles).
+- **Surfaces:** `bg-white/70` light / `bg-gray-800/60` dark with
+  `border-gray-200/70` / `dark:border-gray-800`.
+- **Controls** (inputs, selects): `bg-background` with
+  `border-gray-200` / `dark:border-gray-700`, so they follow the theme
+  variable instead of a hard-coded white.
+- **State:** green = RX/connected, red = TX/protection/errors, amber =
+  warning/disconnected.
+- Do not introduce blue links or solid white cards; they break the theme.
+
 ## Component boundaries
 
 - Presentational components take props and do not call app data hooks. A page
