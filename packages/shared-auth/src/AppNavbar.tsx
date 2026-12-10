@@ -34,7 +34,7 @@ interface AppNavbarProps {
 }
 
 const NAVBAR_ITEM =
-  'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full px-2 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
+  'flex h-touch w-touch shrink-0 items-center justify-center rounded-full p-0 text-sm font-semibold text-gray-500 transition-colors hover:bg-orange-50 hover:text-orange-600 active:bg-orange-100 disabled:opacity-40 dark:text-gray-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-400 dark:active:bg-orange-500/20';
 
 interface NavbarButtonProps {
   /** Accessible name, also used as the tooltip. */
