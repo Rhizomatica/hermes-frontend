@@ -135,7 +135,7 @@ export default function GpsSidePanel({
   }, []);
 
   return (
-    <div className="relative z-10 flex flex-col gap-3 rounded-t-2xl border-gray-200 bg-background px-4 py-3 shadow-md dark:border-gray-700 landscape:w-72 landscape:shrink-0 landscape:rounded-t-none landscape:border-r landscape:justify-start landscape:order-first">
+    <div data-testid="gps-side-panel" className="relative z-10 flex min-h-0 flex-col gap-3 overflow-y-auto rounded-t-2xl border-gray-200 bg-background px-4 py-3 shadow-md dark:border-gray-700 landscape:w-72 landscape:shrink-0 landscape:justify-start landscape:gap-2 landscape:rounded-t-none landscape:border-r landscape:order-first">
       {/* Minimal user info */}
       {authUser && (
         <div className="flex items-center gap-2 border-b border-gray-200 pb-2 dark:border-gray-700">
@@ -248,20 +248,20 @@ export default function GpsSidePanel({
         </div>
       </div>
 
-      {/* Control row: refresh, recenter, theme, trips, trail */}
-      <div className="flex items-center justify-end gap-2 border-t border-gray-200 pt-2 dark:border-gray-700 landscape:flex-col landscape:items-stretch">
+      {/* Compact control grid: two 3-up rows in landscape, one row on wide screens. */}
+      <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-2 dark:border-gray-700">
         <button
           onClick={onRefresh}
           disabled={loading}
           aria-label={t('refresh')}
-          className="flex items-center gap-2 rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
         >
           {loading ? (
             <InlineSpinner size={20} label={t('refreshLabel')} />
           ) : (
             <RefreshCw className="h-5 w-5" />
           )}
-          <span className="hidden landscape:inline text-sm">{t('refreshLabel')}</span>
+          <span className="text-xs leading-tight">{t('refreshLabel')}</span>
         </button>
 
         <button
@@ -269,10 +269,10 @@ export default function GpsSidePanel({
           disabled={!position}
           aria-label={t('recenter')}
           title={t('recenter')}
-          className="flex items-center gap-2 rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
         >
           <Crosshair className="h-5 w-5" />
-          <span className="hidden landscape:inline text-sm">{t('recenterLabel')}</span>
+          <span className="text-xs leading-tight">{t('recenterLabel')}</span>
         </button>
 
         <ShareLocationButton
@@ -284,20 +284,20 @@ export default function GpsSidePanel({
           onClick={onOpenTrips}
           aria-label={t('tripsOpen')}
           title={t('tripsOpen')}
-          className="flex items-center gap-2 rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
         >
           <History className="h-5 w-5" />
-          <span className="hidden landscape:inline text-sm">{t('tripsLabel')}</span>
+          <span className="text-xs leading-tight">{t('tripsLabel')}</span>
         </button>
 
         <button
           onClick={onOpenFiles}
           aria-label={t('gpsFilesOpen')}
           title={t('gpsFilesOpen')}
-          className="flex items-center gap-2 rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
         >
           <FolderOpen className="h-5 w-5" />
-          <span className="hidden landscape:inline text-sm">{t('gpsFilesLabel')}</span>
+          <span className="text-xs leading-tight">{t('gpsFilesLabel')}</span>
         </button>
 
         {viewingTrip ? (
@@ -305,12 +305,12 @@ export default function GpsSidePanel({
             onClick={onClearTrip}
             aria-label={t('clearTripView')}
             title={t('clearTripView')}
-            className="flex items-center gap-2 rounded-lg bg-orange-700 px-3 py-2 text-sm text-white hover:bg-orange-800"
-            style={{ minHeight: '44px', minWidth: '44px' }}
+            className="flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg bg-orange-700 px-1 py-1 text-white hover:bg-orange-800"
           >
             <History className="h-5 w-5" />
-            <span className="hidden landscape:inline text-sm">{t('viewingTrip')}</span>
-            <span className="text-xs opacity-70">({tripPointCount})</span>
+            <span className="text-xs leading-tight">
+              {t('viewingTrip')} ({tripPointCount})
+            </span>
           </button>
         ) : (
           <BreadcrumbToggle

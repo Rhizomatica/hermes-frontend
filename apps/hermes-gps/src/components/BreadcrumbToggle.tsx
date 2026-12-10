@@ -36,15 +36,14 @@ export default function BreadcrumbToggle({
       onClick={onToggle}
       aria-pressed={visible}
       aria-label={visible ? t('hideTrail') : t('showTrail')}
-      className={`rounded-lg px-3 py-2 text-sm transition-colors ${
+      className={`flex min-h-touch w-full flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-center text-xs leading-tight transition-colors ${
         visible
           ? 'bg-orange-700 text-white'
           : 'bg-gray-200 text-foreground hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'
       }`}
-      style={{ minHeight: '44px', minWidth: '44px' }}
     >
       {visible ? t('trailOn') : t('trailOff')}
-      <span className="ml-1 text-xs opacity-70">({pointCount})</span>
+      <span className="text-[11px] opacity-80">({pointCount})</span>
     </button>
   );
 }
