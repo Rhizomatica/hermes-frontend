@@ -130,7 +130,7 @@ nginx 4002 (TLS)      -> 127.0.0.1:4102                hermes-chat-final (later)
 
 Each new server block also proxies:
   /ws                 -> https://127.0.0.1:8080/api/v2/ws
-  4001 only: /brazil.pmtiles -> /opt/hermes-frontend/tiles/brazil.pmtiles
+  4000 and 4001: /brazil.pmtiles -> /opt/hermes-frontend/tiles/brazil.pmtiles
 
 Browser:
   https://<station>.hermes.radio:4000    shell, wss://<host>/ws
@@ -154,6 +154,7 @@ the app URLs are derived at runtime.
 | 8080 | — | radiod | direct, its own TLS |
 | 4000 | 4100 | `hermes-shell` | entry point |
 | 4001 | 4101 | `hermes-gps` | serves tiles |
+| 4000 | 4100 | `hermes-shell` | also serves the tile for the dashboard map |
 | 4002 | 4102 | `hermes-chat-final` | later |
 
 Preflight must confirm `4000-4002` are free and reachable through the station
@@ -196,7 +197,7 @@ station address is baked into the bundle.
 | Chat | `${location.protocol}//${location.hostname}:4002` |
 | Login | `${shell}/login` |
 | WebSocket | `wss://${location.host}/ws` |
-| PMTiles | `/brazil.pmtiles` (same origin as GPS) |
+| PMTiles | `/brazil.pmtiles` (same origin as the current app) |
 
 The helper must be SSR-safe: return relative paths on the server, or compute the
 cross-app values after mount, so hydration does not mismatch.
@@ -210,6 +211,7 @@ Build-time (one artifact for every station):
 | `NEXT_PUBLIC_BASE_PATH` | empty | empty |
 | `NEXT_PUBLIC_ENABLE_CHAT` | `false` for first deploy | — |
 | `NEXT_PUBLIC_PMTILES_URL` | — | `/brazil.pmtiles` |
+| `NEXT_PUBLIC_MAP_TILES_URL` | optional, defaults to `/brazil.pmtiles` | — |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | `UTC` | `UTC` |
 | `GIT_COMMIT_HASH` | version stamp | version stamp |
 
@@ -275,8 +277,9 @@ One TLS `server` block per public port. Reuse the station certificate.
 - Upstream TLS: `proxy_ssl_server_name on`, `proxy_ssl_name
   <station>.hermes.radio`, `proxy_ssl_trusted_certificate
   /etc/ssl/certs/ca-certificates.crt`, `proxy_ssl_verify on`.
-- On `:4001`, `location = /brazil.pmtiles` serves
-  `/opt/hermes-frontend/tiles/brazil.pmtiles` with range support.
+- On `:4000` and `:4001`, `location = /brazil.pmtiles` serves
+  `/opt/hermes-frontend/tiles/brazil.pmtiles` with range support. The shell
+  uses it for the dashboard mini map; GPS for the full map.
 - Forward `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`.
 - Set `client_max_body_size 100M`.
 - The new blocks own their headers; the GUI's CSP header does not apply here.

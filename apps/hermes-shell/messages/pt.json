@@ -156,5 +156,13 @@
     "saved": "Perfil salvo.",
     "changePassword": "Alterar senha",
     "passwordChanged": "Senha alterada."
+  },
+  "location": {
+    "title": "Posição atual",
+    "fix3d": "Fix 3D",
+    "fix2d": "Fix 2D",
+    "noFix": "Sem fix",
+    "updated": "atualizado {time}",
+    "open": "Abrir GPS"
   }
 }

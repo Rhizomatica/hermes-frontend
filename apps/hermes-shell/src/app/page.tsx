@@ -12,8 +12,10 @@ import { MapPin, MessagesSquare, RadioTower, Users } from 'lucide-react';
 import { PageContainer, PageShell, LoadingSpinner } from '@hermes/ui';
 import AppCard from '@/components/AppCard';
 import InfoList from '@/components/InfoList';
+import LocationMapCard from '@/components/LocationMapCard';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
 import { useStationInfo } from '@/hooks/useStationInfo';
+import { useGpsPosition } from '@/hooks/useGpsPosition';
 import { isUserLocale } from '@/lib/userOptions';
 import StationStatusCard, { formatUptime } from '@/components/StationStatusCard';
 
@@ -43,6 +45,7 @@ export default function AppSelector() {
   const radio = useRadioStatus();
   const { connectionState } = useWebSocket();
   const stationInfo = useStationInfo();
+  const gps = useGpsPosition();
   const gpsUrl = useAppUrl('gps', '/', '/gps');
   const radioUrl = useAppUrl('radio', '/', '/radio');
   const chatUrl = useAppUrl('chat', '/', '/chat');
@@ -77,6 +80,8 @@ export default function AppSelector() {
   ];
 
   const na = tr('na');
+
+  const hasPosition = gps?.latitude != null && gps.longitude != null;
 
   const stationLabel = [stationInfo.stationName, stationInfo.callsign]
     .filter(Boolean)
@@ -179,9 +184,23 @@ export default function AppSelector() {
           </div>
         </section>
 
-        <div className="grid gap-3 md:grid-cols-2">
-          <InfoList title={tu('title')} items={userItems} />
-          <InfoList title={tr('title')} items={stationItems} />
+        <div
+          className={`grid gap-3 md:grid-cols-2 ${
+            hasPosition ? 'lg:grid-cols-3' : ''
+          }`}
+        >
+          {gps?.latitude != null && gps.longitude != null ? (
+            <LocationMapCard
+              latitude={gps.latitude}
+              longitude={gps.longitude}
+              fix={gps.fix}
+              at={gps.at}
+              href={gpsUrl}
+              className="self-start md:col-span-2 lg:col-span-1"
+            />
+          ) : null}
+          <InfoList title={tu('title')} items={userItems} stacked />
+          <InfoList title={tr('title')} items={stationItems} stacked />
         </div>
       </PageContainer>
     </PageShell>

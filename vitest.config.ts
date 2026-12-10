@@ -24,6 +24,8 @@ export default defineConfig({
       '@/components/InfoList': resolve(__dirname, 'apps/hermes-shell/src/components/InfoList'),
       '@/components/AppCard': resolve(__dirname, 'apps/hermes-shell/src/components/AppCard'),
       '@/components/StationStatusCard': resolve(__dirname, 'apps/hermes-shell/src/components/StationStatusCard'),
+      '@/components/LocationMapCard': resolve(__dirname, 'apps/hermes-shell/src/components/LocationMapCard'),
+      '@/hooks/useGpsPosition': resolve(__dirname, 'apps/hermes-shell/src/hooks/useGpsPosition'),
       '@/components/users': resolve(__dirname, 'apps/hermes-shell/src/components/users'),
       '@/hooks/useRadioStatus': resolve(__dirname, 'apps/hermes-shell/src/hooks/useRadioStatus'),
       '@/hooks/useStationInfo': resolve(__dirname, 'apps/hermes-shell/src/hooks/useStationInfo'),

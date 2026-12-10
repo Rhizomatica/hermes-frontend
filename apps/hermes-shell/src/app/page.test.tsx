@@ -17,6 +17,17 @@ const radioState = vi.hoisted(() => ({
   } | null,
 }));
 
+const gpsState = vi.hoisted(() => ({
+  position: null as {
+    fix: 'none' | '2d' | '3d';
+    latitude: number | null;
+    longitude: number | null;
+    altitude_m: number | null;
+    at: string | null;
+    settings: Record<string, unknown>;
+  } | null,
+}));
+
 const stationState = vi.hoisted(() => ({
   info: {
     stationName: null as string | null,
@@ -87,6 +98,10 @@ vi.mock('@/hooks/useStationInfo', () => ({
   useStationInfo: () => stationState.info,
 }));
 
+vi.mock('@/hooks/useGpsPosition', () => ({
+  useGpsPosition: () => gpsState.position,
+}));
+
 vi.mock('@/components/StationStatusCard', () => ({
   default: ({ user }: { user: { name: string; initials: string } }) => (
     <div data-testid="station-status">
@@ -100,6 +115,14 @@ vi.mock('@/components/StationStatusCard', () => ({
     const minutes = Math.floor((value % 3600) / 60);
     return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
   },
+}));
+
+vi.mock('@/components/LocationMapCard', () => ({
+  default: (props: { latitude: number; longitude: number; href: string }) => (
+    <a data-testid="location-map" href={props.href}>
+      {props.latitude},{props.longitude}
+    </a>
+  ),
 }));
 
 vi.mock('@/components/InfoList', () => ({
@@ -132,6 +155,7 @@ describe('AppSelector', () => {
   beforeEach(() => {
     guardState.user = null;
     radioState.status = null;
+    gpsState.position = null;
     stationState.info = {
       stationName: null,
       domain: null,
@@ -243,6 +267,27 @@ describe('AppSelector', () => {
     expect(items.get('domain')).toBe('hermes.local');
     expect(items.get('version')).toBe('1.2.3');
     expect(items.get('uptime')).toBe('1h 2m');
+  });
+
+  it('shows the location map only when the station reports coordinates', () => {
+    guardState.user = makeUser();
+
+    const { rerender } = render(<AppSelector />);
+    expect(screen.queryByTestId('location-map')).toBeNull();
+
+    gpsState.position = {
+      fix: '3d',
+      latitude: -30.0346,
+      longitude: -51.2177,
+      altitude_m: 47,
+      at: '2026-12-10T14:20:00.000Z',
+      settings: {},
+    };
+    rerender(<AppSelector />);
+
+    const map = screen.getByTestId('location-map');
+    expect(map.getAttribute('href')).toBe('http://localhost:4001/');
+    expect(map.textContent).toContain('-30.0346');
   });
 
   it('shows the station name and callsign in the navbar', () => {

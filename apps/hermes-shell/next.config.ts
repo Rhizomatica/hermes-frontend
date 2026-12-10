@@ -30,6 +30,19 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: process.env.GIT_COMMIT_HASH ?? 'dev',
     NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
   },
+  async rewrites() {
+    // The dev GPS app owns the 1.5 GB offline archive; proxy its range
+    // requests through the shell origin so the mini map needs no CORS in dev.
+    if (process.env.NODE_ENV !== 'development') return [];
+    return [
+      {
+        source: '/brazil.pmtiles',
+        destination:
+          process.env.NEXT_PUBLIC_MAP_TILES_DEV_URL ??
+          'http://localhost:4001/brazil.pmtiles',
+      },
+    ];
+  },
   async headers() {
     return [
       {
@@ -40,6 +53,7 @@ const nextConfig: NextConfig = {
             value:
               "default-src 'self'; " +
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+              "worker-src 'self' blob:; " +
               "style-src 'self' 'unsafe-inline'; " +
               "img-src 'self' data: blob:; " +
               `connect-src ${connectSrc()}; ` +
