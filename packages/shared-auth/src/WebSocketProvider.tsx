@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  HermesCommandError,
   WebSocketContext,
   type WebSocketContextValue,
   type WebSocketState,
@@ -145,7 +146,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           if (!pending) return;
           pendingRef.current.delete(reply.id);
           if (reply.ok) pending.resolve(reply.data);
-          else pending.reject(new Error(reply.error?.message ?? reply.error?.code ?? 'Command failed'));
+          else
+            pending.reject(
+              new HermesCommandError(
+                reply.error?.code ?? 'unknown',
+                reply.error?.message ?? reply.error?.code ?? 'Command failed',
+                reply.id,
+              ),
+            );
           return;
         }
         case 'event': {
@@ -169,8 +177,10 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
     ws.onclose = () => {
       // Reject any in-flight commands; their transport is gone.
-      for (const [, pending] of pendingRef.current) {
-        pending.reject(new Error('WebSocket closed before the reply arrived'));
+      for (const [id, pending] of pendingRef.current) {
+        pending.reject(
+          new HermesCommandError('connection_closed', 'WebSocket closed before the reply arrived', id),
+        );
       }
       pendingRef.current.clear();
       if (disposedRef.current) return;
@@ -237,11 +247,13 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
   const sendCommand = useCallback(
     (cmd: string, args?: unknown) => {
+      const id = nextId();
       const ws = wsRef.current;
       if (!ws || ws.readyState !== WebSocket.OPEN) {
-        return Promise.reject(new Error('WebSocket is not connected'));
+        return Promise.reject(
+          new HermesCommandError('not_connected', 'WebSocket is not connected', id),
+        );
       }
-      const id = nextId();
       return new Promise<unknown>((resolve, reject) => {
         pendingRef.current.set(id, { resolve, reject });
         ws.send(JSON.stringify({ type: 'cmd', id, cmd, args: args ?? {} }));

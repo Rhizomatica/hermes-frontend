@@ -50,6 +50,30 @@ export interface WsBinaryFrame {
 
 export type WsBinaryHandler = (frame: WsBinaryFrame) => void;
 
+/**
+ * Error raised when a `hermes.v1` command fails.
+ *
+ * Preserves the daemon's machine-readable `code` (`no_ptt`, `busy`,
+ * `rate_limited`, `tx_timeout`, `not_supported`, ...), the human message and
+ * the command id so the UI can choose the right recovery. It extends `Error`,
+ * so existing callers that only check `instanceof Error` keep working.
+ *
+ * Two codes are produced client-side: `connection_closed` when the socket drops
+ * before the reply arrives, and `not_connected` when the command is sent with
+ * no open socket.
+ */
+export class HermesCommandError extends Error {
+  readonly code: string;
+  readonly commandId: string;
+
+  constructor(code: string, message: string, commandId: string) {
+    super(message);
+    this.name = 'HermesCommandError';
+    this.code = code;
+    this.commandId = commandId;
+  }
+}
+
 export type WebSocketState = 'connecting' | 'connected' | 'disconnected' | 'reconnecting';
 
 export interface WebSocketContextValue {
