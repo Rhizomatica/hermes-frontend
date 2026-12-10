@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { AppNavbar, useAuthGuard } from '@hermes/shared-auth';
+import { LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import UsersPanel from '@/components/users/UsersPanel';
 
 /**
@@ -30,7 +30,7 @@ export default function UsersPage() {
 
   return (
     <PageShell>
-      <AppHeader
+      <AppNavbar
         variant="app"
         width="content"
         backHref="/"

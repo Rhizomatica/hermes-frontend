@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { KeyRound } from 'lucide-react';
-import { useAuthGuard, useLocale } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, InlineSpinner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { AppNavbar, useAuthGuard, useLocale } from '@hermes/shared-auth';
+import { ErrorBanner, InlineSpinner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import type { HermesUser } from '@hermes/api';
 import { useProfile } from '@/hooks/useProfile';
 import type { UserMutationResult } from '@/hooks/useUsers';
@@ -50,7 +50,7 @@ export default function ProfilePage() {
 
   return (
     <PageShell>
-      <AppHeader
+      <AppNavbar
         variant="app"
         width="form"
         backHref="/"

@@ -6,7 +6,10 @@
     "sendMessage": "Enviar mensagem"
   },
   "common": {
-    "backToHermes": "Voltar"
+    "backToHermes": "Voltar",
+    "themeToggle": "Alternar tema",
+    "localeToggle": "Mudar idioma",
+    "logout": "Sair"
   },
   "home": {
     "title": "Conversas",

@@ -1,5 +1,6 @@
 {
   "gps": {
+    "title": "HERMES GPS",
     "username": "Username",
     "station": "Station",
     "loading": "Loading map…",
@@ -91,6 +92,7 @@
     "themeToggle": "Toggle theme",
     "themeLabel": "Theme",
     "localeToggle": "Change language",
+    "logout": "Sign out",
     "cancel": "Cancel",
     "send": "Send"
   }

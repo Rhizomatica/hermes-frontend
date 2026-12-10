@@ -7,11 +7,9 @@ import {
   FolderOpen,
   History,
   LucideFileWarning,
-  Moon,
   RefreshCw,
-  Sun,
 } from 'lucide-react';
-import { InlineSpinner, useTheme } from '@hermes/ui';
+import { InlineSpinner } from '@hermes/ui';
 import type { Gps, GpsFixQuality, HermesUser } from '@hermes/api';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
 import { useStationName } from '@/hooks/useStationName';
@@ -98,8 +96,6 @@ export default function GpsSidePanel({
   onOpenFiles,
 }: GpsSidePanelProps) {
   const t = useTranslations('gps');
-  const tc = useTranslations('common');
-  const { theme, toggle: toggleTheme } = useTheme();
   const radio = useRadioStatus();
   const { callsign } = useStationName();
 
@@ -283,20 +279,6 @@ export default function GpsSidePanel({
           latitude={position?.latitude ?? null}
           longitude={position?.longitude ?? null}
         />
-
-        <button
-          onClick={toggleTheme}
-          aria-label={tc('themeToggle')}
-          title={tc('themeToggle')}
-          className="flex items-center gap-2 rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-5 w-5" />
-          ) : (
-            <Moon className="h-5 w-5" />
-          )}
-          <span className="hidden landscape:inline text-sm">{tc('themeLabel')}</span>
-        </button>
 
         <button
           onClick={onOpenTrips}

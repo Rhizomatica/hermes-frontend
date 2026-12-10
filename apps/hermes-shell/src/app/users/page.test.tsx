@@ -7,6 +7,7 @@ const guardState = vi.hoisted(() => ({ user: null as HermesUser | null }));
 
 vi.mock('@hermes/shared-auth', () => ({
   useAuthGuard: () => guardState.user,
+  AppNavbar: ({ title }: { title?: string }) => <header>{title}</header>,
 }));
 
 vi.mock('next-intl', () => ({

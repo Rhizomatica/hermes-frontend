@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useAppUrl, useAuth, useAuthGuard, useLocale } from '@hermes/shared-auth';
-import { LogOut, Moon, Sun, MapPin, MessagesSquare, RadioTower, Users, UserRound } from 'lucide-react';
-import { AppHeader, PageContainer, PageShell, useTheme, LoadingSpinner } from '@hermes/ui';
+import { AppNavbar, useAppUrl, useAuthGuard, useLocale } from '@hermes/shared-auth';
+import { MapPin, MessagesSquare, RadioTower, Users, UserRound } from 'lucide-react';
+import { PageContainer, PageShell, LoadingSpinner } from '@hermes/ui';
 import AppCard from '@/components/AppCard';
 import InfoList from '@/components/InfoList';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
@@ -31,14 +30,10 @@ function formatUptime(value: number | string | null): string {
  */
 export default function AppSelector() {
   const t = useTranslations('home');
-  const tc = useTranslations('common');
   const tu = useTranslations('user');
   const tr = useTranslations('radio');
   const user = useAuthGuard();
-  const { logout } = useAuth();
-  const { theme, toggle: toggleTheme } = useTheme();
-  const { locale, setLocale } = useLocale();
-  const router = useRouter();
+  const { locale } = useLocale();
   const radio = useRadioStatus();
   const stationInfo = useStationInfo();
   const gpsUrl = useAppUrl('gps', '/', '/gps');
@@ -60,13 +55,6 @@ export default function AppSelector() {
       </PageShell>
     );
   }
-
-  function handleLogout() {
-    logout();
-    router.replace('/login');
-  }
-
-  const nextLocale = locale === 'en' ? 'pt' : 'en';
 
   const userItems = [
     { label: tu('username'), value: user.username },
@@ -119,7 +107,7 @@ export default function AppSelector() {
 
   return (
     <PageShell>
-      <AppHeader
+      <AppNavbar
         variant="brand"
         width="wide"
         title={t('title')}
@@ -131,24 +119,6 @@ export default function AppSelector() {
             alt={t('title')}
             className="h-12 w-12 shrink-0 object-contain"
           />
-        }
-        actions={
-          <>
-            <button
-              onClick={toggleTheme}
-              aria-label={tc('themeToggle')}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 min-h-touch min-w-touch"
-            >
-              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
-            <button
-              onClick={() => setLocale(nextLocale)}
-              aria-label={tc('localeToggle')}
-              className="flex h-10 min-h-touch items-center justify-center rounded-full px-3 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
-            >
-              {nextLocale.toUpperCase()}
-            </button>
-          </>
         }
       />
 
@@ -172,14 +142,10 @@ export default function AppSelector() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/profile" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-500/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400" style={{ minHeight: '44px' }}>
+            <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-500/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
               <UserRound className="h-4 w-4" />
               {tu('profile')}
             </Link>
-            <button onClick={handleLogout} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-red-900 dark:hover:bg-red-900/20 dark:hover:text-red-400" style={{ minHeight: '44px' }}>
-              <LogOut className="h-4 w-4" />
-              {t('logout')}
-            </button>
           </div>
         </section>
 
