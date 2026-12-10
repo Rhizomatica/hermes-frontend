@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AppNavbar } from './AppNavbar';
+import { AppNavbar, NavbarButton } from './AppNavbar';
 
 const state = vi.hoisted(() => ({
   theme: 'light' as 'light' | 'dark',
@@ -120,5 +120,14 @@ describe('AppNavbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'logout' }));
     expect(onLogout).toHaveBeenCalledTimes(1);
     expect(state.logout).not.toHaveBeenCalled();
+  });
+
+  it('shares the neutral navbar hover with custom actions', () => {
+    render(<NavbarButton label="Refresh">R</NavbarButton>);
+
+    const button = screen.getByRole('button', { name: 'Refresh' });
+    expect(button.className).toContain('hover:bg-gray-100');
+    expect(button.className).toContain('dark:hover:bg-gray-800');
+    expect(button.className).not.toContain('red');
   });
 });

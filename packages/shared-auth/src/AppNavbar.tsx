@@ -33,12 +33,34 @@ interface AppNavbarProps {
   onLogout?: () => void;
 }
 
-const ICON_BUTTON =
-  'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
-const TEXT_BUTTON =
-  'flex h-10 min-h-touch items-center justify-center rounded-full px-3 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
-const DANGER_BUTTON =
-  'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-900/20 dark:hover:text-red-400';
+const NAVBAR_ITEM =
+  'flex h-10 min-h-touch min-w-touch items-center justify-center rounded-full px-2 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
+
+interface NavbarButtonProps {
+  /** Accessible name, also used as the tooltip. */
+  label: string;
+  onClick?: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * NavbarButton — the one button style for navbar controls and custom actions.
+ * Use it for extra actions so their hover stays identical to the defaults.
+ */
+export function NavbarButton({ label, onClick, className = '', children }: NavbarButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`${NAVBAR_ITEM} ${className}`.trim()}
+    >
+      {children}
+    </button>
+  );
+}
 
 /**
  * AppNavbar — the shared navigation bar for every app.
@@ -82,40 +104,25 @@ export function AppNavbar({
     <>
       {actions}
       {showThemeToggle && (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={t('themeToggle')}
-          title={t('themeToggle')}
-          className={ICON_BUTTON}
-        >
+        <NavbarButton label={t('themeToggle')} onClick={toggle}>
           {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </button>
+        </NavbarButton>
       )}
       {showLocaleToggle && (
-        <button
-          type="button"
-          onClick={() => setLocale(nextLocale)}
-          aria-label={t('localeToggle')}
-          title={t('localeToggle')}
-          className={TEXT_BUTTON}
-        >
+        <NavbarButton label={t('localeToggle')} onClick={() => setLocale(nextLocale)}>
           {nextLocale.toUpperCase()}
-        </button>
+        </NavbarButton>
       )}
       {showLogout && (
-        <button
-          type="button"
+        <NavbarButton
+          label={t('logout')}
           onClick={() => {
             if (onLogout) onLogout();
             else void logout();
           }}
-          aria-label={t('logout')}
-          title={t('logout')}
-          className={DANGER_BUTTON}
         >
           <LogOut className="h-5 w-5" />
-        </button>
+        </NavbarButton>
       )}
     </>
   );
