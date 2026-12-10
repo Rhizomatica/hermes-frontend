@@ -1,11 +1,13 @@
-name: Deploy hermes-chat
+name: Deploy hermes-chat-final
 
 on:
   push:
     branches: [main]
     paths:
-      - 'apps/hermes-chat/**'
+      - 'apps/hermes-chat-final/**'
       - 'packages/**'
+      - '.github/workflows/deploy-hermes-chat-final.yml'
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -18,10 +20,10 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
-      - name: Build hermes-chat and its dependencies
-        run: npx turbo run build --filter=hermes-chat...
+      - name: Build hermes-chat-final and its dependencies
+        run: npx turbo run build --filter=hermes-chat-final...
 
       # Replace the step below with your actual deploy command
       # e.g. Vercel, Docker, SSH, etc.
