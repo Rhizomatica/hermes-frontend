@@ -12,16 +12,21 @@ import {
   WebSocketContext,
   type WebSocketContextValue,
   type WebSocketState,
+  type WsBinaryFrame,
+  type WsBinaryHandler,
   type WsHello,
   type WsTopicEvent,
 } from './useWebSocket';
 import { wsUrl } from './appUrls';
 
-export type { WebSocketContextValue, WebSocketState, WsHello, WsTopicEvent };
+export type { WebSocketContextValue, WebSocketState, WsBinaryFrame, WsBinaryHandler, WsHello, WsTopicEvent };
 
 const WS_PROTOCOLS = ['hermes.v1'];
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_MAX_MS = 30_000;
+
+/** Little-endian binary header: u8 kind, u8 version, u16 flags, u32 seq, u32 sample_rate. */
+const BINARY_HEADER_BYTES = 12;
 
 interface ServerReply {
   type: 'reply';
@@ -57,6 +62,7 @@ interface ServerEventFrame {
 export function WebSocketProvider({ children }: { children: ReactNode }) {
   const wsRef = useRef<WebSocket | null>(null);
   const handlersRef = useRef<Map<string, Set<(event: WsTopicEvent) => void>>>(new Map());
+  const binaryHandlersRef = useRef<Map<number, Set<WsBinaryHandler>>>(new Map());
   const pendingRef = useRef<
     Map<string, { resolve: (value: unknown) => void; reject: (err: Error) => void }>
   >(new Map());
@@ -94,6 +100,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     const url = wsUrl();
     if (!url) return;
     const ws = new WebSocket(url, WS_PROTOCOLS);
+    ws.binaryType = 'arraybuffer';
 
     ws.onopen = () => {
       if (disposedRef.current) {
@@ -107,7 +114,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
 
     ws.onmessage = (msg: MessageEvent) => {
-      if (typeof msg.data !== 'string') return; // binary spectrum frames are out of scope here
+      if (typeof msg.data !== 'string') {
+        // Drop binary frames cheaply when nobody is listening.
+        if (binaryHandlersRef.current.size === 0) return;
+        if (!(msg.data instanceof ArrayBuffer)) return;
+        const frame = parseBinaryFrame(msg.data);
+        if (!frame) return;
+        binaryHandlersRef.current.get(frame.kind)?.forEach((h) => h(frame));
+        return;
+      }
       let frame: unknown;
       try {
         frame = JSON.parse(msg.data);
@@ -204,6 +219,22 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     [sendJson, nextId],
   );
 
+  const subscribeBinary = useCallback(
+    (kind: number, handler: WsBinaryHandler) => {
+      const handlers = binaryHandlersRef.current;
+      if (!handlers.has(kind)) handlers.set(kind, new Set());
+      handlers.get(kind)?.add(handler);
+
+      return () => {
+        const set = handlers.get(kind);
+        if (!set) return;
+        set.delete(handler);
+        if (set.size === 0) handlers.delete(kind);
+      };
+    },
+    [],
+  );
+
   const sendCommand = useCallback(
     (cmd: string, args?: unknown) => {
       const ws = wsRef.current;
@@ -226,9 +257,10 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       hello,
       lastEvent,
       subscribe,
+      subscribeBinary,
       sendCommand,
     }),
-    [state, hello, lastEvent, subscribe, sendCommand],
+    [state, hello, lastEvent, subscribe, subscribeBinary, sendCommand],
   );
 
   return <WebSocketContext.Provider value={value}>{children}</WebSocketContext.Provider>;
@@ -239,4 +271,21 @@ function nextBackoffDelay(attempt: number): number {
   const base = Math.min(BACKOFF_BASE_MS * 2 ** attempt, BACKOFF_MAX_MS);
   const jitter = base * 0.2 * (Math.random() * 2 - 1); // ±20%
   return Math.max(0, Math.round(base + jitter));
+}
+
+/**
+ * Parse the 12-byte little-endian binary header once. Returns null for frames
+ * too short to carry a header.
+ */
+function parseBinaryFrame(buffer: ArrayBuffer): WsBinaryFrame | null {
+  if (buffer.byteLength < BINARY_HEADER_BYTES) return null;
+  const view = new DataView(buffer);
+  return {
+    kind: view.getUint8(0),
+    version: view.getUint8(1),
+    flags: view.getUint16(2, true),
+    seq: view.getUint32(4, true),
+    sampleRate: view.getUint32(8, true),
+    payload: buffer.slice(BINARY_HEADER_BYTES),
+  };
 }

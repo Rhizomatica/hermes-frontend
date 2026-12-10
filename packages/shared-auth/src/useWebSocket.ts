@@ -29,6 +29,27 @@ export interface WsHello {
   limits?: Record<string, unknown>;
 }
 
+/**
+ * A binary frame pushed by the station (daemon `API-WS-REFERENCE.md`):
+ * a 12-byte little-endian header followed by an opaque payload.
+ *
+ * `let view = new DataView(buffer)`:
+ *   u8 kind, u8 version, u16 flags, u32 seq, u32 sample_rate.
+ */
+export interface WsBinaryFrame {
+  /** Frame kind: 3 = spectrum RX, 4 = spectrum TX. */
+  kind: number;
+  /** Protocol version (currently 1). */
+  version: number;
+  flags: number;
+  seq: number;
+  sampleRate: number;
+  /** Bytes after the 12-byte header (e.g. the spectrum bins). */
+  payload: ArrayBuffer;
+}
+
+export type WsBinaryHandler = (frame: WsBinaryFrame) => void;
+
 export type WebSocketState = 'connecting' | 'connected' | 'disconnected' | 'reconnecting';
 
 export interface WebSocketContextValue {
@@ -45,6 +66,13 @@ export interface WebSocketContextValue {
    * removed. The handler receives the topic's `event` data envelope.
    */
   subscribe: (topic: string, handler: (event: WsTopicEvent) => void) => () => void;
+  /**
+   * Subscribe to binary frames of one `kind` (3 = RX spectrum, 4 = TX
+   * spectrum). The 12-byte header is parsed once; `payload` holds the rest.
+   * Binary frames are dropped without parsing when no handler is registered.
+   * Returns an unsubscribe function.
+   */
+  subscribeBinary: (kind: number, handler: WsBinaryHandler) => () => void;
   /**
    * Run a `hermes.v1` command and resolve with the reply's `data`. Rejects if
    * the station answers `ok: false` (with the reply's error message) or if the
@@ -74,6 +102,7 @@ export function useWebSocket(): WebSocketContextValue {
       hello: null,
       lastEvent: null,
       subscribe: () => () => {},
+      subscribeBinary: () => () => {},
       sendCommand: async () => undefined,
     };
   }
