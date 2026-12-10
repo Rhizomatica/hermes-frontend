@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, SearchInput } from '@hermes/ui';
+import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, PageShell, SearchInput } from '@hermes/ui';
 import { buildConversations } from '@hermes/api';
 import { useChatData } from '@/hooks/useChatData';
 import { useStationAlias } from '@/hooks/useStationAlias';
@@ -58,22 +58,22 @@ export default function ConversationListPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <PageShell>
       <AppHeader
         variant="app"
         width="content"
@@ -132,6 +132,6 @@ export default function ConversationListPage() {
           +
         </Link>
       </div>
-    </main>
+    </PageShell>
   );
 }

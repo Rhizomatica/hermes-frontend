@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { KeyRound } from 'lucide-react';
 import { useAuthGuard, useLocale } from '@hermes/shared-auth';
-import { AppHeader, ErrorBanner, InlineSpinner, LoadingSpinner, PageContainer } from '@hermes/ui';
+import { AppHeader, ErrorBanner, InlineSpinner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import type { HermesUser } from '@hermes/api';
 import { useProfile } from '@/hooks/useProfile';
 import type { UserMutationResult } from '@/hooks/useUsers';
@@ -40,16 +40,16 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
   const current = profile.user ?? user;
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-orange-50/60 via-background to-background dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
+    <PageShell>
       <AppHeader
         variant="app"
         width="form"
@@ -108,7 +108,7 @@ export default function ProfilePage() {
           />
         )}
       </PageContainer>
-    </main>
+    </PageShell>
   );
 }
 

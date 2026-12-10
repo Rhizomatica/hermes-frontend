@@ -75,6 +75,9 @@ vi.mock('@hermes/ui', () => ({
     </header>
   ),
   PageContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  PageShell: ({ children, className }: { children: ReactNode; className?: string }) => (
+    <main className={className}>{children}</main>
+  ),
 }));
 
 vi.mock('next/navigation', () => ({

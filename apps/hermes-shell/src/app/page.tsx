@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard, useLocale } from '@hermes/shared-auth';
 import { LogOut, Moon, Sun, MapPin, MessagesSquare, RadioTower, Users, UserRound } from 'lucide-react';
-import { AppHeader, PageContainer, useTheme, LoadingSpinner } from '@hermes/ui';
+import { AppHeader, PageContainer, PageShell, useTheme, LoadingSpinner } from '@hermes/ui';
 import AppCard from '@/components/AppCard';
 import InfoList from '@/components/InfoList';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
@@ -55,9 +55,9 @@ export default function AppSelector() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <LoadingSpinner label={t('loading')} />
-      </main>
+      </PageShell>
     );
   }
 
@@ -118,7 +118,7 @@ export default function AppSelector() {
     .toUpperCase();
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-orange-50/60 via-background to-background dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
+    <PageShell>
       <AppHeader
         variant="brand"
         width="wide"
@@ -234,6 +234,6 @@ export default function AppSelector() {
           <InfoList title={tr('title')} items={radioItems} />
         </div>
       </PageContainer>
-    </main>
+    </PageShell>
   );
 }
