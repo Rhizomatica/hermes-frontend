@@ -31,6 +31,8 @@ dist/
 
 # large tile archives — download separately
 *.pmtiles
+# checksum sidecar is regenerated locally by download-tiles.sh
+*.pmtiles.sha256
 
 # misc
 .DS_Store
