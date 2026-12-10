@@ -8,7 +8,8 @@
   "exports": {
     ".": "./base.ts",
     "./base": "./base.ts",
-    "./map-tokens": "./map-tokens.ts"
+    "./map-tokens": "./map-tokens.ts",
+    "./theme.css": "./theme.css"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.1"
