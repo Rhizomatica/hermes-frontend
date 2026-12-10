@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface SystemVersions {
   backend?: string;
@@ -18,6 +18,8 @@ interface SystemResponse {
 }
 
 export interface StationInfo {
+  /** Re-fetch the station identity. */
+  refresh: () => Promise<void>;
   /** Local station name (the daemon's UUCP name). */
   stationName: string | null;
   /** Mail domain the station belongs to. */
@@ -44,7 +46,7 @@ export interface StationInfo {
  * // info.stationName === 'pu2uit-3', info.callsign === 'PU2UIT'
  */
 export function useStationInfo(): StationInfo {
-  const [info, setInfo] = useState<StationInfo>({
+  const [info, setInfo] = useState<Omit<StationInfo, 'refresh'>>({
     stationName: null,
     domain: null,
     version: null,
@@ -54,30 +56,33 @@ export function useStationInfo(): StationInfo {
   });
   const mountedRef = useRef(true);
 
-  useEffect(() => {
-    mountedRef.current = true;
-
-    fetch('/api/system')
-      .then((res) => (res.ok ? (res.json() as Promise<SystemResponse>) : null))
-      .then((system) => {
-        if (!mountedRef.current) return;
-        setInfo({
-          stationName: system?.uucp_name?.trim() || null,
-          domain: system?.domain?.trim() || null,
-          version: system?.versions?.backend?.trim() || null,
-          uptime: typeof system?.uptime_s === 'number' ? system.uptime_s : null,
-          callsign: system?.callsign?.trim() || null,
-          loading: false,
-        });
-      })
-      .catch(() => {
-        if (mountedRef.current) setInfo((prev) => ({ ...prev, loading: false }));
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch('/api/system');
+      if (!res.ok) throw new Error(`Unexpected /api/system status ${res.status}`);
+      const system = (await res.json()) as SystemResponse;
+      if (!mountedRef.current) return;
+      setInfo({
+        stationName: system?.uucp_name?.trim() || null,
+        domain: system?.domain?.trim() || null,
+        version: system?.versions?.backend?.trim() || null,
+        uptime: typeof system?.uptime_s === 'number' ? system.uptime_s : null,
+        callsign: system?.callsign?.trim() || null,
+        loading: false,
       });
-
-    return () => {
-      mountedRef.current = false;
-    };
+    } catch {
+      if (mountedRef.current) setInfo((prev) => ({ ...prev, loading: false }));
+    }
   }, []);
 
-  return info;
+  useEffect(() => {
+    mountedRef.current = true;
+    const id = setTimeout(() => void refresh(), 0);
+    return () => {
+      mountedRef.current = false;
+      clearTimeout(id);
+    };
+  }, [refresh]);
+
+  return { ...info, refresh };
 }

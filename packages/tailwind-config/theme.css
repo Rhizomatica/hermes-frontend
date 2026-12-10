@@ -1,25 +1,185 @@
 /*
  * HERMES theme tokens — the single source of truth.
  *
+ * Swiss-minimalist design system shared by every app. Every colour used by a
+ * component resolves through one of these semantic tokens, so the light and
+ * dark themes are two variations of the same product rather than two skins.
+ *
  * Every app imports this file from its globals.css:
  *   @import '@hermes/tailwind-config/theme.css';
  *
- * Do not redefine these values in an app; a mismatch changes the PageShell
- * gradient and every bg-background/text-foreground on that app.
+ * Do not redefine these values in an app. The `*-rgb` twins exist only so
+ * Tailwind can apply opacity modifiers (e.g. `bg-card/70`) while plain CSS can
+ * still use `var(--background)` as a colour.
  */
 :root {
-  --background: #e6e5e5;
-  --foreground: #0f172a;
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: #f7f8fa;
+  --background-rgb: 247 248 250;
+  --card: #ffffff;
+  --card-rgb: 255 255 255;
+  --elevated: #f1f3f5;
+  --elevated-rgb: 241 243 245;
+
+  /* Text */
+  --foreground: #1f2937;
+  --foreground-rgb: 31 41 55;
+  /* #64748b is the reference slate; darkened one step to clear WCAG AA on
+     every light surface, including --elevated (4.54:1). */
+  --muted-foreground: #5f7088;
+  --muted-foreground-rgb: 95 112 136;
+  --disabled: #94a3b8;
+  --disabled-rgb: 148 163 184;
+
+  /* Lines */
+  --border: #e2e8f0;
+  --border-rgb: 226 232 240;
+  /* Form controls need a 3:1 boundary against their surface (WCAG 1.4.11). */
+  --input: #7d8ca1;
+  --input-rgb: 125 140 161;
+
+  /* Brand and primary actions */
+  --brand: #f28c28;
+  --brand-rgb: 242 140 40;
+  --brand-foreground: #1f2937;
+  --brand-foreground-rgb: 31 41 55;
+  --brand-soft: #fdf1e4;
+  --brand-soft-rgb: 253 241 228;
+  --primary: #b45309;
+  --primary-rgb: 180 83 9;
+  --primary-hover: #92400e;
+  --primary-hover-rgb: 146 64 14;
+  --primary-foreground: #ffffff;
+  --primary-foreground-rgb: 255 255 255;
+  --primary-soft: #fdf1e4;
+  --primary-soft-rgb: 253 241 228;
+  --ring: #b45309;
+  --ring-rgb: 180 83 9;
+
+  /* Semantic states */
+  --success: #15803d;
+  --success-rgb: 21 128 61;
+  --success-soft: #edf7f2;
+  --success-soft-rgb: 237 247 242;
+  --warning: #a16207;
+  --warning-rgb: 161 98 7;
+  --warning-soft: #fcf5e7;
+  --warning-soft-rgb: 252 245 231;
+  --error: #b91c1c;
+  --error-rgb: 185 28 28;
+  --error-soft: #fbeaea;
+  --error-soft-rgb: 251 234 234;
+  --info: #475569;
+  --info-rgb: 71 85 105;
+  --info-soft: #eef1f5;
+  --info-soft-rgb: 238 241 245;
+  --destructive: #b91c1c;
+  --destructive-rgb: 185 28 28;
+  --destructive-foreground: #ffffff;
+  --destructive-foreground-rgb: 255 255 255;
+
+  /* Modal scrim — identical role in both themes, tuned per surface. */
+  --overlay: rgb(15 23 42 / 0.55);
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #e2e8f0;
+  color-scheme: dark;
+
+  /* Surfaces */
+  --background: #161b22;
+  --background-rgb: 22 27 34;
+  --card: #1f2937;
+  --card-rgb: 31 41 55;
+  --elevated: #273444;
+  --elevated-rgb: 39 52 68;
+
+  /* Text */
+  --foreground: #f3f4f6;
+  --foreground-rgb: 243 244 246;
+  --muted-foreground: #9ca3af;
+  --muted-foreground-rgb: 156 163 175;
+  --disabled: #6b7280;
+  --disabled-rgb: 107 114 128;
+
+  /* Lines */
+  --border: #374151;
+  --border-rgb: 55 65 81;
+  --input: #6b7280;
+  --input-rgb: 107 114 128;
+
+  /* Brand and primary actions: the lighter orange keeps dark-theme contrast
+     and takes a graphite label instead of white. */
+  --brand: #f28c28;
+  --brand-rgb: 242 140 40;
+  --brand-foreground: #161b22;
+  --brand-foreground-rgb: 22 27 34;
+  --brand-soft: #2c2118;
+  --brand-soft-rgb: 44 33 24;
+  --primary: #f6a04d;
+  --primary-rgb: 246 160 77;
+  --primary-hover: #ffb266;
+  --primary-hover-rgb: 255 178 102;
+  --primary-foreground: #161b22;
+  --primary-foreground-rgb: 22 27 34;
+  --primary-soft: #2c2118;
+  --primary-soft-rgb: 44 33 24;
+  --ring: #f6a04d;
+  --ring-rgb: 246 160 77;
+
+  /* Semantic states */
+  --success: #4ade80;
+  --success-rgb: 74 222 128;
+  --success-soft: #16291e;
+  --success-soft-rgb: 22 41 30;
+  --warning: #fbbf24;
+  --warning-rgb: 251 191 36;
+  --warning-soft: #2c2615;
+  --warning-soft-rgb: 44 38 21;
+  --error: #f87171;
+  --error-rgb: 248 113 113;
+  --error-soft: #331d1d;
+  --error-soft-rgb: 51 29 29;
+  --info: #94a3b8;
+  --info-rgb: 148 163 184;
+  --info-soft: #242d39;
+  --info-soft-rgb: 36 45 57;
+  --destructive: #f87171;
+  --destructive-rgb: 248 113 113;
+  --destructive-foreground: #161b22;
+  --destructive-foreground-rgb: 22 27 34;
+
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+html *,
+html *::before,
+html *::after {
+  border-color: var(--border);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: var(--border) transparent;
+}
+
+::selection {
+  background-color: var(--brand-soft);
+  color: var(--foreground);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+html :where(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
 }
 
 button,
@@ -29,4 +189,115 @@ select,
 textarea,
 [role='button'] {
   touch-action: manipulation;
+}
+
+/*
+ * HERMES signal loader — a radio beacon with concentric HF waves.
+ * Colour comes from the parent's `currentColor`; geometry is sized inline.
+ */
+@keyframes hermes-signal-wave {
+  0% {
+    transform: scale(0.32);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hermes-signal-core {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes hermes-signal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hermes-signal-loader__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: hermes-signal-wave 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.hermes-signal-loader__ring:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+.hermes-signal-loader__ring:nth-child(4) {
+  animation-delay: 1.6s;
+}
+
+.hermes-signal-loader__core {
+  position: relative;
+  width: 22%;
+  height: 22%;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow:
+    0 0 8px currentColor,
+    0 0 18px currentColor;
+  animation: hermes-signal-core 1.2s ease-in-out infinite;
+}
+
+.hermes-signal-loader__sweep {
+  position: absolute;
+  inset: -7%;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  opacity: 0.55;
+  animation: hermes-signal-spin 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hermes-signal-loader__ring,
+  .hermes-signal-loader__core,
+  .hermes-signal-loader__sweep {
+    animation: none;
+  }
+
+  .hermes-signal-loader__sweep {
+    opacity: 0.3;
+    transform: rotate(45deg);
+  }
+
+  .hermes-signal-loader__ring {
+    opacity: 0.25;
+    transform: none;
+  }
+
+  .hermes-signal-loader__ring:nth-child(3) {
+    opacity: 0.18;
+    transform: scale(0.72);
+  }
+
+  .hermes-signal-loader__ring:nth-child(4) {
+    opacity: 0.12;
+    transform: scale(0.44);
+  }
+}
+
+/*
+ * The HERMES mark is drawn in graphite. In dark mode invert it to a neutral
+ * white so it stays legible; never hue-rotate it (that turns the brand teal).
+ */
+.dark img[src*='logo-hermes'] {
+  filter: brightness(0) invert(1);
 }

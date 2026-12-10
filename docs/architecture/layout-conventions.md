@@ -47,8 +47,8 @@ Customization:
 - `onLogout` overrides the logout handler.
 
 Every navbar item is a fixed 44×44 (`h-touch w-touch`) circle with the same
-orange-tinted hover: `hover:bg-orange-50 hover:text-orange-600` /
-`dark:hover:bg-orange-500/10 dark:hover:text-orange-400`. The size never
+neutral hover: `hover:bg-elevated hover:text-foreground`, and an orange
+active state: `active:bg-brand-soft active:text-primary`. The size never
 changes on hover or focus.
 
 Spacing pattern:
@@ -59,45 +59,70 @@ Spacing pattern:
 - `BackLink` stays a pill (icon + text); the round controls are icon/text
   actions only, never the back link.
 
-The navbar is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
+The navbar is sticky, `bg-background/85 backdrop-blur-md`, `border-b`, and uses
 the same `PageContainer` width as the page. Both default to `wide`; GPS passes
 `immersive`. Keep navbar and content widths in sync.
 
 ## Surfaces and links
 
-- `Surface` is the card/panel shell (`rounded-2xl border bg-white/70 p-4`); add
+- `Surface` is the card/panel shell (`rounded-xl border border-border bg-card p-4`); add
   `p-5` or `space-y-4` via `className`.
-- `BackLink` is the only back-navigation style (orange, chevron, `min-h-touch`).
+- `BackLink` is the only back-navigation style (`text-primary`, chevron,
+  `min-h-touch`).
 - `AuthLayout` wraps the login page.
 - Touch targets use the `min-h-touch` / `min-w-touch` tokens, not inline
   `style={{ minHeight: 44 }}`.
 
 ## Backgrounds
 
-- Every content page uses `PageShell`, which applies the branded gradient
-  (`from-orange-50/60 via-background to-background`, dark `gray-900→950`).
+- Every content page uses `PageShell`, which applies the neutral
+  `bg-background` canvas. There are no branded gradients behind content.
 - `AuthLayout` uses the same background constant for the login page.
 - Immersive pages use `PageShell` too; the GPS map fills the remaining flex
   area below the navbar instead of opting out.
 
 ## Colours
 
-- **Primary/brand:** `orange-500` / `orange-600` (primary buttons, focus
-  rings, back links, active toggles).
-- **Surfaces:** `bg-white/70` light / `bg-gray-800/60` dark with
-  `border-gray-200/70` / `dark:border-gray-800`.
-- **Theme tokens:** defined once in
-  `packages/tailwind-config/theme.css` and imported by every app's
-  `globals.css`:
-  `@import '@hermes/tailwind-config/theme.css';`.
-  Never redefine `--background`/`--foreground` in an app; a test enforces the
-  import.
-- **Controls** (inputs, selects): `bg-background` with
-  `border-gray-200` / `dark:border-gray-700`, so they follow the theme
-  variable instead of a hard-coded white.
-- **State:** green = RX/connected, red = TX/protection/errors, amber =
-  warning/disconnected.
-- Do not introduce blue links or solid white cards; they break the theme.
+The system is **Swiss minimalist**: neutral surfaces, thin borders, one brand
+accent. Components never use raw palette utilities (`bg-gray-800`,
+`text-orange-700`, ...); they use the semantic tokens below. A test
+(`packages/ui/src/design-tokens.test.ts`) enforces this.
+
+- **Tokens:** defined once in `packages/tailwind-config/theme.css` and exposed
+  to Tailwind in `packages/tailwind-config/base.ts`. Every app imports the
+  stylesheet in `globals.css`:
+  `@import '@hermes/tailwind-config/theme.css';`. Never redefine tokens in an
+  app.
+- **Surfaces:** `bg-background` (page), `bg-card` (cards, dialogs, inputs,
+  panels), `bg-elevated` (hover/secondary fills). Use
+  `border-border` for dividers and `border-input` for form-control borders.
+- **Text:** `text-foreground`, `text-muted-foreground`, `text-disabled`.
+- **Brand:** `bg-brand` / `text-brand` is Rhizomatica orange (`#F28C28`).
+  Reserve it for identity, the loader beacon and selected markers; never use
+  it as a large surface.
+- **Primary actions:** `bg-primary` with `text-primary-foreground`, hover
+  `bg-primary-hover`. The light theme uses deep orange (`#B45309`) with white
+  text; the dark theme uses light orange (`#F6A04D`) with graphite text, so
+  both clear WCAG AA.
+- **Soft brand tint:** `bg-brand-soft` for selected rows, badges and navbar
+  active states (paired with `text-primary`).
+- **Focus rings:** `focus:ring-ring` / `focus-visible:ring-ring`. A global
+  `:focus-visible` outline in `theme.css` covers links and buttons that do not
+  set their own ring.
+- **State colours:** `text-success` / `bg-success-soft`, `text-warning` /
+  `bg-warning-soft`, `text-error` / `bg-error-soft`, `text-info` /
+  `bg-info-soft`. Solid destructive actions use `bg-destructive` +
+  `text-destructive-foreground`. Always pair a status colour with a label or
+  icon; colour alone is not an accessible signal.
+- **Controls** (inputs, selects): `bg-elevated` with `border-input` and
+  `focus:ring-ring`.
+- **Themes:** `:root` defines the light palette and `.dark` the dark palette.
+  The same component classes render both; there are no per-theme component
+  variants. `ThemeProvider` persists the choice in the shared `hermes-theme`
+  cookie (and `localStorage` for dev), and `ThemeScript` applies the system
+  preference before first paint when no choice is stored.
+- Do not introduce blue links, teal/cyan/purple accents, decorative gradients
+  or heavy shadows. A thin border is the default separation.
 
 ## Component boundaries
 

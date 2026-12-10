@@ -203,7 +203,7 @@ export default function MapView({
         height: 100%;
         transform: translate(-50%, -50%);
         border-radius: 50%;
-        background: rgba(249, 115, 22, 0.35);
+        background: color-mix(in srgb, var(--brand) 35%, transparent);
         pointer-events: none;
         will-change: transform, opacity;
         animation: hermes-pulse 2s ease-out infinite;
@@ -220,7 +220,7 @@ export default function MapView({
         transform: translate(-50%, -50%);
         width: 100%;
         height: 100%;
-        border: 1.5px dashed #f97316;
+        border: 1.5px dashed var(--brand);
         border-radius: 50%;
         opacity: 0.3;
         pointer-events: none;
@@ -457,6 +457,7 @@ export default function MapView({
     if (!mapRef.current || !mapReady) return;
 
     const map = mapRef.current;
+    const tokens = getMapTokens(isDark);
     const positioned = stations.filter(
       (s): s is GpsStation & { latitude: number; longitude: number } =>
         s.latitude != null && s.longitude != null,
@@ -504,9 +505,9 @@ export default function MapView({
       source: STATIONS_SOURCE,
       paint: {
         'circle-radius': 6,
-        'circle-color': '#0ea5e9',
+        'circle-color': tokens.station,
         'circle-opacity': 0.9,
-        'circle-stroke-color': isDark ? '#ffffff' : '#0f172a',
+        'circle-stroke-color': tokens.stationStroke,
         'circle-stroke-width': 2,
       },
     });
@@ -610,26 +611,27 @@ export default function MapView({
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: '9999px',
-              background: 'rgba(255,255,255,0.9)',
-              boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+              background: 'var(--card)',
+              border: '1px solid var(--border)',
+              boxShadow: '0 4px 12px rgba(15,23,42,0.12)',
               transform: `rotate(${indicator.angle}deg)`,
             }}
             aria-label={`Station bearing ${Math.round(indicator.angle)}°`}
           >
             <Navigation2
-              style={{ height: '1.75rem', width: '1.75rem', color: '#f97316' }}
+              style={{ height: '1.75rem', width: '1.75rem', color: 'var(--brand)' }}
               fill="currentColor"
             />
           </div>
           <span
             style={{
               borderRadius: '9999px',
-              background: 'rgba(255,255,255,0.8)',
+              background: 'var(--card)',
+              border: '1px solid var(--border)',
               padding: '0.125rem 0.5rem',
               fontSize: '0.75rem',
               fontWeight: 600,
-              color: '#374151',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+              color: 'var(--foreground)',
             }}
           >
             {indicator.distanceKm >= 100
@@ -647,7 +649,7 @@ export default function MapView({
             left: '50%',
             transform: 'translate(-50%, 50%)',
             background: 'var(--background)',
-            border: '1px solid var(--foreground)',
+            border: '1px solid var(--border)',
             borderRadius: '8px',
             padding: '1rem',
             textAlign: 'center',

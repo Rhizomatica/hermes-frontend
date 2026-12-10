@@ -122,20 +122,20 @@ export default function UsersPanel({ currentUser }: UsersPanelProps) {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-gray-200/70 bg-white/70 shadow-sm dark:border-gray-800 dark:bg-gray-800/60">
-      <div className="flex flex-col gap-3 border-b border-gray-200/70 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+          <h2 className="text-lg font-bold text-foreground">
             {t('listTitle')}
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-muted-foreground">
             {t('listDescription')}
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-400"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t('create')}
@@ -153,7 +153,7 @@ export default function UsersPanel({ currentUser }: UsersPanelProps) {
         {actionError && <ErrorBanner message={actionError} />}
         {success && (
           <p
-            className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-300"
+            className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success"
             role="status"
           >
             {success}
@@ -165,7 +165,7 @@ export default function UsersPanel({ currentUser }: UsersPanelProps) {
             <LoadingSpinner label={t('loading')} />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="py-8 text-center text-sm text-muted-foreground">
             {query ? t('noMatches') : t('empty')}
           </p>
         ) : (
@@ -185,7 +185,7 @@ export default function UsersPanel({ currentUser }: UsersPanelProps) {
               type="button"
               onClick={() => void users.loadMore()}
               disabled={users.loadingMore}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated disabled:opacity-40"
             >
               {users.loadingMore && <InlineSpinner label={t('loadingMore')} />}
               {users.loadingMore ? t('loadingMore') : t('loadMore')}

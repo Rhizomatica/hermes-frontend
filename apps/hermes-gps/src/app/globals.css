@@ -21,36 +21,35 @@
 
 /* Station dot popup — theme-aware card over MapLibre's default white box. */
 .hermes-station-popup .maplibregl-popup-content {
-  background: var(--background);
+  background: var(--card);
   color: var(--foreground);
-  border: 1px solid rgba(100, 116, 139, 0.35);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 12px 14px;
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.16);
 }
 
 .hermes-station-popup .maplibregl-popup-tip {
-  border-top-color: var(--background);
-  border-bottom-color: var(--background);
+  border-top-color: var(--card);
+  border-bottom-color: var(--card);
 }
 
 .hermes-station-popup .maplibregl-popup-close-button {
-  color: var(--foreground);
+  color: var(--muted-foreground);
   background: transparent;
-  opacity: 0.55;
   top: 6px;
   right: 6px;
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 18px;
   line-height: 1;
 }
 
 .hermes-station-popup .maplibregl-popup-close-button:hover {
-  opacity: 1;
-  background: rgba(100, 116, 139, 0.18);
+  color: var(--foreground);
+  background: var(--elevated);
 }
 
 .hermes-station-card {
@@ -71,8 +70,8 @@
   height: 10px;
   flex-shrink: 0;
   border-radius: 9999px;
-  background: #0ea5e9;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+  background: var(--brand);
+  box-shadow: 0 0 0 3px rgb(242 140 40 / 0.2);
 }
 
 .hermes-station-name {
@@ -85,12 +84,52 @@
   margin-top: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   font-size: 12px;
-  opacity: 0.85;
+  color: var(--muted-foreground);
   white-space: nowrap;
 }
 
 .hermes-station-time {
   margin-top: 4px;
   font-size: 11px;
-  opacity: 0.6;
+  color: var(--muted-foreground);
+}
+
+/* MapLibre controls follow the active theme (no white boxes in dark mode). */
+body .maplibregl-ctrl-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+  overflow: hidden;
+}
+
+body .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border);
+}
+
+body .maplibregl-ctrl-group button {
+  background: transparent;
+}
+
+body .maplibregl-ctrl-group button:hover {
+  background: var(--elevated);
+}
+
+.dark body .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+body .maplibregl-ctrl-scale {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+body .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+}
+
+body .maplibregl-ctrl-attrib a {
+  color: var(--muted-foreground);
 }

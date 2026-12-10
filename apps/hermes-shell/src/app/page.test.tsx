@@ -17,6 +17,17 @@ const radioState = vi.hoisted(() => ({
   } | null,
 }));
 
+const gpsState = vi.hoisted(() => ({
+  position: null as {
+    fix: 'none' | '2d' | '3d';
+    latitude: number | null;
+    longitude: number | null;
+    altitude_m: number | null;
+    at: string | null;
+    settings: Record<string, unknown>;
+  } | null,
+}));
+
 const stationState = vi.hoisted(() => ({
   info: {
     stationName: null as string | null,
@@ -28,10 +39,6 @@ const stationState = vi.hoisted(() => ({
   },
 }));
 
-const infoListProps = vi.hoisted(() => ({
-  calls: [] as Array<{ title?: string; items: { label: string; value: unknown }[] }>,
-}));
-
 vi.mock('@hermes/shared-auth', () => ({
   useAuthGuard: () => guardState.user,
   useLocale: () => ({ locale: 'en' }),
@@ -41,6 +48,7 @@ vi.mock('@hermes/shared-auth', () => ({
       <span>{subtitle}</span>
     </header>
   ),
+  useWebSocket: () => ({ connectionState: 'connected' }),
   useAppUrl: (app: string, _path?: string, fallback = '/') =>
     app === 'gps'
       ? 'http://localhost:4001/'
@@ -86,11 +94,31 @@ vi.mock('@/hooks/useStationInfo', () => ({
   useStationInfo: () => stationState.info,
 }));
 
-vi.mock('@/components/InfoList', () => ({
-  default: (props: { title?: string; items: { label: string; value: unknown }[] }) => {
-    infoListProps.calls.push(props);
-    return <div data-testid="info-list" />;
+vi.mock('@/hooks/useGpsPosition', () => ({
+  useGpsPosition: () => ({ position: gpsState.position, refresh: vi.fn() }),
+}));
+
+vi.mock('@/components/StationStatusCard', () => ({
+  default: ({ user }: { user: { name: string; initials: string } }) => (
+    <div data-testid="station-status">
+      <span>{user.name}</span>
+      <span>{user.initials}</span>
+    </div>
+  ),
+  formatUptime: (value: number | null) => {
+    if (value == null) return null;
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
   },
+}));
+
+vi.mock('@/components/LocationMapCard', () => ({
+  default: (props: { latitude: number; longitude: number; href: string }) => (
+    <a data-testid="location-map" href={props.href}>
+      {props.latitude},{props.longitude}
+    </a>
+  ),
 }));
 
 function makeUser(overrides: Partial<HermesUser> = {}): HermesUser {
@@ -116,6 +144,7 @@ describe('AppSelector', () => {
   beforeEach(() => {
     guardState.user = null;
     radioState.status = null;
+    gpsState.position = null;
     stationState.info = {
       stationName: null,
       domain: null,
@@ -124,7 +153,6 @@ describe('AppSelector', () => {
       callsign: null,
       loading: false,
     };
-    infoListProps.calls = [];
   });
 
   afterEach(() => {
@@ -137,16 +165,15 @@ describe('AppSelector', () => {
     expect(screen.getByRole('status')).toBeTruthy();
   });
 
-  it('renders the greeting, initials, and app cards once authenticated', () => {
+  it('renders the station dashboard, initials, and app cards once authenticated', () => {
     guardState.user = makeUser();
     render(<AppSelector />);
 
+    expect(screen.getByTestId('station-status')).toBeTruthy();
     expect(screen.getByText('Matheus Oliveira')).toBeTruthy();
-    expect(screen.getByText('pu2uit')).toBeTruthy();
     expect(screen.getByText('MO')).toBeTruthy();
     expect(screen.getByText('gpsViewer')).toBeTruthy();
     expect(screen.queryByText('chat')).toBeNull();
-    expect(screen.getAllByTestId('info-list')).toHaveLength(2);
   });
 
   it('links the GPS card to the runtime-derived URL and hides chat by default', () => {
@@ -155,7 +182,7 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
 
-    expect(hrefs).toEqual(['/profile', 'http://localhost:4001/']);
+    expect(hrefs).toEqual(['http://localhost:4001/']);
   });
 
   it('renders the radio card when radio is enabled', () => {
@@ -165,7 +192,7 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
 
-    expect(hrefs).toEqual(['/profile', 'http://localhost:4001/', 'http://localhost:4003/']);
+    expect(hrefs).toEqual(['http://localhost:4001/', 'http://localhost:4003/']);
   });
 
   it('shows the radio card in development without the flag', () => {
@@ -191,7 +218,7 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
 
-    expect(hrefs).toEqual(['/profile', 'http://localhost:4001/', 'http://localhost:4002/']);
+    expect(hrefs).toEqual(['http://localhost:4001/', 'http://localhost:4002/']);
   });
 
   it('shows the users card only to admins', () => {
@@ -202,34 +229,11 @@ describe('AppSelector', () => {
     expect(hrefs).toContain('/users');
   });
 
-  it('renders a radio information group wired to the daemon data', () => {
+  it('notes which apps are not enabled on this station', () => {
     guardState.user = makeUser();
-    stationState.info = {
-      stationName: 'pu2uit-3',
-      domain: 'hermes.local',
-      version: '1.2.3',
-      uptime: 3725,
-      callsign: 'PU2UIT',
-      loading: false,
-    };
-    radioState.status = { frequency: 7100000, mode: 'USB', tx: false, power: 50 };
-
     render(<AppSelector />);
 
-    const radioGroup = infoListProps.calls.find((call) =>
-      call.items.some((item) => item.label === 'stationName'),
-    );
-    expect(radioGroup).toBeTruthy();
-
-    const items = new Map(radioGroup!.items.map((item) => [item.label, item.value]));
-    expect(items.get('stationName')).toBe('pu2uit-3');
-    expect(items.get('callsign')).toBe('PU2UIT');
-    expect(items.get('frequency')).toBe('7.100 MHz');
-    expect(items.get('mode')).toBe('USB');
-    expect(items.get('power')).toBe('50%');
-    expect(items.get('domain')).toBe('hermes.local');
-    expect(items.get('version')).toBe('1.2.3');
-    expect(items.get('uptime')).toBe('1h 2m');
+    expect(screen.getByText('appsUnavailable')).toBeTruthy();
   });
 
   it('shows the station name and callsign in the navbar', () => {

@@ -22,16 +22,16 @@ function Readout({
 }) {
   const toneClass =
     tone === 'tx'
-      ? 'text-red-600 dark:text-red-400'
+      ? 'text-error'
       : tone === 'rx'
-        ? 'text-green-600 dark:text-green-400'
+        ? 'text-success'
         : tone === 'protection'
-          ? 'text-red-600 dark:text-red-400'
-          : 'text-gray-900 dark:text-white';
+          ? 'text-error'
+          : 'text-foreground';
 
   return (
-    <div className="rounded-xl border border-gray-200/70 bg-white/70 px-3 py-2 dark:border-gray-800 dark:bg-gray-800/60">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+    <div className="rounded-xl border border-border bg-card px-3 py-2">
+      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </div>
       <div
@@ -69,14 +69,14 @@ export default function StatusStrip({ state, onResetProtection }: StatusStripPro
       {state?.protection && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/30 dark:text-red-300"
+          className="flex items-center justify-between gap-3 rounded-xl border border-error/40 bg-error-soft px-3 py-2 text-sm text-error"
         >
           <span>{t('protection')}</span>
           {onResetProtection && (
             <button
               type="button"
               onClick={onResetProtection}
-              className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+              className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
               style={{ minHeight: '44px' }}
             >
               {t('resetProtection')}

@@ -24,7 +24,15 @@
     "loading": "Carregando…",
     "noStation": "Estação indisponível",
     "users": "HERMES Usuários",
-    "usersDescription": "Crie e gerencie contas da estação"
+    "usersDescription": "Crie e gerencie contas da estação",
+    "applications": "Aplicativos",
+    "stationOverview": "Visão da estação",
+    "linkConnected": "Link ativo",
+    "linkConnecting": "Conectando",
+    "linkReconnecting": "Reconectando",
+    "linkDisconnected": "Link offline",
+    "refresh": "Atualizar",
+    "appsUnavailable": "Não habilitado nesta estação: {apps}"
   },
   "user": {
     "title": "Informações do Usuário",
@@ -48,7 +56,8 @@
     "domain": "Domínio",
     "version": "Versão",
     "uptime": "Tempo ativo",
-    "na": "N/D"
+    "na": "N/D",
+    "lastFix": "Último fix"
   },
   "common": {
     "backToHermes": "Voltar",
@@ -149,5 +158,14 @@
     "saved": "Perfil salvo.",
     "changePassword": "Alterar senha",
     "passwordChanged": "Senha alterada."
+  },
+  "location": {
+    "title": "Posição atual",
+    "fix3d": "Fix 3D",
+    "fix2d": "Fix 2D",
+    "noFix": "Sem fix",
+    "updated": "atualizado {time}",
+    "open": "Abrir GPS",
+    "stale": "A posição pode estar desatualizada"
   }
 }

@@ -77,10 +77,10 @@ export default function PttButton() {
           onClick={() => {
             if (mode === 'latch') ptt.toggleLatch();
           }}
-          className={`flex-1 rounded-2xl px-4 py-5 text-lg font-black uppercase tracking-wide text-white shadow-sm transition-colors ${
+          className={`flex-1 rounded-xl px-4 py-5 text-lg font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-colors ${
             ptt.keyed
-              ? 'bg-red-600 hover:bg-red-700'
-              : 'bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-500'
+              ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              : 'bg-primary hover:bg-primary-hover disabled:bg-elevated disabled:text-disabled'
           }`}
           style={{ minHeight: '88px' }}
         >
@@ -94,10 +94,10 @@ export default function PttButton() {
             setMode((current) => (current === 'hold' ? 'latch' : 'hold'));
           }}
           aria-pressed={mode === 'latch'}
-          className={`w-20 shrink-0 rounded-2xl border text-xs font-semibold ${
+          className={`w-20 shrink-0 rounded-xl border text-xs font-semibold ${
             mode === 'latch'
-              ? 'border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400'
-              : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+              ? 'border-primary bg-brand-soft text-primary'
+              : 'border-border text-muted-foreground'
           }`}
           style={{ minHeight: '88px' }}
         >
@@ -106,7 +106,7 @@ export default function PttButton() {
       </div>
 
       {ptt.cooldown > 0 && (
-        <p className="text-sm text-amber-600 dark:text-amber-400" role="status">
+        <p className="text-sm text-warning" role="status">
           {t('pttRateLimited', { seconds: ptt.cooldown })}
         </p>
       )}
@@ -114,7 +114,7 @@ export default function PttButton() {
       {ptt.error && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/30 dark:text-red-300"
+          className="flex items-start justify-between gap-3 rounded-lg border border-error/40 bg-error-soft px-3 py-2 text-sm text-error"
         >
           <span>{message(ptt.error)}</span>
           <button

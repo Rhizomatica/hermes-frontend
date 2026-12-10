@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:layout": "playwright test --config=playwright.layout.config.ts",
     "download-tiles": "bash scripts/download-tiles.sh",
     "postinstall": "bash scripts/download-tiles.sh || true"
   },

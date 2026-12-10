@@ -109,7 +109,7 @@ export function buildStyle(isDark: boolean): StyleSpecification {
           ['==', 'kind', 'major_road'],
         ],
         paint: {
-          'line-color': tokens.road,
+          'line-color': tokens.roadMajor,
           'line-width': [
             'interpolate',
             ['linear'],
@@ -129,7 +129,7 @@ export function buildStyle(isDark: boolean): StyleSpecification {
         minzoom: 4,
         filter: ['==', 'kind', 'region'],
         paint: {
-          'line-color': tokens.road,
+          'line-color': tokens.boundary,
           'line-width': 0.7,
           'line-opacity': 0.6,
         },

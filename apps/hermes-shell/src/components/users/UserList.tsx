@@ -52,7 +52,7 @@ export default function UserList({
   const t = useTranslations('users');
 
   return (
-    <ul role="list" className="divide-y divide-gray-200 dark:divide-gray-700">
+    <ul role="list" className="divide-y divide-border">
       {users.map((user) => {
         const root = isRoot(user);
         const label = user.display_name || user.username;
@@ -63,30 +63,30 @@ export default function UserList({
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate font-semibold text-gray-900 dark:text-white">
+                <span className="truncate font-semibold text-foreground">
                   {label}
                 </span>
                 {user.id === currentUserId && (
-                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-primary">
                     {t('badges.you')}
                   </span>
                 )}
                 {root && (
-                  <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                  <span className="rounded-full bg-elevated px-2 py-0.5 text-xs font-medium text-foreground">
                     {t('badges.root')}
                   </span>
                 )}
                 {user.disabled && (
-                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/20 dark:text-red-300">
+                  <span className="rounded-full bg-error-soft px-2 py-0.5 text-xs font-medium text-error">
                     {t('badges.disabled')}
                   </span>
                 )}
               </div>
-              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+              <p className="truncate text-sm text-muted-foreground">
                 {user.username} · {roleLabel(user, t)} · {localeLabel(user, t)}
               </p>
               {root && (
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t('rootHint')}
                 </p>
               )}
@@ -98,7 +98,7 @@ export default function UserList({
                   type="button"
                   onClick={() => onEdit(user)}
                   aria-label={t('actions.editAria', { username: user.username })}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-elevated hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -108,7 +108,7 @@ export default function UserList({
                   aria-label={t('actions.passwordAria', {
                     username: user.username,
                   })}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-elevated hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <KeyRound className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -119,7 +119,7 @@ export default function UserList({
                   aria-label={t('actions.deleteAria', {
                     username: user.username,
                   })}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-error-soft hover:text-error disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

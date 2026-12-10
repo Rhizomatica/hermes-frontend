@@ -9,15 +9,17 @@ interface BackLinkProps {
 }
 
 /**
- * BackLink — the one back-navigation pattern: orange, touch-sized, with a
- * chevron. Works inside an `AppHeader` or as an overlay on immersive pages.
+ * BackLink — the one back-navigation pattern: primary orange, touch-sized,
+ * with a chevron. Works inside an `AppHeader` or as an overlay on immersive
+ * pages. The hover tint is the shared brand-soft token, identical in both
+ * themes.
  */
 export default function BackLink({ href, label, className = '' }: BackLinkProps) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className={`inline-flex min-h-touch shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10 ${className}`.trim()}
+      className={`inline-flex min-h-touch shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary transition-colors hover:bg-brand-soft ${className}`.trim()}
     >
       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       {label}

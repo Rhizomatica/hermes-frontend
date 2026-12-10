@@ -47,8 +47,8 @@ export default function GpsStatusBadge({ fix, isStale, logging }: GpsStatusBadge
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
             logging
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200'
-              : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+              ? 'bg-success-soft text-success'
+              : 'bg-elevated text-muted-foreground'
           }`}
           role="status"
         >
@@ -59,7 +59,7 @@ export default function GpsStatusBadge({ fix, isStale, logging }: GpsStatusBadge
       {/* Stale indicator */}
       {isStale && (
         <span
-          className="rounded-full bg-orange-100 px-2 py-0.5 text-orange-700 dark:bg-orange-900 dark:text-orange-200"
+          className="rounded-full bg-brand-soft px-2 py-0.5 text-primary"
           role="status"
         >
           {t('staleData')}
@@ -77,19 +77,19 @@ interface FixStyle {
 function getFixStyle(quality: GpsFixQuality): FixStyle {
   if (quality === 'none') {
     return {
-      bg: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
-      dot: 'bg-red-500',
+      bg: 'bg-error-soft text-error',
+      dot: 'bg-error',
     };
   }
   if (quality === '2d') {
     return {
-      bg: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
-      dot: 'bg-yellow-500',
+      bg: 'bg-warning-soft text-warning',
+      dot: 'bg-warning',
     };
   }
   return {
-    bg: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    dot: 'bg-green-500',
+    bg: 'bg-success-soft text-success',
+    dot: 'bg-success',
   };
 }
 

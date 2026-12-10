@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { RefreshCw } from 'lucide-react';
 import { AppNavbar, NavbarButton, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, SearchInput } from '@hermes/ui';
 import { buildConversations } from '@hermes/api';
@@ -76,7 +77,7 @@ export default function ConversationListPage() {
         title={t('title')}
         actions={
           <NavbarButton label={t('refresh')} onClick={refresh}>
-            🔄
+            <RefreshCw className="h-5 w-5" aria-hidden="true" />
           </NavbarButton>
         }
       />
@@ -93,7 +94,7 @@ export default function ConversationListPage() {
             <ErrorBanner message={error} />
             <button
               onClick={refresh}
-              className="mt-2 min-h-touch w-full rounded-lg px-4 py-2 text-sm text-orange-600 hover:bg-gray-100 dark:text-orange-400 dark:hover:bg-gray-800"
+              className="mt-2 min-h-touch w-full rounded-lg px-4 py-2 text-sm text-primary hover:bg-elevated"
             >
               {t('retry')}
             </button>
@@ -109,7 +110,7 @@ export default function ConversationListPage() {
         <Link
           href="/new-chat"
           aria-label={t('newChat')}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-500 text-2xl font-bold text-white shadow-lg hover:bg-orange-600"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground shadow-sm hover:bg-primary-hover"
         >
           +
         </Link>

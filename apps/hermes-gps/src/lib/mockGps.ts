@@ -1,4 +1,12 @@
-import type { Gps, GpsFile, GpsPoint, GpsStation, Trip, TripPoints } from '@hermes/api';
+import {
+  MOCK_GPS_BASE,
+  mockGps,
+  type GpsFile,
+  type GpsPoint,
+  type GpsStation,
+  type Trip,
+  type TripPoints,
+} from '@hermes/api';
 
 /**
  * Mock GPS fixtures for local development and UI testing.
@@ -9,37 +17,19 @@ import type { Gps, GpsFile, GpsPoint, GpsStation, Trip, TripPoints } from '@herm
  *
  * Enable by setting `NEXT_PUBLIC_MOCK_GPS=true` in `apps/hermes-gps/.env.local`.
  * The `/api/gps` and `/api/gps/history` routes return these fixtures instead
- * of proxying to the daemon.
+ * of proxying to the daemon. The live-position fixture itself is shared with
+ * the shell dashboard through `@hermes/api`.
  */
 
+
 /** Fixed position in São Paulo (inside the Brazil PMTiles extract bounds). */
-const BASE = {
-  latitude: -23.55052,
-  longitude: -46.633308,
-};
+const BASE = MOCK_GPS_BASE;
+
+/** Shared live-position fixture, also used by the shell dashboard. */
+export { mockGps };
 
 const TRAIL_POINTS = 30;
 const STEP_MS = 30_000;
-
-/**
- * A live GPS state matching hermes-radio-daemon's `Gps` schema
- * (`GET /api/v2/gps`).
- */
-export function mockGps(): Gps {
-  return {
-    fix: '3d',
-    latitude: BASE.latitude,
-    longitude: BASE.longitude,
-    altitude_m: 760,
-    at: new Date().toISOString(),
-    settings: {
-      logging: true,
-      sample_interval_s: 30,
-      file_period_s: 3600,
-      email: null,
-    },
-  };
-}
 
 /**
  * A breadcrumb trail simulating recent movement toward the base position.

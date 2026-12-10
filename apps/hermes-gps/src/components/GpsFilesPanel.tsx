@@ -79,45 +79,45 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
         type="button"
         aria-label={t('gpsFilesClose')}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-overlay backdrop-blur-sm"
         tabIndex={-1}
       />
 
-      <div className="relative z-10 flex h-full w-full max-w-sm flex-col bg-background shadow-xl">
-        <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+      <div className="relative z-10 flex h-full w-full max-w-sm flex-col border-l border-border bg-card shadow-lg">
+        <header className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="text-lg font-bold">{t('gpsFilesTitle')}</h2>
           <button
             onClick={onClose}
             aria-label={t('gpsFilesClose')}
-            className="rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-elevated"
             style={{ minHeight: '44px', minWidth: '44px' }}
           >
             <X className="h-5 w-5" />
           </button>
         </header>
         {/* Recording configuration badge */}
-        <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-foreground/60">
+        <div className="border-b border-border px-4 py-3">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             <SlidersHorizontal className="h-4 w-4" />
             {t('gpsFilesConfigTitle')}
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-            <dt className="text-foreground/60">{t('gpsFilesLogging')}</dt>
+            <dt className="text-muted-foreground">{t('gpsFilesLogging')}</dt>
             <dd>
               {settings?.logging != null
                 ? t(settings.logging ? 'loggingOn' : 'loggingOff')
                 : '—'}
             </dd>
 
-            <dt className="text-foreground/60">{t('gpsFilesSampleInterval')}</dt>
+            <dt className="text-muted-foreground">{t('gpsFilesSampleInterval')}</dt>
             <dd>{settings?.sample_interval_s != null ? `${settings.sample_interval_s}s` : '—'}</dd>
 
-            <dt className="text-foreground/60">{t('gpsFilesPeriod')}</dt>
+            <dt className="text-muted-foreground">{t('gpsFilesPeriod')}</dt>
             <dd>{formatPeriod(settings?.file_period_s)}</dd>
 
-            <dt className="col-span-2 text-foreground/60">{t('gpsFilesEmail')}</dt>
+            <dt className="col-span-2 text-muted-foreground">{t('gpsFilesEmail')}</dt>
             <dd className="col-span-2 flex items-center gap-1 break-all">
-              <Mail className="h-3.5 w-3.5 shrink-0 text-foreground/40" />
+              <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               {settings?.email ? settings.email : t('gpsFilesEmailNone')}
             </dd>
           </dl>
@@ -133,13 +133,13 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
               <ErrorBanner message={files.error} />
               <button
                 onClick={() => void files.refresh()}
-                className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium dark:bg-gray-700"
+                className="rounded-lg bg-elevated px-4 py-2 text-sm font-medium"
               >
                 {t('gpsFilesRetry')}
               </button>
             </div>
           ) : files.files.length === 0 ? (
-            <p className="py-8 text-center text-sm text-foreground/60">{t('gpsFilesEmpty')}</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t('gpsFilesEmpty')}</p>
           ) : (
             <>
               {files.error && (
@@ -151,13 +151,13 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
                 {files.files.map((file) => (
                   <li
                     key={file.name}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2"
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <FileText className="h-4 w-4 shrink-0 text-orange-500" />
+                      <FileText className="h-4 w-4 shrink-0 text-primary" />
                       <span className="min-w-0">
                         <span className="block truncate font-mono text-sm">{file.name}</span>
-                        <span className="flex items-center gap-1 text-xs text-foreground/60">
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
                           {fileDate.format(new Date(file.created_at))}
                           {' · '}
@@ -172,7 +172,7 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
                         disabled={files.downloading === file.name}
                         aria-label={t('gpsFilesDownload')}
                         title={t('gpsFilesDownload')}
-                        className="rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50"
+                        className="rounded-lg p-2 text-muted-foreground hover:bg-elevated disabled:opacity-50"
                         style={{ minHeight: '44px', minWidth: '44px' }}
                       >
                         {files.downloading === file.name ? (
@@ -187,7 +187,7 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
                         disabled
                         aria-label={t('gpsFilesTransmit')}
                         title={t('gpsFilesTransmitDisabled')}
-                        className="rounded-lg p-2 text-gray-400 disabled:opacity-50 dark:text-gray-500"
+                        className="rounded-lg p-2 text-disabled disabled:opacity-50"
                         style={{ minHeight: '44px', minWidth: '44px' }}
                       >
                         <Send className="h-4 w-4" />
@@ -201,11 +201,11 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
         </div>
         {/* Delete all (operator/admin) */}
         {canDelete && files.files.length > 0 && (
-          <div className="border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+          <div className="border-t border-border px-4 py-3">
             <button
               onClick={() => setConfirmDelete(true)}
               disabled={files.deleting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
               style={{ minHeight: '44px' }}
             >
               {files.deleting ? (

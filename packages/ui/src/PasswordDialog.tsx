@@ -49,45 +49,47 @@ export default function PasswordDialog({
     <dialog
       ref={ref}
       onCancel={onCancel}
-      className="rounded-2xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xl p-6 w-80 max-w-[90vw] backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="w-80 max-w-[90vw] rounded-xl border border-border bg-card p-6 text-foreground shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
-      <h2 className="text-base font-semibold mb-4">{title}</h2>
+      <h2 className="mb-4 text-base font-semibold">{title}</h2>
       <form onSubmit={handleSubmit}>
-        <div className="flex items-center gap-2 mb-2">
+        <div className="mb-2 flex items-center gap-2">
           <input
             ref={inputRef}
             type={visible ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={`flex-1 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm placeholder-gray-400 outline-none focus:ring-2 ${
-              error ? "ring-2 ring-red-500 focus:ring-red-500" : "focus:ring-orange-500"
+            className={`flex-1 rounded-lg border bg-elevated px-3 py-2 text-sm text-foreground outline-none transition-colors focus:ring-2 ${
+              error
+                ? "border-error ring-2 ring-error focus:ring-error"
+                : "border-input focus:ring-ring"
             }`}
             autoComplete="current-password"
           />
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="text-gray-400 hover:text-orange-500 transition-colors p-1 shrink-0"
+            className="shrink-0 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
             tabIndex={-1}
           >
             {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
         {error && (
-          <p className="text-xs text-red-500 mb-3 -mt-1">{error}</p>
+          <p className="mb-3 -mt-1 text-xs text-error">{error}</p>
         )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            className="rounded-lg bg-elevated px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-border"
           >
             {cancelLabel}
           </button>
           <button
             type="submit"
             disabled={!password}
-            className="px-4 py-2 text-sm rounded-lg bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitLabel}
           </button>

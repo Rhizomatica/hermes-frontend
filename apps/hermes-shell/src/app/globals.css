@@ -3,7 +3,3 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-.dark img[src*='logo-hermes'] {
-  filter: invert(1) hue-rotate(180deg);
-}

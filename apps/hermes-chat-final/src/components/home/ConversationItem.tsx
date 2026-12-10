@@ -35,25 +35,25 @@ export function ConversationItem({ conversation, displayName }: ConversationItem
       role="button"
       tabIndex={0}
       aria-label={t('openConversation', { station: displayName })}
-      className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+      className="flex items-center gap-3 px-4 py-3 hover:bg-elevated"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-semibold text-white">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-primary">
         {initials}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <span className="truncate text-base font-semibold">{displayName}</span>
-          <span className="shrink-0 text-xs text-foreground/50">
+          <span className="shrink-0 text-xs text-muted-foreground">
             {formatRelativeTime(last.sent_at)}
           </span>
         </div>
-        <p className="truncate text-sm text-foreground/60">{preview}</p>
+        <p className="truncate text-sm text-muted-foreground">{preview}</p>
       </div>
 
       {conversation.unreadCount > 0 && (
         <span
-          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-orange-500 px-1.5 text-xs font-semibold text-white"
+          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
           aria-label={t('unreadCount', { count: conversation.unreadCount })}
         >
           {conversation.unreadCount}

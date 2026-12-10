@@ -23,7 +23,7 @@ export interface SetPasswordDialogProps {
 }
 
 const inputClass =
-  'w-full rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none placeholder-gray-400 focus:ring-2 focus:ring-orange-500 dark:bg-gray-700 dark:text-white';
+  'w-full rounded-lg border border-input bg-elevated px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:ring-2 focus:ring-ring';
 
 /**
  * Password dialog for a self-service change (current + new) or an admin
@@ -105,10 +105,10 @@ export default function SetPasswordDialog({
     <dialog
       ref={dialogRef}
       onCancel={onClose}
-      className="w-full max-w-sm rounded-2xl bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:bg-gray-800 dark:text-white"
+      className="w-full max-w-sm rounded-xl border border-border bg-card p-6 text-foreground shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
       <h2 className="mb-1 text-lg font-bold">{t('password.title')}</h2>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+      <p className="mb-4 text-sm text-muted-foreground">
         {t('password.forUser', { username })}
       </p>
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -151,12 +151,12 @@ export default function SetPasswordDialog({
           />
         </Field>
 
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground">
           {t('password.endsSessions')}
         </p>
 
         {formError && (
-          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+          <p className="text-sm text-error" role="alert">
             {formError}
           </p>
         )}
@@ -165,14 +165,14 @@ export default function SetPasswordDialog({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+            className="min-h-[44px] rounded-lg bg-elevated px-4 py-2 text-sm font-medium text-foreground hover:bg-border"
           >
             {t('cancel')}
           </button>
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             {pending && <InlineSpinner label={t('saving')} />}
             {pending ? t('saving') : t('save')}
@@ -197,7 +197,7 @@ function Field({
       <span className="mb-1 block font-medium">{label}</span>
       {children}
       {error && (
-        <span className="mt-1 block text-xs text-red-600 dark:text-red-400">
+        <span className="mt-1 block text-xs text-error">
           {error}
         </span>
       )}

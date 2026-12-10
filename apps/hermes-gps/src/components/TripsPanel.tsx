@@ -71,17 +71,17 @@ export default function TripsPanel({
         type="button"
         aria-label={t('tripsClose')}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-overlay backdrop-blur-sm"
         tabIndex={-1}
       />
 
-      <div className="relative z-10 flex h-full w-full max-w-sm flex-col bg-background shadow-xl">
-        <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+      <div className="relative z-10 flex h-full w-full max-w-sm flex-col border-l border-border bg-card shadow-lg">
+        <header className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="text-lg font-bold">{t('tripsTitle')}</h2>
           <button
             onClick={onClose}
             aria-label={t('tripsClose')}
-            className="rounded-lg p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-elevated"
             style={{ minHeight: '44px', minWidth: '44px' }}
           >
             <X className="h-5 w-5" />
@@ -89,11 +89,11 @@ export default function TripsPanel({
         </header>
 
         {canClose && trips.currentTrip && (
-          <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+          <div className="border-b border-border px-4 py-3">
             <button
               onClick={() => setConfirmClose(true)}
               disabled={trips.closing}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
               style={{ minHeight: '44px' }}
             >
               {trips.closing ? (
@@ -114,13 +114,13 @@ export default function TripsPanel({
               <ErrorBanner message={trips.error} />
               <button
                 onClick={() => void trips.refresh()}
-                className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium dark:bg-gray-700"
+                className="rounded-lg bg-elevated px-4 py-2 text-sm font-medium"
               >
                 {t('tripsRetry')}
               </button>
             </div>
           ) : trips.trips.length === 0 ? (
-            <p className="py-8 text-center text-sm text-foreground/60">{t('tripsEmpty')}</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t('tripsEmpty')}</p>
           ) : (
             <>
               {trips.error && (
@@ -139,18 +139,18 @@ export default function TripsPanel({
                       aria-current={isSelected ? 'true' : undefined}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                         isSelected
-                          ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/30'
-                          : 'border-gray-200 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800'
+                          ? 'border-primary bg-brand-soft'
+                          : 'border-border hover:bg-elevated'
                       }`}
                       style={{ minHeight: '44px' }}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
+                        <MapPin className="h-4 w-4 shrink-0 text-primary" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">
                             {formatWhen(trip.started_at)}
                           </span>
-                          <span className="block truncate text-xs text-foreground/60">
+                          <span className="block truncate text-xs text-muted-foreground">
                             {isCurrent
                               ? t('tripsInProgress')
                               : t('tripsEnded', { date: formatWhen(trip.ended_at ?? '') })}
@@ -162,7 +162,7 @@ export default function TripsPanel({
                       {trips.loadingPoints && isSelected ? (
                         <InlineSpinner label={t('tripsLoading')} />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0 text-foreground/40" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                       )}
                     </button>
                   </li>
@@ -176,7 +176,7 @@ export default function TripsPanel({
             <button
               onClick={() => void trips.loadMore()}
               disabled={trips.loadingMore}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:bg-gray-700"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-elevated px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {trips.loadingMore && <InlineSpinner label={t('tripsLoadMore')} />}
               {t('tripsLoadMore')}

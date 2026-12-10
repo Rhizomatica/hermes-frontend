@@ -43,22 +43,22 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <div className="rounded-2xl border border-gray-200/70 bg-white/70 p-8 shadow-lg shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/80">
-          <div className="mb-8 text-center">
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div className="mb-5 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-hermes-500.png"
               alt="HERMES"
-              className="mx-auto h-28 w-28 object-contain"
+              className="mx-auto h-20 w-20 object-contain"
             />
-            <p className="mt-4 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {t('tagline')}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              <label htmlFor="username" className="block text-sm font-medium text-foreground">
                 {t('usernameLabel')}
               </label>
               <input
@@ -69,12 +69,12 @@ export default function LoginPage() {
                 autoComplete="username"
                 required
                 aria-describedby={displayError ? 'login-error' : undefined}
-                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/40 transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 dark:border-gray-600 dark:bg-gray-900/40"
+                className="mt-2 block w-full rounded-lg border border-input bg-elevated px-3 py-2 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
                 style={{ minHeight: '44px' }}
               />
             </div>
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              <label htmlFor="password" className="block text-sm font-medium text-foreground">
                 {t('passwordLabel')}
               </label>
               <input
@@ -84,7 +84,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
-                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/40 transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 dark:border-gray-600 dark:bg-gray-900/40"
+                className="mt-2 block w-full rounded-lg border border-input bg-elevated px-3 py-2 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
                 style={{ minHeight: '44px' }}
               />
             </div>
@@ -98,7 +98,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting || !username.trim() || !password}
-              className="w-full rounded-xl bg-orange-500 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-600 active:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-primary px-4 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover active:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               style={{ minHeight: '44px' }}
             >
               {submitting ? t('submitting') : t('submit')}
