@@ -75,19 +75,19 @@ session expiry.
 
 ---
 
-### [ ] Task 4.1.3: Shared WebSocket binary frames
+### [x] Task 4.1.3: Shared WebSocket binary frames
 
 **Description**: `WebSocketProvider` currently drops binary frames, so the
 radio app cannot draw the spectrum. Extend the shared provider without
 breaking existing subscribers.
 
 **Acceptance Criteria**:
-- [ ] `ws.binaryType = 'arraybuffer'`
-- [ ] A binary handler API is exposed (by kind or a global frame callback)
-- [ ] Text frames, replies, events and reconnect behaviour are unchanged
-- [ ] Existing provider tests pass; new tests cover binary dispatch and unsubscribe
-- [ ] No binary work happens when no handler is registered
-- [ ] API documented in `useWebSocket.ts` JSDoc
+- [x] `ws.binaryType = 'arraybuffer'`
+- [x] A binary handler API is exposed (by kind or a global frame callback)
+- [x] Text frames, replies, events and reconnect behaviour are unchanged
+- [x] Existing provider tests pass; new tests cover binary dispatch and unsubscribe
+- [x] No binary work happens when no handler is registered
+- [x] API documented in `useWebSocket.ts` JSDoc
 
 **Files to Create/Edit**:
 - `packages/shared-auth/src/WebSocketProvider.tsx`
