@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { MessagesSquare } from 'lucide-react';
 import type { Conversation } from '@hermes/api';
 import { ConversationItem } from './ConversationItem';
 
@@ -28,8 +29,8 @@ export function ConversationList({ conversations, resolveName }: ConversationLis
   if (conversations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center">
-        <span className="text-4xl">💬</span>
-        <p className="mt-3 text-base text-foreground/60">{t('noConversations')}</p>
+        <MessagesSquare className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+        <p className="mt-3 text-base text-muted-foreground">{t('noConversations')}</p>
       </div>
     );
   }
@@ -39,7 +40,7 @@ export function ConversationList({ conversations, resolveName }: ConversationLis
   }
 
   return (
-    <ul role="list" className="divide-y divide-gray-200 dark:divide-gray-700">
+    <ul role="list" className="divide-y divide-border">
       {conversations.map((conversation) => (
         <li
           key={conversation.station}
