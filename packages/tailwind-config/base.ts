@@ -14,19 +14,76 @@ import type { Config } from 'tailwindcss';
  * - Touch targets: minimum 44px (WCAG 2.2 AAA)
  * - Fonts: self-hosted, 16px minimum, 18px body
  */
+/** Resolve a semantic CSS variable, with Tailwind opacity support. */
+const token = (name: string) => `rgb(var(--${name}-rgb) / <alpha-value>)`;
+
 const baseConfig: Omit<Config, 'content'> = {
   darkMode: 'class',
   theme: {
     extend: {
       // ------------------------------------------------------------------
-      // Semantic color tokens — used across all apps as `bg-background`,
-      // `text-foreground`, `border-foreground`, etc.
-      // Resolved via CSS variables (`--background`, `--foreground`) defined
-      // in each app's globals.css so dark mode can swap them.
+      // Semantic color tokens — the only colours components may use.
+      //
+      // Each value resolves through a CSS variable defined once in
+      // packages/tailwind-config/theme.css, so the light and dark palettes
+      // share one component implementation. The `-rgb` twins enable Tailwind
+      // opacity modifiers (`bg-card/70`, `border-border/60`, ...).
+      //
+      // Naming follows the role, not the pigment: use `bg-card` for a card in
+      // either theme, never `bg-white dark:bg-gray-800`.
       // ------------------------------------------------------------------
       colors: {
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
+        background: token('background'),
+        foreground: token('foreground'),
+
+        card: token('card'),
+        elevated: token('elevated'),
+
+        muted: {
+          DEFAULT: token('elevated'),
+          foreground: token('muted-foreground'),
+        },
+        disabled: token('disabled'),
+
+        border: token('border'),
+        input: token('input'),
+        ring: token('ring'),
+
+        brand: {
+          DEFAULT: token('brand'),
+          foreground: token('brand-foreground'),
+          soft: token('brand-soft'),
+        },
+
+        primary: {
+          DEFAULT: token('primary'),
+          hover: token('primary-hover'),
+          foreground: token('primary-foreground'),
+          soft: token('primary-soft'),
+        },
+
+        success: {
+          DEFAULT: token('success'),
+          soft: token('success-soft'),
+        },
+        warning: {
+          DEFAULT: token('warning'),
+          soft: token('warning-soft'),
+        },
+        error: {
+          DEFAULT: token('error'),
+          soft: token('error-soft'),
+        },
+        info: {
+          DEFAULT: token('info'),
+          soft: token('info-soft'),
+        },
+        destructive: {
+          DEFAULT: token('destructive'),
+          foreground: token('destructive-foreground'),
+        },
+
+        overlay: 'var(--overlay)',
       },
 
       // ------------------------------------------------------------------

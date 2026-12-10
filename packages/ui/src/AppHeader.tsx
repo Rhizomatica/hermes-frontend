@@ -47,7 +47,7 @@ export default function AppHeader({
   const containerWidth = width ?? 'wide';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200/70 bg-background/80 backdrop-blur-md dark:border-gray-800">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
       <PageContainer
         width={containerWidth}
         paddingY="none"
@@ -58,12 +58,12 @@ export default function AppHeader({
           {logo}
           <div className="flex min-w-0 flex-col leading-tight">
             {title && (
-              <h1 className="truncate text-lg font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="truncate text-lg font-bold tracking-tight text-foreground">
                 {title}
               </h1>
             )}
             {subtitle && (
-              <span className="truncate text-xs font-medium text-gray-600 dark:text-gray-400">
+              <span className="truncate text-xs font-medium text-muted-foreground">
                 {subtitle}
               </span>
             )}

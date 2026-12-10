@@ -2,9 +2,10 @@ interface ErrorBannerProps {
   message: string;
 }
 
+/** System error strip — semantic red only, never decorative. */
 export default function ErrorBanner({ message }: ErrorBannerProps) {
   return (
-    <div className="bg-red-100 dark:bg-red-900/60 text-red-600 dark:text-red-300 text-sm text-center px-4 py-2 shrink-0">
+    <div className="shrink-0 border-y border-error/25 bg-error-soft px-4 py-2 text-center text-sm text-error">
       {message}
     </div>
   );

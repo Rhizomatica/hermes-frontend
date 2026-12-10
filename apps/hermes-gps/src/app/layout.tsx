@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { AuthProvider, LocaleProvider, WebSocketProvider, isLocale, type Locale } from '@hermes/shared-auth';
-import { ThemeProvider, ServiceWorkerRegistrator } from '@hermes/ui';
+import { ThemeProvider, ServiceWorkerRegistrator, ThemeScript } from '@hermes/ui';
 import IntlProvider from '@/components/IntlProvider';
 import './globals.css';
 
@@ -45,6 +45,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background text-foreground antialiased">
+        <ThemeScript />
         {/* hermes-gps has no public/sw.js yet; registering would 404. */}
         <ServiceWorkerRegistrator
           basePath={process.env.NEXT_PUBLIC_BASE_PATH ?? ''}

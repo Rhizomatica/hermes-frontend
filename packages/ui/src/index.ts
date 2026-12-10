@@ -1,4 +1,5 @@
 export { ThemeProvider, useTheme } from './ThemeProvider';
+export { default as ThemeScript } from './ThemeScript';
 export { ServiceWorkerRegistrator } from './ServiceWorkerRegistrator';
 export { default as ErrorBanner } from './ErrorBanner';
 export { default as LoadingSpinner, InlineSpinner } from './LoadingSpinner';

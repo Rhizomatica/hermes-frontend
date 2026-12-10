@@ -6,11 +6,13 @@ interface SurfaceProps extends HTMLAttributes<HTMLElement> {
 }
 
 const BASE =
-  'rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm dark:border-gray-800 dark:bg-gray-800/60';
+  'rounded-xl border border-border bg-card p-4';
 
 /**
  * Surface — the shared card/panel shell. Pass extra padding or layout classes
  * through `className` (e.g. `p-5`, `space-y-4`).
+ *
+ * Deliberately flat: a thin border instead of a shadow, in both themes.
  */
 export default function Surface({ as: Component = 'section', className = '', children, ...rest }: SurfaceProps) {
   const Tag = Component as 'section';

@@ -13,6 +13,9 @@ interface LoadingSpinnerProps {
  * animation stays CSS-only and works offline. When the user prefers reduced
  * motion, the waves settle into a static signal glyph.
  *
+ * The beacon carries the brand colour; the label stays neutral so the loader
+ * reads as system information rather than an action.
+ *
  * @example
  * <LoadingSpinner label={t('loading')} />
  */
@@ -29,7 +32,7 @@ export default function LoadingSpinner({
     >
       <span
         aria-hidden="true"
-        className="hermes-signal-loader relative inline-flex shrink-0 items-center justify-center text-orange-500 dark:text-orange-400"
+        className="hermes-signal-loader relative inline-flex shrink-0 items-center justify-center text-brand"
         style={{ width: size, height: size }}
       >
         <span className="hermes-signal-loader__sweep" />
@@ -38,7 +41,7 @@ export default function LoadingSpinner({
         <span className="hermes-signal-loader__ring" />
         <span className="hermes-signal-loader__core" />
       </span>
-      <span className="animate-pulse text-lg font-medium uppercase tracking-[0.18em] text-orange-800 motion-reduce:animate-none dark:text-orange-400">
+      <span className="animate-pulse text-lg font-medium uppercase tracking-[0.18em] text-muted-foreground motion-reduce:animate-none">
         {label}
       </span>
     </div>

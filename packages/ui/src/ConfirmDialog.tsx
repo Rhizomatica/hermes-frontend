@@ -47,11 +47,11 @@ export default function ConfirmDialog({
         }
         onCancel();
       }}
-      className="w-full max-w-sm rounded-2xl bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:bg-gray-800 dark:text-white"
+      className="w-full max-w-sm rounded-xl border border-border bg-card p-6 text-foreground shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
       <h2 className="mb-3 text-lg font-bold leading-tight">{title}</h2>
       {message ? (
-        <div className="mb-6 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+        <div className="mb-6 text-sm leading-relaxed text-muted-foreground">
           {message}
         </div>
       ) : null}
@@ -60,7 +60,7 @@ export default function ConfirmDialog({
           type="button"
           onClick={onCancel}
           disabled={pending}
-          className="min-h-[44px] rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+          className="min-h-[44px] rounded-lg bg-elevated px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-border disabled:cursor-not-allowed disabled:opacity-40"
         >
           {cancelLabel}
         </button>
@@ -69,7 +69,7 @@ export default function ConfirmDialog({
           onClick={onConfirm}
           disabled={pending}
           aria-busy={pending || undefined}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {pending && <InlineSpinner label={confirmLabel} />}
           {confirmLabel}
