@@ -14,11 +14,11 @@ export default function LoadingSpinner({
   return (
     <div className={`flex flex-col items-center justify-center gap-3 bg-transparent${className ? ` ${className}` : ""}`}>
       <Loader2
-        className="animate-spin text-orange-500"
+        className="animate-spin text-orange-800 dark:text-orange-400"
         style={{ width: size, height: size }}
         aria-label={label}
       />
-      <span className="text-lg font-medium text-orange-500 animate-pulse tracking-wide">
+      <span className="text-lg font-medium text-orange-800 dark:text-orange-400 animate-pulse tracking-wide">
         {label}
       </span>
     </div>

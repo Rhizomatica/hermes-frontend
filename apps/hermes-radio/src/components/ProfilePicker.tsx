@@ -26,13 +26,13 @@ export default function ProfilePicker({
 
   return (
     <Surface aria-label={t('profile')}>
-      <label className="block text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+      <label className="block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
         {t('profile')}
         <select
           value={activeProfile ?? ''}
           onChange={(event) => onSelect(Number(event.target.value))}
           disabled={disabled || profiles.length === 0}
-          className="mt-2 w-full rounded-xl border border-gray-200 bg-background px-3 py-2 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-40 dark:border-gray-700"
+          className="mt-2 w-full rounded-xl border border-gray-200 bg-background px-3 py-2 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-orange-700 disabled:opacity-40 dark:border-gray-700"
           style={{ minHeight: '44px' }}
         >
           {profiles.length === 0 && <option value="">{t('noProfiles')}</option>}

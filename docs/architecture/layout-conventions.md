@@ -82,8 +82,15 @@ the same `PageContainer` width as the page. Both default to `wide`; GPS passes
 
 ## Colours
 
-- **Primary/brand:** `orange-500` / `orange-600` (primary buttons, focus
-  rings, back links, active toggles).
+- **Brand:** `orange-500` for decorative gradients, map markers and icons.
+- **Primary actions:** `orange-700` background with white text (5.18:1);
+  `orange-800` on hover. Do not use `orange-500` with white text — it fails
+  WCAG AA (2.80:1).
+- **Orange text/links:** `orange-800` on light surfaces (5.81:1 on
+  `--background`), `orange-400` on dark.
+- **Focus rings:** `orange-700` on light (4.12:1 against `--background`).
+- **Muted text:** `gray-600` on light (6.01:1 on `--background`), `gray-400`
+  on dark. Avoid `gray-500`/`gray-400` for meaningful text in light mode.
 - **Surfaces:** `bg-white/70` light / `bg-gray-800/60` dark with
   `border-gray-200/70` / `dark:border-gray-800`.
 - **Theme tokens:** defined once in

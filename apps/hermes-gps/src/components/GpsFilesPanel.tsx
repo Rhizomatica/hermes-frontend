@@ -97,27 +97,27 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
         </header>
         {/* Recording configuration badge */}
         <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-foreground/60">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-foreground/70">
             <SlidersHorizontal className="h-4 w-4" />
             {t('gpsFilesConfigTitle')}
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-            <dt className="text-foreground/60">{t('gpsFilesLogging')}</dt>
+            <dt className="text-foreground/70">{t('gpsFilesLogging')}</dt>
             <dd>
               {settings?.logging != null
                 ? t(settings.logging ? 'loggingOn' : 'loggingOff')
                 : '—'}
             </dd>
 
-            <dt className="text-foreground/60">{t('gpsFilesSampleInterval')}</dt>
+            <dt className="text-foreground/70">{t('gpsFilesSampleInterval')}</dt>
             <dd>{settings?.sample_interval_s != null ? `${settings.sample_interval_s}s` : '—'}</dd>
 
-            <dt className="text-foreground/60">{t('gpsFilesPeriod')}</dt>
+            <dt className="text-foreground/70">{t('gpsFilesPeriod')}</dt>
             <dd>{formatPeriod(settings?.file_period_s)}</dd>
 
-            <dt className="col-span-2 text-foreground/60">{t('gpsFilesEmail')}</dt>
+            <dt className="col-span-2 text-foreground/70">{t('gpsFilesEmail')}</dt>
             <dd className="col-span-2 flex items-center gap-1 break-all">
-              <Mail className="h-3.5 w-3.5 shrink-0 text-foreground/40" />
+              <Mail className="h-3.5 w-3.5 shrink-0 text-foreground/60" />
               {settings?.email ? settings.email : t('gpsFilesEmailNone')}
             </dd>
           </dl>
@@ -139,7 +139,7 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
               </button>
             </div>
           ) : files.files.length === 0 ? (
-            <p className="py-8 text-center text-sm text-foreground/60">{t('gpsFilesEmpty')}</p>
+            <p className="py-8 text-center text-sm text-foreground/70">{t('gpsFilesEmpty')}</p>
           ) : (
             <>
               {files.error && (
@@ -154,10 +154,10 @@ export default function GpsFilesPanel({ onClose, settings, role }: GpsFilesPanel
                     className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700"
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <FileText className="h-4 w-4 shrink-0 text-orange-500" />
+                      <FileText className="h-4 w-4 shrink-0 text-orange-800 dark:text-orange-400" />
                       <span className="min-w-0">
                         <span className="block truncate font-mono text-sm">{file.name}</span>
-                        <span className="flex items-center gap-1 text-xs text-foreground/60">
+                        <span className="flex items-center gap-1 text-xs text-foreground/70">
                           <Clock className="h-3 w-3" />
                           {fileDate.format(new Date(file.created_at))}
                           {' · '}

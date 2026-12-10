@@ -80,7 +80,7 @@ export default function PttButton() {
           className={`flex-1 rounded-2xl px-4 py-5 text-lg font-black uppercase tracking-wide text-white shadow-sm transition-colors ${
             ptt.keyed
               ? 'bg-red-600 hover:bg-red-700'
-              : 'bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-500'
+              : 'bg-orange-700 hover:bg-orange-800 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-500'
           }`}
           style={{ minHeight: '88px' }}
         >
@@ -96,7 +96,7 @@ export default function PttButton() {
           aria-pressed={mode === 'latch'}
           className={`w-20 shrink-0 rounded-2xl border text-xs font-semibold ${
             mode === 'latch'
-              ? 'border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400'
+              ? 'border-orange-700 bg-orange-50 text-orange-800 dark:bg-orange-500/10 dark:text-orange-400'
               : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
           }`}
           style={{ minHeight: '88px' }}

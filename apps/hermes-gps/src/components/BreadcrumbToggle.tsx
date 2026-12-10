@@ -38,7 +38,7 @@ export default function BreadcrumbToggle({
       aria-label={visible ? t('hideTrail') : t('showTrail')}
       className={`rounded-lg px-3 py-2 text-sm transition-colors ${
         visible
-          ? 'bg-orange-500 text-white'
+          ? 'bg-orange-700 text-white'
           : 'bg-gray-200 text-foreground hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'
       }`}
       style={{ minHeight: '44px', minWidth: '44px' }}

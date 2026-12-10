@@ -139,17 +139,17 @@ export default function GpsSidePanel({
       {/* Minimal user info */}
       {authUser && (
         <div className="flex items-center gap-2 border-b border-gray-200 pb-2 dark:border-gray-700">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-700 text-xs font-bold text-white">
             {(authUser.display_name || authUser.username).slice(0, 2).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
               {authUser.display_name || authUser.username}
             </p>
-            <p className="truncate text-xs text-foreground/60">
+            <p className="truncate text-xs text-foreground/70">
               {t('username')}: {authUser.username}
             </p>
-            <p className="truncate text-xs text-foreground/60">
+            <p className="truncate text-xs text-foreground/70">
               {t('station')}: <span className="font-semibold uppercase">{callsign ?? '—'}</span>
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function GpsSidePanel({
             className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
             style={{ minHeight: '44px' }}
           >
-            <span className="text-xs text-foreground/50">Lat</span>
+            <span className="text-xs text-foreground/70">Lat</span>
             <span className="font-mono text-sm">
               {position?.latitude?.toFixed(6) ?? '—'}
             </span>
@@ -184,7 +184,7 @@ export default function GpsSidePanel({
             className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
             style={{ minHeight: '44px' }}
           >
-            <span className="text-xs text-foreground/50">Lon</span>
+            <span className="text-xs text-foreground/70">Lon</span>
             <span className="font-mono text-sm">
               {position?.longitude?.toFixed(6) ?? '—'}
             </span>
@@ -221,7 +221,7 @@ export default function GpsSidePanel({
       </div>
 
       {/* Info strip: altitude, fix time, radio telemetry */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-foreground/50 landscape:flex-col landscape:items-start landscape:gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-foreground/70 landscape:flex-col landscape:items-start landscape:gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span>
             {t('altitude')}:{' '}
@@ -305,7 +305,7 @@ export default function GpsSidePanel({
             onClick={onClearTrip}
             aria-label={t('clearTripView')}
             title={t('clearTripView')}
-            className="flex items-center gap-2 rounded-lg bg-orange-500 px-3 py-2 text-sm text-white hover:bg-orange-600"
+            className="flex items-center gap-2 rounded-lg bg-orange-700 px-3 py-2 text-sm text-white hover:bg-orange-800"
             style={{ minHeight: '44px', minWidth: '44px' }}
           >
             <History className="h-5 w-5" />

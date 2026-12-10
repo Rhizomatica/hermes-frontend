@@ -51,7 +51,7 @@ export default function LoginPage() {
               alt="HERMES"
               className="mx-auto h-28 w-28 object-contain"
             />
-            <p className="mt-4 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            <p className="mt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
               {t('tagline')}
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function LoginPage() {
                 autoComplete="username"
                 required
                 aria-describedby={displayError ? 'login-error' : undefined}
-                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/40 transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 dark:border-gray-600 dark:bg-gray-900/40"
+                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/70 transition-colors focus:border-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-700 dark:border-gray-600 dark:bg-gray-900/40"
                 style={{ minHeight: '44px' }}
               />
             </div>
@@ -84,7 +84,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
-                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/40 transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 dark:border-gray-600 dark:bg-gray-900/40"
+                className="mt-2 block w-full rounded-xl border border-gray-300 bg-background px-4 py-2.5 text-base text-foreground placeholder:text-foreground/70 transition-colors focus:border-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-700 dark:border-gray-600 dark:bg-gray-900/40"
                 style={{ minHeight: '44px' }}
               />
             </div>
@@ -98,7 +98,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting || !username.trim() || !password}
-              className="w-full rounded-xl bg-orange-500 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-600 active:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-orange-700 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-800 active:bg-orange-900 disabled:cursor-not-allowed disabled:opacity-50"
               style={{ minHeight: '44px' }}
             >
               {submitting ? t('submitting') : t('submit')}

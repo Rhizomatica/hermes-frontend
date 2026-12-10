@@ -63,7 +63,7 @@ export default function AppHeader({
               </h1>
             )}
             {subtitle && (
-              <span className="truncate text-xs font-medium text-gray-500 dark:text-gray-400">
+              <span className="truncate text-xs font-medium text-gray-600 dark:text-gray-400">
                 {subtitle}
               </span>
             )}

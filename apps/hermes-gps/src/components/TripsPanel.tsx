@@ -120,7 +120,7 @@ export default function TripsPanel({
               </button>
             </div>
           ) : trips.trips.length === 0 ? (
-            <p className="py-8 text-center text-sm text-foreground/60">{t('tripsEmpty')}</p>
+            <p className="py-8 text-center text-sm text-foreground/70">{t('tripsEmpty')}</p>
           ) : (
             <>
               {trips.error && (
@@ -139,18 +139,18 @@ export default function TripsPanel({
                       aria-current={isSelected ? 'true' : undefined}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                         isSelected
-                          ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/30'
+                          ? 'border-orange-700 bg-orange-50 dark:bg-orange-900/30'
                           : 'border-gray-200 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800'
                       }`}
                       style={{ minHeight: '44px' }}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
+                        <MapPin className="h-4 w-4 shrink-0 text-orange-800 dark:text-orange-400" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">
                             {formatWhen(trip.started_at)}
                           </span>
-                          <span className="block truncate text-xs text-foreground/60">
+                          <span className="block truncate text-xs text-foreground/70">
                             {isCurrent
                               ? t('tripsInProgress')
                               : t('tripsEnded', { date: formatWhen(trip.ended_at ?? '') })}
@@ -162,7 +162,7 @@ export default function TripsPanel({
                       {trips.loadingPoints && isSelected ? (
                         <InlineSpinner label={t('tripsLoading')} />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0 text-foreground/40" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-foreground/60" />
                       )}
                     </button>
                   </li>

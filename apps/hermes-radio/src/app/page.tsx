@@ -151,7 +151,7 @@ export default function RadioPage() {
           <button
             type="button"
             onClick={refresh}
-            className="rounded-lg px-3 py-2 text-xs font-semibold text-foreground/50 hover:text-orange-500"
+            className="rounded-lg px-3 py-2 text-xs font-semibold text-foreground/70 hover:text-orange-800 dark:hover:text-orange-400"
             style={{ minHeight: '44px' }}
           >
             {t('refresh')}

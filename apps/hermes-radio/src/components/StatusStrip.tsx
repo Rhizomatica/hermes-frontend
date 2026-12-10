@@ -31,7 +31,7 @@ function Readout({
 
   return (
     <div className="rounded-xl border border-gray-200/70 bg-white/70 px-3 py-2 dark:border-gray-800 dark:bg-gray-800/60">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+      <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
         {label}
       </div>
       <div

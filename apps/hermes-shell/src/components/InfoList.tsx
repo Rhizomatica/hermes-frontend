@@ -17,7 +17,7 @@ interface InfoListProps {
 function InfoRow({ label, value }: InfoItem) {
     return (
         <div className="group flex flex-col sm:flex-row sm:items-center gap-1 py-3.5 px-4 border-b border-gray-100 dark:border-gray-700/60 last:border-0 transition-colors hover:bg-gray-50/60 dark:hover:bg-gray-700/30 rounded-lg">
-            <span className="sm:w-44 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 shrink-0">
+            <span className="sm:w-44 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 shrink-0">
                 {label}
             </span>
             <span className="text-sm text-gray-800 dark:text-gray-100 break-all font-medium">{value}</span>
@@ -41,8 +41,8 @@ export default function InfoList({ title, items, defaultOpen = false }: InfoList
                     }`}
                 >
                     <span className="flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
-                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-orange-700" />
+                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-600 dark:text-gray-400">
                             {title}
                         </span>
                     </span>

@@ -17,7 +17,7 @@ export default function BackLink({ href, label, className = '' }: BackLinkProps)
     <Link
       href={href}
       aria-label={label}
-      className={`inline-flex min-h-touch shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10 ${className}`.trim()}
+      className={`inline-flex min-h-touch shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-orange-800 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10 ${className}`.trim()}
     >
       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       {label}

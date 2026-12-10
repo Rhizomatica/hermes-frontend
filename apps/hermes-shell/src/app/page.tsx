@@ -125,23 +125,23 @@ export default function AppSelector() {
         {/* Greeting hero */}
         <section className="flex flex-col gap-4 rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 text-lg font-black text-white shadow-lg shadow-orange-500/20">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-700 to-orange-800 text-lg font-black text-white shadow-lg shadow-orange-500/20">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
                 {t('welcome')}
               </p>
               <h1 className="truncate text-xl font-bold text-gray-900 dark:text-white">
                 {user.display_name || user.username}
               </h1>
-              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+              <p className="truncate text-sm text-gray-600 dark:text-gray-400">
                 {user.username}
               </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-500/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
+            <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-800 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-700/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
               <UserRound className="h-4 w-4" />
               {tu('profile')}
             </Link>

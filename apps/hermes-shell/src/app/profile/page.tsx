@@ -17,7 +17,7 @@ import {
 } from '@/lib/userOptions';
 
 const inputClass =
-  'w-full rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none placeholder-gray-400 focus:ring-2 focus:ring-orange-500 dark:bg-gray-700 dark:text-white';
+  'w-full rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none placeholder-gray-400 focus:ring-2 focus:ring-orange-700 dark:bg-gray-700 dark:text-white';
 
 /**
  * Self-service profile page.
@@ -66,11 +66,11 @@ export default function ProfilePage() {
           </h2>
           <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-gray-500 dark:text-gray-400">{tu('fields.username')}</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.username')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">{current.username}</dd>
             </div>
             <div>
-              <dt className="text-gray-500 dark:text-gray-400">{tu('fields.role')}</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.role')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">
                 {isUserRole(current.role)
                   ? tu(`roles.${current.role}`)
@@ -78,7 +78,7 @@ export default function ProfilePage() {
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500 dark:text-gray-400">{tu('fields.locale')}</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tu('fields.locale')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">
                 {isUserLocale(current.locale)
                   ? tu(`locales.${current.locale}`)
@@ -86,7 +86,7 @@ export default function ProfilePage() {
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500 dark:text-gray-400">{t('lastLogin')}</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{t('lastLogin')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">
                 {formatDate(current.last_login_at, locale)}
               </dd>
@@ -254,7 +254,7 @@ function ProfileForm({ user, onSubmit, onChangePassword }: ProfileFormProps) {
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pending && <InlineSpinner label={t('saving')} />}
               {pending ? t('saving') : t('save')}
