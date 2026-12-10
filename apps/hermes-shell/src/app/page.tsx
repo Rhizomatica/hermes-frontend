@@ -121,35 +121,33 @@ export default function AppSelector() {
         }
       />
 
-      <PageContainer>
-        {/* Greeting hero */}
-        <section className="flex flex-col gap-4 rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-700 to-orange-800 text-lg font-black text-white shadow-lg shadow-orange-500/20">
+      <PageContainer paddingY="sm">
+        {/* Greeting hero — compact so all app tiles fit the 800×480 frame. */}
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200/70 bg-white/70 p-3 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 text-base font-black text-white shadow-lg shadow-orange-500/20">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
                 {t('welcome')}
               </p>
-              <h1 className="truncate text-xl font-bold text-gray-900 dark:text-white">
+              <h1 className="truncate text-lg font-bold text-gray-900 dark:text-white">
                 {user.display_name || user.username}
               </h1>
-              <p className="truncate text-sm text-gray-600 dark:text-gray-400">
+              <p className="truncate text-xs text-gray-600 dark:text-gray-400">
                 {user.username}
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-800 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-700/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
-              <UserRound className="h-4 w-4" />
-              {tu('profile')}
-            </Link>
-          </div>
+          <Link href="/profile" className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-800 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-700/30 dark:hover:bg-orange-500/10 dark:hover:text-orange-400">
+            <UserRound className="h-4 w-4" />
+            {tu('profile')}
+          </Link>
         </section>
 
-        {/* App cards */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* App cards: one row at 800 px once the md breakpoint applies. */}
+        <div data-testid="app-grid" className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
           <AppCard
             href={gpsUrl}
             title={t('gpsViewer')}
