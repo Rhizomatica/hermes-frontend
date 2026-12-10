@@ -1,0 +1,21 @@
+{
+  "radio": {
+    "title": "HERMES Rádio",
+    "loading": "Carregando…",
+    "placeholder": "O controle remoto está entrando no ar",
+    "placeholderDetail": "Os controles de sintonia, modo, PTT e áudio ficarão aqui.",
+    "daemon": "API da estação",
+    "websocket": "Link de controle",
+    "statusOk": "Acessível",
+    "statusError": "Inacessível",
+    "statusLoading": "Verificando…",
+    "stateConnecting": "Conectando",
+    "stateConnected": "Conectado",
+    "stateReconnecting": "Reconectando",
+    "stateDisconnected": "Desconectado",
+    "logout": "Sair"
+  },
+  "common": {
+    "backToHermes": "Voltar"
+  }
+}

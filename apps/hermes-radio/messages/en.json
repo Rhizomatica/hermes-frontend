@@ -1,0 +1,21 @@
+{
+  "radio": {
+    "title": "HERMES Radio",
+    "loading": "Loading…",
+    "placeholder": "Remote operation is coming online",
+    "placeholderDetail": "The tuning, mode, PTT and audio controls will live here.",
+    "daemon": "Station API",
+    "websocket": "Control link",
+    "statusOk": "Reachable",
+    "statusError": "Unreachable",
+    "statusLoading": "Checking…",
+    "stateConnecting": "Connecting",
+    "stateConnected": "Connected",
+    "stateReconnecting": "Reconnecting",
+    "stateDisconnected": "Disconnected",
+    "logout": "Logout"
+  },
+  "common": {
+    "backToHermes": "Back"
+  }
+}

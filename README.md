@@ -10,6 +10,7 @@ nginx: / → shell  /gps → gps  /chat → chat
 ├── apps/hermes-shell       (port 4000) Auth + App Selector
 ├── apps/hermes-gps   (port 4001) Offline GPS Maps
 ├── apps/hermes-chat-final  (port 4002) Messaging
+├── apps/hermes-radio       (port 4003) Remote Radio Control
 ├── packages/shared-auth    Auth, WebSocket, i18n
 ├── packages/api            Dual-mode API client
 ├── packages/ui             Shared components
@@ -25,6 +26,7 @@ npm run dev:all      # All three apps + the WebSocket proxy (needed for login)
 npm run dev:shell    # Shell only (port 4000)
 npm run dev:gps      # GPS only (port 4001)
 npm run dev:chat     # Chat only (port 4002)
+npm run dev:radio    # Radio only (port 4003)
 npm run ws:proxy     # WebSocket proxy only (port 8082)
 ```
 

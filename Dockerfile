@@ -7,6 +7,7 @@ COPY package.json package-lock.json ./
 COPY apps/hermes-shell/package.json      ./apps/hermes-shell/
 COPY apps/hermes-gps/package.json        ./apps/hermes-gps/
 COPY apps/hermes-chat-final/package.json ./apps/hermes-chat-final/
+COPY apps/hermes-radio/package.json      ./apps/hermes-radio/
 COPY packages/api/package.json           ./packages/api/
 COPY packages/config/package.json        ./packages/config/
 COPY packages/shared-auth/package.json   ./packages/shared-auth/

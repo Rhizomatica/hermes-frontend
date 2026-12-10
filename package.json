@@ -13,12 +13,14 @@
     "apps/hermes-shell",
     "apps/hermes-gps",
     "apps/hermes-chat-final",
+    "apps/hermes-radio",
     "packages/*"
   ],
   "scripts": {
     "dev:shell": "turbo run dev --filter=hermes-shell",
     "dev:gps": "turbo run dev --filter=hermes-gps",
     "dev:chat": "turbo run dev --filter=hermes-chat-final",
+    "dev:radio": "turbo run dev --filter=hermes-radio",
     "ws:proxy": "node scripts/ws-proxy.mjs",
     "dev:all": "node scripts/dev-with-proxy.mjs",
     "dev": "turbo run dev",
