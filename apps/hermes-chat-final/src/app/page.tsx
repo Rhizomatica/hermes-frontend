@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
+import { AppNavbar, NavbarButton, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, SearchInput } from '@hermes/ui';
 import { buildConversations } from '@hermes/api';
 import { useChatData } from '@/hooks/useChatData';
@@ -75,13 +75,9 @@ export default function ConversationListPage() {
         backLabel={tc('backToHermes')}
         title={t('title')}
         actions={
-          <button
-            onClick={refresh}
-            aria-label={t('refresh')}
-            className="min-h-touch min-w-touch rounded-lg p-2 hover:bg-gray-200 dark:hover:bg-gray-700"
-          >
+          <NavbarButton label={t('refresh')} onClick={refresh}>
             🔄
-          </button>
+          </NavbarButton>
         }
       />
 

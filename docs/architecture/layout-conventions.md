@@ -40,9 +40,14 @@ Customization:
 - `variant="brand"` (shell dashboard) or `variant="app"` (sub-app).
 - `title`, `subtitle`, `logo`, `backHref`/`backLabel`, `status`.
 - `showThemeToggle`, `showLocaleToggle`, `showLogout` to hide a default.
-- `actions` appends extra buttons before the defaults.
+- `actions` appends extra buttons before the defaults. Wrap them in
+  `NavbarButton` (exported by `@hermes/shared-auth`) so their hover matches
+  the defaults.
 - `renderActions` replaces the default controls entirely.
 - `onLogout` overrides the logout handler.
+
+Every navbar item uses the same neutral hover (`hover:bg-gray-100`,
+`dark:hover:bg-gray-800`); the shell’s control hover is the reference.
 
 The navbar is sticky, `bg-background/80 backdrop-blur-md`, `border-b`, and uses
 the same `PageContainer` width as the page. Both default to `wide`; GPS passes
