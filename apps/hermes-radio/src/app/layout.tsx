@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { AuthProvider, LocaleProvider, WebSocketProvider, isLocale, type Locale } from '@hermes/shared-auth';
 import { ThemeProvider, ServiceWorkerRegistrator } from '@hermes/ui';
 import IntlProvider from '@/components/IntlProvider';
+import { RadioProvider } from '@/providers/RadioProvider';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -55,7 +56,9 @@ export default async function RootLayout({
             <AuthProvider>
               <ThemeProvider>
                 <WebSocketProvider>
-                  {children}
+                  <RadioProvider>
+                    {children}
+                  </RadioProvider>
                 </WebSocketProvider>
               </ThemeProvider>
             </AuthProvider>
