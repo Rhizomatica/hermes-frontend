@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard, useLocale } from '@hermes/shared-auth';
 import { LogOut, Moon, Sun, MapPin, MessagesSquare, RadioTower, Users, UserRound } from 'lucide-react';
-import { useTheme, LoadingSpinner } from '@hermes/ui';
+import { AppHeader, PageContainer, useTheme, LoadingSpinner } from '@hermes/ui';
 import AppCard from '@/components/AppCard';
 import InfoList from '@/components/InfoList';
 import { useRadioStatus } from '@/hooks/useRadioStatus';
@@ -117,33 +117,40 @@ export default function AppSelector() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50/60 via-background to-background dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
-      {/* Top bar */}
-      <header className="sticky top-0 z-10 border-b border-gray-200/70 dark:border-gray-800 bg-background/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-hermes-500-wings.png" alt={t('title')} className="h-12 w-12 shrink-0 object-contain" />
-            <div className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-lg font-black tracking-tight text-gray-900 dark:text-white">
-                {t('title')}
-              </span>
-              <span className="truncate text-xs font-medium text-gray-500 dark:text-gray-400">
-                {stationLabel || t('noStation')}
-              </span>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button onClick={toggleTheme} aria-label={tc('themeToggle')} className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100" style={{ minHeight: '44px', minWidth: '44px' }}>
+      <AppHeader
+        variant="brand"
+        width="wide"
+        title={t('title')}
+        subtitle={stationLabel || t('noStation')}
+        logo={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/logo-hermes-500-wings.png"
+            alt={t('title')}
+            className="h-12 w-12 shrink-0 object-contain"
+          />
+        }
+        actions={
+          <>
+            <button
+              onClick={toggleTheme}
+              aria-label={tc('themeToggle')}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 min-h-touch min-w-touch"
+            >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
-            <button onClick={() => setLocale(nextLocale)} aria-label={tc('localeToggle')} className="flex h-10 items-center justify-center rounded-full px-3 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100" style={{ minHeight: '44px' }}>
+            <button
+              onClick={() => setLocale(nextLocale)}
+              aria-label={tc('localeToggle')}
+              className="flex h-10 min-h-touch items-center justify-center rounded-full px-3 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+            >
               {nextLocale.toUpperCase()}
             </button>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <PageContainer width="wide" paddingY="lg">
         {/* Greeting hero */}
         <section className="flex flex-col gap-4 rounded-2xl border border-gray-200/70 bg-white/70 p-5 shadow-sm shadow-gray-900/5 backdrop-blur dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
@@ -224,7 +231,7 @@ export default function AppSelector() {
         <div className="mt-4">
           <InfoList title={tr('title')} items={radioItems} />
         </div>
-      </div>
+      </PageContainer>
     </main>
   );
 }

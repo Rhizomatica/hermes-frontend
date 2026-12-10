@@ -2,6 +2,7 @@
 
 import type { RadioProfile } from '@hermes/api';
 import { useTranslations } from 'next-intl';
+import { Surface } from '@hermes/ui';
 import { formatFrequency } from '@/lib/radioFormat';
 
 interface ProfilePickerProps {
@@ -24,7 +25,7 @@ export default function ProfilePicker({
   const t = useTranslations('radio');
 
   return (
-    <section aria-label={t('profile')} className="rounded-2xl border border-gray-200/70 bg-white/70 p-4 dark:border-gray-700 dark:bg-gray-800/60">
+    <Surface aria-label={t('profile')}>
       <label className="block text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
         {t('profile')}
         <select
@@ -46,6 +47,6 @@ export default function ProfilePicker({
           ))}
         </select>
       </label>
-    </section>
+    </Surface>
   );
 }

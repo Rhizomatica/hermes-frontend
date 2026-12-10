@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner, SearchInput } from '@hermes/ui';
+import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
+import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer, SearchInput } from '@hermes/ui';
 import { buildConversations } from '@hermes/api';
 import { useChatData } from '@/hooks/useChatData';
 import { useStationAlias } from '@/hooks/useStationAlias';
@@ -26,6 +26,8 @@ export default function ConversationListPage() {
   const { logout } = useAuth();
   const { messages, loading, error, refresh } = useChatData();
   const { aliasMap, getAlias } = useStationAlias();
+  const tc = useTranslations('common');
+  const shellUrl = useAppUrl('shell', '/', '/');
 
   const [query, setQuery] = useState('');
 
@@ -72,49 +74,54 @@ export default function ConversationListPage() {
 
   return (
     <main className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-        <h1 className="text-xl font-bold text-orange-500">{t('title')}</h1>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={refresh}
-            aria-label={t('refresh')}
-            className="rounded-lg p-2 hover:bg-gray-200 dark:hover:bg-gray-700"
-            style={{ minHeight: '44px', minWidth: '44px' }}
-          >
-            🔄
-          </button>
-          <button
-            onClick={handleLogout}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
-            style={{ minHeight: '44px' }}
-          >
-            {t('logout')}
-          </button>
-        </div>
-      </header>
-
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder={t('searchPlaceholder')}
+      <AppHeader
+        variant="app"
+        width="content"
+        backHref={shellUrl}
+        backLabel={tc('backToHermes')}
+        title={t('title')}
+        actions={
+          <>
+            <button
+              onClick={refresh}
+              aria-label={t('refresh')}
+              className="min-h-touch min-w-touch rounded-lg p-2 hover:bg-gray-200 dark:hover:bg-gray-700"
+            >
+              🔄
+            </button>
+            <button
+              onClick={handleLogout}
+              className="min-h-touch rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
+            >
+              {t('logout')}
+            </button>
+          </>
+        }
       />
 
-      {error && (
-        <div className="px-4 pt-3">
-          <ErrorBanner message={error} />
-          <button
-            onClick={refresh}
-            className="mt-2 w-full rounded-lg px-4 py-2 text-sm text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-            style={{ minHeight: '44px' }}
-          >
-            {t('retry')}
-          </button>
-        </div>
-      )}
+      <PageContainer width="content" paddingY="none" paddingX={false} className="flex min-h-0 flex-1 flex-col">
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder={t('searchPlaceholder')}
+        />
 
-      <div className="flex-1 overflow-y-auto">
-        <ConversationList conversations={filtered} resolveName={resolveName} />
-      </div>
+        {error && (
+          <div className="px-4 pt-3">
+            <ErrorBanner message={error} />
+            <button
+              onClick={refresh}
+              className="mt-2 min-h-touch w-full rounded-lg px-4 py-2 text-sm text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              {t('retry')}
+            </button>
+          </div>
+        )}
+
+        <div className="flex-1 overflow-y-auto">
+          <ConversationList conversations={filtered} resolveName={resolveName} />
+        </div>
+      </PageContainer>
 
       <div className="absolute bottom-6 right-6">
         <Link

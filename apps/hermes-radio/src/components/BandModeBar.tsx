@@ -2,6 +2,7 @@
 
 import { MODES, isDigitalMode, type Mode } from '@hermes/api';
 import { useTranslations } from 'next-intl';
+import { Surface } from '@hermes/ui';
 
 interface BandModeBarProps {
   mode: Mode | null;
@@ -17,7 +18,7 @@ export default function BandModeBar({ mode, disabled = false, onSelect }: BandMo
   const t = useTranslations('radio');
 
   return (
-    <section aria-label={t('mode')} className="rounded-2xl border border-gray-200/70 bg-white/70 p-4 dark:border-gray-700 dark:bg-gray-800/60">
+    <Surface aria-label={t('mode')}>
       <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
         {t('mode')}
       </div>
@@ -45,6 +46,6 @@ export default function BandModeBar({ mode, disabled = false, onSelect }: BandMo
           );
         })}
       </div>
-    </section>
+    </Surface>
   );
 }

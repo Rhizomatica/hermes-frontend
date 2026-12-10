@@ -67,6 +67,14 @@ vi.mock('@hermes/shared-auth', () => ({
 vi.mock('@hermes/ui', () => ({
   useTheme: () => ({ theme: themeState.theme, toggle: themeState.toggle }),
   LoadingSpinner: ({ label }: { label?: string }) => <div role="status">{label}</div>,
+  AppHeader: ({ title, subtitle, actions }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) => (
+    <header>
+      <span>{title}</span>
+      <span>{subtitle}</span>
+      <div>{actions}</div>
+    </header>
+  ),
+  PageContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
 vi.mock('next/navigation', () => ({

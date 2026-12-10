@@ -1,11 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAppUrl, useAuth, useAuthGuard } from '@hermes/shared-auth';
-import { ChevronLeft } from 'lucide-react';
-import { ErrorBanner, LoadingSpinner } from '@hermes/ui';
+import { AppHeader, ErrorBanner, LoadingSpinner, PageContainer } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import StatusStrip from '@/components/StatusStrip';
@@ -71,20 +69,13 @@ export default function RadioPage() {
 
   return (
     <main className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-        <div className="flex items-center gap-2">
-          <Link
-            href={shellUrl}
-            className="inline-flex items-center rounded-lg px-2 py-2 text-sm text-blue-500 hover:bg-gray-200 dark:hover:bg-gray-700"
-            style={{ minHeight: '44px' }}
-            aria-label={tc('backToHermes')}
-          >
-            <ChevronLeft size={18} />
-            {tc('backToHermes')}
-          </Link>
-          <h1 className="text-xl font-bold text-orange-500">{t('title')}</h1>
-        </div>
-        <div className="flex items-center gap-2">
+      <AppHeader
+        variant="app"
+        width="content"
+        backHref={shellUrl}
+        backLabel={tc('backToHermes')}
+        title={t('title')}
+        status={
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
               connectionState === 'connected'
@@ -101,17 +92,18 @@ export default function RadioPage() {
             />
             {t(CONNECTION_LABELS[connectionState])}
           </span>
+        }
+        actions={
           <button
             onClick={() => void logout()}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
-            style={{ minHeight: '44px' }}
+            className="min-h-touch rounded-lg px-3 py-2 text-sm font-medium text-foreground/60 hover:text-red-500"
           >
             {t('logout')}
           </button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="mx-auto w-full max-w-3xl flex-1 space-y-3 p-3">
+      <PageContainer width="content" paddingY="md" className="flex-1 space-y-3">
         {readonly && (
           <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-300">
             {t('readOnly')}
@@ -175,7 +167,7 @@ export default function RadioPage() {
             {t('refresh')}
           </button>
         </div>
-      </div>
+      </PageContainer>
     </main>
   );
 }
