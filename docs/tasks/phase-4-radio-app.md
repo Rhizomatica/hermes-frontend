@@ -49,20 +49,20 @@ session expiry.
 
 ---
 
-### [ ] Task 4.1.2: Scaffold `apps/hermes-radio`
+### [x] Task 4.1.2: Scaffold `apps/hermes-radio`
 
 **Description**: Create the app from the same pattern as `hermes-gps` /
 `hermes-chat-final`: App Router, auth guard, theme, locale, PWA manifest,
 `WebSocketProvider`, API proxy, port 4003, `NEXT_PUBLIC_BASE_PATH` support.
 
 **Acceptance Criteria**:
-- [ ] Workspace entry in root `package.json`, `turbo.json` filters and lockfile
-- [ ] `npm run dev:radio` starts the app on port 4003
-- [ ] Login guard redirects unauthenticated users to the shell login and back
-- [ ] `WebSocketProvider` connects to `NEXT_PUBLIC_WS_URL` and ignores a missing socket gracefully
-- [ ] `next.config.ts` builds a CSP that allows the daemon WS origin
-- [ ] Dark/light theme and en/pt-BR locale providers match the other apps
-- [ ] App builds in CI and fits the ARM64 Docker target
+- [x] Workspace entry in root `package.json`, `turbo.json` filters and lockfile
+- [x] `npm run dev:radio` starts the app on port 4003
+- [x] Login guard redirects unauthenticated users to the shell login and back
+- [x] `WebSocketProvider` connects to `NEXT_PUBLIC_WS_URL` and ignores a missing socket gracefully
+- [x] `next.config.ts` builds a CSP that allows the daemon WS origin
+- [x] Dark/light theme and en/pt-BR locale providers match the other apps
+- [x] App builds in CI and fits the ARM64 Docker target
 
 **Files to Create/Edit**:
 - `apps/hermes-radio/` — app scaffold
@@ -149,15 +149,16 @@ proxy.
 ### [ ] Task 4.1.6: Shell entry and deployment wiring
 
 **Description**: Add the app to the shell selector and to the deployment
-scripts, nginx and systemd, behind a feature flag until acceptance.
+scripts, nginx and systemd, behind a feature flag until acceptance. The shell
+card landed with the scaffold; the deploy wiring is still pending.
 
 **Acceptance Criteria**:
-- [ ] Shell shows a "Radio" card when `NEXT_PUBLIC_RADIO_ENABLED=true`
-- [ ] The card links to `/radio` in co-deployed mode and to the app origin in standalone dev
+- [x] Shell shows a "Radio" card when `NEXT_PUBLIC_ENABLE_RADIO=true` (also on in development)
+- [x] The card links to the runtime-derived app origin on port 4003 (port-based model, not `/radio`)
 - [ ] nginx config forwards `/ws` to `https://127.0.0.1:8080/api/v2/ws` with the original `Host` (including port) and long read timeout
-- [ ] systemd unit runs the standalone server on port 4103
+- [ ] systemd unit runs the standalone server on internal port 4103 (public 4003)
 - [ ] Deploy/rollback scripts include the app without changing the other apps
-- [ ] README architecture and ports table updated
+- [x] README architecture and ports table updated
 
 **Files to Create/Edit**:
 - `apps/hermes-shell/src/app/page.tsx`
@@ -528,8 +529,8 @@ fake `RTCPeerConnection`, so CI does not need a real radio.
 ### [ ] Task 4.5.4: Release and rollback
 
 **Acceptance Criteria**:
-- [ ] Built ARM64 app deployed to the station and reachable at `/radio`
-- [ ] Shell card enabled with `NEXT_PUBLIC_RADIO_ENABLED=true`
+- [ ] Built ARM64 app deployed to the station and reachable at `:4003`
+- [ ] Shell card enabled with `NEXT_PUBLIC_ENABLE_RADIO=true`
 - [ ] Rollback disables the card and leaves `tune.html` / `spectrum.html` available
 - [ ] README documents ports, deploy commands and the control-only mode
 - [ ] Known limitations and the daemon version are recorded
