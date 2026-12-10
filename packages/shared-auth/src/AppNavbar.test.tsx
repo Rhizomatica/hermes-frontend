@@ -6,7 +6,7 @@ import { AppNavbar, NavbarButton } from './AppNavbar';
 const state = vi.hoisted(() => ({
   theme: 'light' as 'light' | 'dark',
   toggle: vi.fn(),
-  locale: 'en' as 'en' | 'pt',
+  locale: 'en' as 'en' | 'pt' | 'es',
   setLocale: vi.fn(),
   logout: vi.fn(),
 }));
@@ -46,6 +46,9 @@ vi.mock('lucide-react', () => ({
   Sun: () => <span data-testid="icon-sun" />,
   Moon: () => <span data-testid="icon-moon" />,
   LogOut: () => <span data-testid="icon-logout" />,
+  Languages: () => <span data-testid="icon-languages" />,
+  ChevronDown: () => <span data-testid="icon-chevron-down" />,
+  Check: () => <span data-testid="icon-check" />,
 }));
 
 beforeEach(() => {
@@ -75,8 +78,33 @@ describe('AppNavbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'logout' }));
 
     expect(state.toggle).toHaveBeenCalledTimes(1);
-    expect(state.setLocale).toHaveBeenCalledWith('pt');
     expect(state.logout).toHaveBeenCalledTimes(1);
+    // Opening the language menu does not switch the locale by itself.
+    expect(state.setLocale).not.toHaveBeenCalled();
+  });
+
+  it('switches the locale from the language dropdown', () => {
+    render(<AppNavbar />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'localeToggle' }));
+    expect(screen.getByRole('menu')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Português' }));
+    expect(state.setLocale).toHaveBeenCalledWith('pt');
+  });
+
+  it('marks the active locale and lists every language', () => {
+    state.locale = 'es';
+    render(<AppNavbar />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'localeToggle' }));
+
+    expect(screen.getByRole('menuitem', { name: 'English' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Português' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Español' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Español' }).getAttribute('aria-current')).toBe(
+      'true',
+    );
   });
 
   it('uses the sun icon in dark mode', () => {

@@ -16,5 +16,5 @@ export {
   type WsHello,
 } from './useWebSocket';
 export { LocaleProvider, useLocale, type LocaleContextValue } from './LocaleProvider';
-export { isLocale, LOCALE_COOKIE, DEFAULT_TIME_ZONE, type Locale } from './locale';
+export { isLocale, LOCALE_COOKIE, DEFAULT_TIME_ZONE, LOCALES, LOCALE_LABELS, type Locale } from './locale';
 export { createServerStateHook, type ServerState } from './lib/createServerStateHook';
