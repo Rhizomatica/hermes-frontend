@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronUp, Pencil } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Mode } from '@hermes/api';
 import { Surface } from '@hermes/ui';
 import { parseFrequencyInput, splitFrequency } from '@/lib/radioFormat';
@@ -27,7 +27,7 @@ interface VfoDialProps {
 /**
  * VfoDial — the frequency control: a hierarchical readout (MHz prominent, Hz
  * muted) with the current mode beside it, large step buttons, a step-size
- * selector and a collapsed direct-entry field.
+ * selector and a direct-entry field.
  */
 export default function VfoDial({
   frequency,
@@ -41,7 +41,6 @@ export default function VfoDial({
   const t = useTranslations('radio');
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState(false);
-  const [showEntry, setShowEntry] = useState(false);
   const parts = splitFrequency(frequency);
 
   function submit(event: FormEvent) {
@@ -53,7 +52,6 @@ export default function VfoDial({
     }
     setEntryError(false);
     setEntry('');
-    setShowEntry(false);
     onSet(hz);
   }
 
@@ -143,50 +141,33 @@ export default function VfoDial({
         ))}
       </div>
 
-      {showEntry ? (
-        <form onSubmit={submit} className="mt-3 flex gap-2">
-          <input
-            value={entry}
-            onChange={(event) => {
-              setEntry(event.target.value);
-              setEntryError(false);
-            }}
-            disabled={disabled}
-            autoFocus
-            inputMode="decimal"
-            placeholder={t('frequencyPlaceholder')}
-            aria-label={t('directEntry')}
-            aria-invalid={entryError}
-            className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2 font-mono text-sm text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
-            style={{ minHeight: '44px' }}
-          />
-          <button
-            type="submit"
-            disabled={disabled}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
-            style={{ minHeight: '44px' }}
-          >
-            {t('go')}
-          </button>
-        </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowEntry(true)}
+      <form onSubmit={submit} className="mt-3 flex gap-2">
+        <input
+          value={entry}
+          onChange={(event) => {
+            setEntry(event.target.value);
+            setEntryError(false);
+          }}
           disabled={disabled}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
-          style={{ minHeight: '32px' }}
+          inputMode="decimal"
+          placeholder={t('frequencyPlaceholder')}
+          aria-label={t('directEntry')}
+          aria-invalid={entryError}
+          className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2 font-mono text-base text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
+          style={{ minHeight: '44px' }}
+        />
+        <button
+          type="submit"
+          disabled={disabled}
+          className="shrink-0 rounded-lg bg-primary px-5 py-2 text-base font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
+          style={{ minHeight: '44px' }}
         >
-          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('enterFrequency')}
+          {t('go')}
         </button>
-      )}
-
-      {showEntry && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {entryError ? t('frequencyInvalid') : t('frequencyHint')}
-        </p>
-      )}
+      </form>
+      <p className={`mt-1 text-xs ${entryError ? 'text-error' : 'text-muted-foreground'}`}>
+        {entryError ? t('frequencyInvalid') : t('frequencyHint')}
+      </p>
     </Surface>
   );
 }

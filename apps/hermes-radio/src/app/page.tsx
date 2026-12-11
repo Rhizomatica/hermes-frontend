@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Headset, RefreshCw } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -192,21 +192,6 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
-          {audioPref.mode === 'browser' ? (
-            <>
-              <audio ref={audioRef} autoPlay playsInline className="hidden" />
-              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
-            </>
-          ) : (
-            <Surface className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <Headset className="h-4 w-4" aria-hidden="true" />
-                {t('audio')}
-              </div>
-              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
-            </Surface>
-          )}
-
           <StatusStrip
             state={state}
             onResetProtection={
@@ -243,7 +228,19 @@ export default function RadioPage() {
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-border pt-3">
+        <div className="shrink-0 space-y-2 border-t border-border pt-3">
+          {audioPref.mode === 'browser' ? (
+            <>
+              <audio ref={audioRef} autoPlay playsInline className="hidden" />
+              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+            </>
+          ) : (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('audioHeadsetHint')}
+            </div>
+          )}
+
           <PttButton
             ptt={ptt}
             mode={pttMode}

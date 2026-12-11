@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { Headphones, SlidersHorizontal, VolumeX } from 'lucide-react';
-import { Surface } from '@hermes/ui';
 import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 
 interface AudioControlsProps {
@@ -13,11 +12,9 @@ interface AudioControlsProps {
 }
 
 /**
- * AudioControls — the receive control on the operating page.
- *
- * "Listen" starts/stops RX and is the gesture that unlocks playback. The
- * microphone and devices are hardware configuration, reached via the subtle
- * "Audio setup" link below.
+ * AudioControls — a compact receive control for the operating page's bottom
+ * bar. "Listen" starts/stops RX (and unlocks playback); the sliders button
+ * opens audio setup. No card chrome — it lives beside PTT.
  */
 export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps) {
   const t = useTranslations('radio');
@@ -25,50 +22,45 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
 
   if (!audio.supported) {
     return (
-      <Surface>
-        <p className="rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
-          {t('audioNotSupported')}
-        </p>
-      </Surface>
+      <p className="rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
+        {t('audioNotSupported')}
+      </p>
     );
   }
 
   return (
-    <Surface className="space-y-2">
-      <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <Headphones className="h-4 w-4" aria-hidden="true" />
-        {t('listen')}
-      </h2>
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
+          disabled={audio.rxState === 'starting'}
+          aria-pressed={listening}
+          className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+            listening
+              ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
+              : 'border border-border text-foreground hover:bg-elevated'
+          } disabled:opacity-50`}
+          style={{ minHeight: '44px' }}
+        >
+          {listening ? (
+            <VolumeX className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Headphones className="h-4 w-4" aria-hidden="true" />
+          )}
+          {listening ? t('stopAudio') : t('listen')}
+        </button>
 
-      <button
-        type="button"
-        onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
-        disabled={audio.rxState === 'starting'}
-        aria-pressed={listening}
-        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-          listening
-            ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
-            : 'border border-border text-foreground hover:bg-elevated'
-        } disabled:opacity-50`}
-        style={{ minHeight: '44px' }}
-      >
-        {listening ? (
-          <VolumeX className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <Headphones className="h-4 w-4" aria-hidden="true" />
-        )}
-        {listening ? t('stopAudio') : t('listen')}
-      </button>
-
-      <button
-        type="button"
-        onClick={onOpenSetup}
-        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
-        style={{ minHeight: '32px' }}
-      >
-        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        {t('audioChange')}
-      </button>
+        <button
+          type="button"
+          onClick={onOpenSetup}
+          aria-label={t('audioChange')}
+          title={t('audioChange')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
 
       {audio.unlockFailed && (
         <button
@@ -86,6 +78,6 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
           {audio.error === 'not_supported' ? t('audioNotSupported') : audio.error}
         </p>
       )}
-    </Surface>
+    </div>
   );
 }

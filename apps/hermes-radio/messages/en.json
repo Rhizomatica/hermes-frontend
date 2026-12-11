@@ -24,7 +24,6 @@
     "stepDown": "Step down",
     "stepUp": "Step up",
     "directEntry": "Direct frequency entry",
-    "enterFrequency": "Enter frequency",
     "frequencyPlaceholder": "7.100 or 7100000",
     "frequencyHint": "Enter MHz (7.100), kHz (7100) or Hz (7100000).",
     "frequencyInvalid": "Enter a valid frequency: MHz (7.100), kHz (7100) or Hz (7100000).",
