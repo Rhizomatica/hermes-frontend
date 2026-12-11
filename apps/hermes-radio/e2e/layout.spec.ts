@@ -27,6 +27,10 @@ test.describe('800×480 radio layout', () => {
   test.use({ viewport: { width: 800, height: 480 } });
 
   test.beforeEach(async ({ page }) => {
+    // Seed the audio-mode preference so the operating page (not /connect) loads.
+    await page.addInitScript(() => {
+      window.localStorage.setItem('hermes.radio.audioMode', 'browser');
+    });
     await page.route('**/api/auth/me', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN_USER) }),
     );

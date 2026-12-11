@@ -9,6 +9,7 @@ import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
+import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
@@ -59,6 +60,9 @@ export default function RadioPage() {
 
   const audioPref = useAudioPreference();
   const router = useRouter();
+
+  // Route to login when the station ends the session (1008).
+  useStationSession();
 
   // First run: the operator must choose an audio mode before operating.
   useEffect(() => {

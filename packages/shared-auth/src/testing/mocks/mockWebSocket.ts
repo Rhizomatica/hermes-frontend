@@ -8,11 +8,13 @@ export function mockWebSocket(initialConnected = true) {
     connected: initialConnected,
     hello: null,
     lastEvent: null,
+    sessionExpired: false,
     subscribe: (topic: string, handler: (event: WsTopicEvent) => void) => {
       if (!handlers.has(topic)) handlers.set(topic, new Set());
       handlers.get(topic)?.add(handler);
       return () => { handlers.get(topic)?.delete(handler); };
     },
+    subscribeBinary: () => () => {},
     sendCommand: async () => undefined,
   };
 

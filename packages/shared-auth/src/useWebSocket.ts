@@ -85,6 +85,11 @@ export interface WebSocketContextValue {
   hello: WsHello | null;
   lastEvent: WsTopicEvent | null;
   /**
+   * True when the station closed the socket with 1008 (session expiry). The
+   * provider does not reconnect; the app should clear audio and route to login.
+   */
+  sessionExpired: boolean;
+  /**
    * Subscribe to one topic. Sends a `subscribe` frame to the station for the
    * first subscriber and an `unsubscribe` frame when the last subscriber is
    * removed. The handler receives the topic's `event` data envelope.
@@ -125,6 +130,7 @@ export function useWebSocket(): WebSocketContextValue {
       connected: false,
       hello: null,
       lastEvent: null,
+      sessionExpired: false,
       subscribe: () => () => {},
       subscribeBinary: () => () => {},
       sendCommand: async () => undefined,

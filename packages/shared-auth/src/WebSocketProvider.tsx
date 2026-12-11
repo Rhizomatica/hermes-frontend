@@ -74,6 +74,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<WebSocketState>('connecting');
   const [hello, setHello] = useState<WsHello | null>(null);
   const [lastEvent, setLastEvent] = useState<WsTopicEvent | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const nextId = useCallback(() => {
     idCounter.current += 1;
@@ -96,6 +97,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
     setState((prev) => (prev === 'connected' ? 'connecting' : prev));
     setHello(null);
+    setSessionExpired(false);
 
     // Derived from `location` after mount; nginx proxies `/ws` on each port.
     const url = wsUrl();
@@ -175,7 +177,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event: CloseEvent) => {
       // Reject any in-flight commands; their transport is gone.
       for (const [id, pending] of pendingRef.current) {
         pending.reject(
@@ -184,6 +186,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       }
       pendingRef.current.clear();
       if (disposedRef.current) return;
+
+      // 1008 is a policy violation: the station closed the session. Do not
+      // reconnect — surface the expiry so the app can clear audio and log out.
+      if (event.code === 1008) {
+        setSessionExpired(true);
+        setState('disconnected');
+        return;
+      }
+
       setState('reconnecting');
       const delay = nextBackoffDelay(reconnectAttempt.current);
       reconnectAttempt.current += 1;
@@ -268,11 +279,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       connected: state === 'connected',
       hello,
       lastEvent,
+      sessionExpired,
       subscribe,
       subscribeBinary,
       sendCommand,
     }),
-    [state, hello, lastEvent, subscribe, subscribeBinary, sendCommand],
+    [state, hello, lastEvent, sessionExpired, subscribe, subscribeBinary, sendCommand],
   );
 
   return <WebSocketContext.Provider value={value}>{children}</WebSocketContext.Provider>;

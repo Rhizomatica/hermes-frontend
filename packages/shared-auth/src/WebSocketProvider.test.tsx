@@ -11,7 +11,7 @@ class MockWebSocket {
   readyState = 0;
   onopen: (() => void) | null = null;
   onmessage: ((msg: MessageEvent) => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((event: CloseEvent) => void) | null = null;
   onerror: (() => void) | null = null;
   send = vi.fn();
   close = vi.fn();
@@ -32,9 +32,9 @@ class MockWebSocket {
     this.onmessage?.({ data } as MessageEvent);
   }
 
-  serverClose() {
+  serverClose(code = 1000) {
     this.readyState = 3;
-    this.onclose?.();
+    this.onclose?.({ code } as CloseEvent);
   }
 }
 
@@ -273,5 +273,44 @@ describe('WebSocketProvider command errors', () => {
       code: 'not_connected',
     });
     expect(socket.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('WebSocketProvider session expiry', () => {
+  it('flags the expiry and stops reconnecting on close code 1008', () => {
+    vi.useFakeTimers();
+    try {
+      const socket = connect();
+      act(() => socket.serverClose(1008));
+
+      expect(ctx?.sessionExpired).toBe(true);
+      expect(ctx?.connectionState).toBe('disconnected');
+
+      // No reconnect: no new socket is created even after a long wait.
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(MockWebSocket.instances.length).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reconnects on a normal close (not 1008)', () => {
+    vi.useFakeTimers();
+    try {
+      const socket = connect();
+      act(() => socket.serverClose(1000));
+
+      expect(ctx?.sessionExpired).toBe(false);
+      expect(ctx?.connectionState).toBe('reconnecting');
+
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(MockWebSocket.instances.length).toBeGreaterThan(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
