@@ -68,6 +68,9 @@ export default function ConnectPage() {
   } = useAudioPreference();
   const [granting, setGranting] = useState(false);
   const [grantError, setGrantError] = useState(false);
+  // Bumped after the mic permission is granted so the device pickers re-run
+  // `enumerateDevices` and surface the now-labelled device names.
+  const [devicesVersion, setDevicesVersion] = useState(0);
 
   if (!user) {
     return (
@@ -90,6 +93,7 @@ export default function ConnectPage() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
       setMicEnabled(true);
+      setDevicesVersion((v) => v + 1);
     } catch {
       setMicEnabled(false);
       setGrantError(true);
@@ -172,6 +176,7 @@ export default function ConnectPage() {
 
               {micEnabled && (
                 <AudioDevicePicker
+                  key={`input-${devicesVersion}`}
                   kind="audioinput"
                   label={t('micDevice')}
                   value={micDeviceId}
@@ -182,6 +187,7 @@ export default function ConnectPage() {
 
             <Surface>
               <AudioDevicePicker
+                key={`output-${devicesVersion}`}
                 kind="audiooutput"
                 label={t('audioOutput')}
                 value={outputDeviceId}

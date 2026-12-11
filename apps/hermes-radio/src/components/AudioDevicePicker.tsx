@@ -24,14 +24,23 @@ export default function AudioDevicePicker({ kind, label, value, onChange }: Audi
   useEffect(() => {
     if (!navigator.mediaDevices?.enumerateDevices) return;
     let cancelled = false;
-    navigator.mediaDevices
-      .enumerateDevices()
-      .then((all) => {
-        if (!cancelled) setDevices(all.filter((device) => device.kind === kind));
-      })
-      .catch(() => {});
+
+    const enumerate = () => {
+      navigator.mediaDevices
+        .enumerateDevices()
+        .then((all) => {
+          if (!cancelled) setDevices(all.filter((device) => device.kind === kind));
+        })
+        .catch(() => {});
+    };
+
+    enumerate();
+    // Re-enumerate when devices change — including when labels become
+    // available after the mic permission is granted.
+    navigator.mediaDevices.addEventListener?.('devicechange', enumerate);
     return () => {
       cancelled = true;
+      navigator.mediaDevices.removeEventListener?.('devicechange', enumerate);
     };
   }, [kind]);
 
