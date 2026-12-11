@@ -141,7 +141,7 @@ export default function VfoDial({
         ))}
       </div>
 
-      <form onSubmit={submit} className="mt-3 flex gap-2">
+      <form onSubmit={submit} className="mt-3 grid grid-cols-6 gap-1.5">
         <input
           value={entry}
           onChange={(event) => {
@@ -153,13 +153,13 @@ export default function VfoDial({
           placeholder={t('frequencyPlaceholder')}
           aria-label={t('directEntry')}
           aria-invalid={entryError}
-          className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2.5 font-mono text-base text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
+          className="col-span-5 rounded-lg border border-input bg-elevated px-3 py-2.5 font-mono text-base text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
           style={{ minHeight: '48px' }}
         />
         <button
           type="submit"
           disabled={disabled}
-          className="shrink-0 rounded-lg bg-primary px-6 py-2.5 text-base font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
+          className="col-span-1 whitespace-nowrap rounded-lg bg-primary px-1 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
           style={{ minHeight: '48px' }}
         >
           {t('go')}

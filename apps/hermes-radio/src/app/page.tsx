@@ -228,24 +228,26 @@ export default function RadioPage() {
           </div>
         </div>
 
-        <div className="shrink-0 space-y-2 border-t border-border pt-3">
-          {audioPref.mode === 'browser' ? (
-            <>
-              <audio ref={audioRef} autoPlay playsInline className="hidden" />
-              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
-            </>
-          ) : (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('audioHeadsetHint')}
-            </div>
-          )}
+        <div className="shrink-0 border-t border-border pt-3">
+          <div className="space-y-2 px-4">
+            {audioPref.mode === 'browser' ? (
+              <>
+                <audio ref={audioRef} autoPlay playsInline className="hidden" />
+                <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+              </>
+            ) : (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t('audioHeadsetHint')}
+              </div>
+            )}
 
-          <PttButton
-            ptt={ptt}
-            mode={pttMode}
-            onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
-          />
+            <PttButton
+              ptt={ptt}
+              mode={pttMode}
+              onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
+            />
+          </div>
         </div>
       </PageContainer>
     </PageShell>
