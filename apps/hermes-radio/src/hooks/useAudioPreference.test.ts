@@ -25,6 +25,7 @@ describe('useAudioPreference', () => {
     const { result } = renderHook(() => useAudioPreference());
     expect(result.current.mode).toBe('browser');
     expect(result.current.configured).toBe(false);
+    expect(result.current.micEnabled).toBe(false);
     expect(result.current.micDeviceId).toBe('');
     expect(result.current.outputDeviceId).toBe('');
   });
@@ -71,5 +72,14 @@ describe('useAudioPreference', () => {
 
     expect(result.current.micDeviceId).toBe('audioinput-7');
     expect(window.localStorage.getItem('hermes.radio.micDeviceId')).toBe('audioinput-7');
+  });
+
+  it('persists the microphone enabled flag', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    act(() => result.current.setMicEnabled(true));
+
+    expect(result.current.micEnabled).toBe(true);
+    expect(window.localStorage.getItem('hermes.radio.micEnabled')).toBe('1');
   });
 });

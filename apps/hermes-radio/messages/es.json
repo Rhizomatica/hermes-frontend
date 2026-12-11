@@ -64,7 +64,11 @@
     "audioHeadsetHint": "Use los auriculares de la estación. Este dispositivo solo muestra los controles.",
     "audioChange": "Configuración de audio",
     "microphone": "Micrófono",
-    "audioDevices": "Dispositivos",
+    "micEnabled": "Micrófono habilitado",
+    "enableMic": "Habilitar micrófono",
+    "disableMic": "Deshabilitar micrófono",
+    "micDevice": "Dispositivo de entrada",
+    "audioMicError": "No se pudo acceder al micrófono.",
     "audioStart": "Comenzar a operar"
   },
   "common": {

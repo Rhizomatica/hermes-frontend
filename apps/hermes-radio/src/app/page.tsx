@@ -69,11 +69,25 @@ export default function RadioPage() {
     audioRef,
     micDeviceId: audioPref.micDeviceId,
   });
+  const { supported, txState, enableTx } = audio;
 
   const router = useRouter();
 
   // Route to login when the station ends the session (1008).
   useStationSession();
+
+  // Arm the microphone when the operator enabled it during setup. Runs once
+  // per session (not on reconnect), so audio is never auto-renewed after a
+  // socket drop — the operator re-enables explicitly then.
+  const autoTxAttemptedRef = useRef(false);
+  useEffect(() => {
+    if (autoTxAttemptedRef.current) return;
+    if (audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
+    if (connectionState !== 'connected' || !supported) return;
+    if (txState !== 'idle') return;
+    autoTxAttemptedRef.current = true;
+    void enableTx();
+  }, [audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
 
   // Apply the output device chosen during setup to the live audio element.
   useEffect(() => {

@@ -64,7 +64,11 @@
     "audioHeadsetHint": "Use the station's own headset. This device only shows the controls.",
     "audioChange": "Audio setup",
     "microphone": "Microphone",
-    "audioDevices": "Devices",
+    "micEnabled": "Microphone enabled",
+    "enableMic": "Enable microphone",
+    "disableMic": "Disable microphone",
+    "micDevice": "Input device",
+    "audioMicError": "Could not access the microphone.",
     "audioStart": "Start operating"
   },
   "common": {

@@ -64,7 +64,11 @@
     "audioHeadsetHint": "Use o fone da estação. Este dispositivo mostra apenas os controles.",
     "audioChange": "Configuração de áudio",
     "microphone": "Microfone",
-    "audioDevices": "Dispositivos",
+    "micEnabled": "Microfone habilitado",
+    "enableMic": "Habilitar microfone",
+    "disableMic": "Desabilitar microfone",
+    "micDevice": "Dispositivo de entrada",
+    "audioMicError": "Não foi possível acessar o microfone.",
     "audioStart": "Começar a operar"
   },
   "common": {
