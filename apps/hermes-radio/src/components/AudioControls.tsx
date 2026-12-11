@@ -1,70 +1,81 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Headphones, VolumeX } from 'lucide-react';
-import { Surface } from '@hermes/ui';
+import { Headphones, Mic, SlidersHorizontal, VolumeX } from 'lucide-react';
 import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 
 interface AudioControlsProps {
   /** The `useRadioAudio` result owned by the page. */
   audio: UseRadioAudioResult;
+  /** Open the audio setup screen (`/connect`). */
+  onOpenSetup: () => void;
 }
 
+const TOGGLE =
+  'inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors';
+const TOGGLE_ON = 'bg-primary text-primary-foreground hover:bg-primary-hover';
+const TOGGLE_OFF = 'border border-border text-foreground hover:bg-elevated';
+
 /**
- * AudioControls — the receive-audio control on the operating page.
+ * AudioControls — a compact receive/transmit strip on the operating page.
  *
- * Only the operational "Listen"/"Stop" lives here: it is the gesture that
- * unlocks playback and starts RX. Transmit and the output device are
- * configuration, handled on the `/connect` setup screen.
+ * "Listen" starts RX (and unlocks playback); "Transmit" arms the microphone
+ * for PTT. Both are toggles. The sliders button opens the audio setup screen.
  */
-export default function AudioControls({ audio }: AudioControlsProps) {
+export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps) {
   const t = useTranslations('radio');
   const listening = audio.rxState === 'listening';
+  const transmitting = audio.txState === 'ready';
+
+  if (!audio.supported) {
+    return (
+      <p className="rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
+        {t('audioNotSupported')}
+      </p>
+    );
+  }
 
   return (
-    <Surface className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          <Headphones className="h-4 w-4" aria-hidden="true" />
-          {t('audio')}
-        </h2>
-        {listening && (
-          <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
-            {t('audioLive')}
-          </span>
-        )}
-      </div>
-
-      {!audio.supported ? (
-        <p className="rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
-          {t('audioNotSupported')}
-        </p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
+          disabled={audio.rxState === 'starting'}
+          aria-pressed={listening}
+          className={`${TOGGLE} ${listening ? TOGGLE_ON : TOGGLE_OFF} disabled:opacity-50`}
+          style={{ minHeight: '44px' }}
+        >
           {listening ? (
-            <button
-              type="button"
-              onClick={audio.stopRx}
-              className="inline-flex items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground"
-              style={{ minHeight: '44px' }}
-            >
-              <VolumeX className="h-4 w-4" aria-hidden="true" />
-              {t('stopAudio')}
-            </button>
+            <VolumeX className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <button
-              type="button"
-              disabled={audio.rxState === 'starting'}
-              onClick={() => void audio.startRx()}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
-              style={{ minHeight: '44px' }}
-            >
-              <Headphones className="h-4 w-4" aria-hidden="true" />
-              {audio.rxState === 'starting' ? t('startingAudio') : t('listen')}
-            </button>
+            <Headphones className="h-4 w-4" aria-hidden="true" />
           )}
-        </div>
-      )}
+          {listening ? t('stopAudio') : t('listen')}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => (transmitting ? audio.disableTx() : void audio.enableTx())}
+          disabled={audio.txState === 'requesting'}
+          aria-pressed={transmitting}
+          className={`${TOGGLE} ${transmitting ? TOGGLE_ON : TOGGLE_OFF} disabled:opacity-50`}
+          style={{ minHeight: '44px' }}
+        >
+          <Mic className="h-4 w-4" aria-hidden="true" />
+          {audio.txState === 'requesting' ? t('micRequesting') : t('transmit')}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSetup}
+          aria-label={t('audioChange')}
+          title={t('audioChange')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
 
       {audio.unlockFailed && (
         <button
@@ -78,10 +89,10 @@ export default function AudioControls({ audio }: AudioControlsProps) {
       )}
 
       {audio.error && (
-        <p role="alert" className="rounded-lg border border-error/40 bg-error-soft px-3 py-2 text-sm text-error">
+        <p role="alert" className="text-xs text-error">
           {audio.error === 'not_supported' ? t('audioNotSupported') : audio.error}
         </p>
       )}
-    </Surface>
+    </div>
   );
 }

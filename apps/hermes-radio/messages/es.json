@@ -62,11 +62,8 @@
     "audioBrowserHint": "Escuche y hable por el micrófono y el altavoz de este dispositivo a través de la red.",
     "audioHeadset": "Auriculares de la estación / solo control",
     "audioHeadsetHint": "Use los auriculares de la estación. Este dispositivo solo muestra los controles.",
-    "audioKeep": "Mantener configuración actual",
     "audioChange": "Cambiar configuración de audio",
-    "audioTransmitSetup": "Transmisión",
-    "audioMicEnabled": "Micrófono habilitado",
-    "audioMicError": "No se pudo acceder al micrófono.",
+    "transmit": "Transmitir",
     "audioStart": "Comenzar a operar"
   },
   "common": {

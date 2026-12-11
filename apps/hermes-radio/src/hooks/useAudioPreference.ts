@@ -6,19 +6,15 @@ import { useCallback, useState } from 'react';
 export type AudioMode = 'browser' | 'headset';
 
 const MODE_KEY = 'hermes.radio.audioMode';
-const TRANSMIT_KEY = 'hermes.radio.transmitEnabled';
 const OUTPUT_KEY = 'hermes.radio.outputDeviceId';
 
 export interface AudioPreference {
   mode: AudioMode;
   /** False until the operator has chosen once. */
   configured: boolean;
-  /** Whether the operator has granted the microphone (browser mode only). */
-  transmitEnabled: boolean;
   /** The chosen output device id (empty = default). */
   outputDeviceId: string;
   setMode: (mode: AudioMode) => void;
-  setTransmitEnabled: (enabled: boolean) => void;
   setOutputDeviceId: (deviceId: string) => void;
 }
 
@@ -49,9 +45,7 @@ function readMode(): AudioMode | null {
  *
  * The mode is explicit (set on the connect screen), never inferred from the
  * user agent. `browser` routes audio over WebRTC; `headset` is control-only
- * and opens no peer connection. `transmitEnabled` records the one-time
- * microphone grant so the operating page can re-establish TX without a second
- * prompt; `outputDeviceId` records the speaker choice.
+ * and opens no peer connection. `outputDeviceId` records the speaker choice.
  */
 export function useAudioPreference(): AudioPreference {
   const [state, setState] = useState(() => {
@@ -59,7 +53,6 @@ export function useAudioPreference(): AudioPreference {
     return {
       mode: (storedMode ?? 'browser') as AudioMode,
       configured: storedMode !== null,
-      transmitEnabled: readStored(TRANSMIT_KEY) === '1',
       outputDeviceId: readStored(OUTPUT_KEY) ?? '',
     };
   });
@@ -67,11 +60,6 @@ export function useAudioPreference(): AudioPreference {
   const setMode = useCallback((mode: AudioMode) => {
     setState((prev) => ({ ...prev, mode, configured: true }));
     writeStored(MODE_KEY, mode);
-  }, []);
-
-  const setTransmitEnabled = useCallback((enabled: boolean) => {
-    setState((prev) => ({ ...prev, transmitEnabled: enabled }));
-    writeStored(TRANSMIT_KEY, enabled ? '1' : '0');
   }, []);
 
   const setOutputDeviceId = useCallback((deviceId: string) => {
@@ -82,10 +70,8 @@ export function useAudioPreference(): AudioPreference {
   return {
     mode: state.mode,
     configured: state.configured,
-    transmitEnabled: state.transmitEnabled,
     outputDeviceId: state.outputDeviceId,
     setMode,
-    setTransmitEnabled,
     setOutputDeviceId,
   };
 }

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { RefreshCw, Settings2 } from 'lucide-react';
+import { Headset, RefreshCw } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -62,26 +62,12 @@ export default function RadioPage() {
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const audio = useRadioAudio({ send, connectionState, keyed: ptt.keyed, audioRef });
-  const { supported, txState, enableTx } = audio;
 
   const audioPref = useAudioPreference();
   const router = useRouter();
 
   // Route to login when the station ends the session (1008).
   useStationSession();
-
-  // Re-establish TX from the mic grant the operator made during setup. This
-  // runs once per session (not on reconnect), so audio is never auto-renewed
-  // after a socket drop — the operator re-enables explicitly then.
-  const autoTxAttemptedRef = useRef(false);
-  useEffect(() => {
-    if (autoTxAttemptedRef.current) return;
-    if (audioPref.mode !== 'browser' || !audioPref.transmitEnabled) return;
-    if (connectionState !== 'connected' || !supported) return;
-    if (txState !== 'idle') return;
-    autoTxAttemptedRef.current = true;
-    void enableTx();
-  }, [audioPref.mode, audioPref.transmitEnabled, connectionState, supported, txState, enableTx]);
 
   // Apply the output device chosen during setup to the live audio element.
   useEffect(() => {
@@ -176,37 +162,6 @@ export default function RadioPage() {
           {actionError && <ErrorBanner message={actionError} />}
           {tune.error && <ErrorBanner message={tune.error} />}
 
-          <StatusStrip
-            state={state}
-            onResetProtection={
-              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
-            }
-          />
-
-          {audioPref.mode === 'browser' ? (
-            <>
-              <audio ref={audioRef} autoPlay playsInline className="hidden" />
-              <AudioControls audio={audio} />
-            </>
-          ) : (
-            <Surface className="space-y-1">
-              <p className="text-sm font-semibold">{t('audioHeadset')}</p>
-              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
-            </Surface>
-          )}
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => router.replace('/connect')}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
-              style={{ minHeight: '44px' }}
-            >
-              <Settings2 className="h-4 w-4" aria-hidden="true" />
-              {t('audioChange')}
-            </button>
-          </div>
-
           <VfoDial
             frequency={tune.frequency}
             stepHz={stepHz}
@@ -214,6 +169,13 @@ export default function RadioPage() {
             onStep={tune.step}
             onSet={(hz) => void tune.setFrequency(hz)}
             onStepChange={setSelectedStep}
+          />
+
+          <StatusStrip
+            state={state}
+            onResetProtection={
+              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
+            }
           />
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -231,6 +193,18 @@ export default function RadioPage() {
               }
             />
           </div>
+
+          {audioPref.mode === 'browser' ? (
+            <>
+              <audio ref={audioRef} autoPlay playsInline className="hidden" />
+              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+            </>
+          ) : (
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t('audioHeadset')} — {t('audioHeadsetHint')}</span>
+            </div>
+          )}
 
           <div className="flex justify-end">
             <button

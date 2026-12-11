@@ -25,7 +25,6 @@ describe('useAudioPreference', () => {
     const { result } = renderHook(() => useAudioPreference());
     expect(result.current.mode).toBe('browser');
     expect(result.current.configured).toBe(false);
-    expect(result.current.transmitEnabled).toBe(false);
     expect(result.current.outputDeviceId).toBe('');
   });
 
@@ -53,15 +52,6 @@ describe('useAudioPreference', () => {
 
     expect(result.current.configured).toBe(false);
     expect(result.current.mode).toBe('browser');
-  });
-
-  it('persists the transmit grant', () => {
-    const { result } = renderHook(() => useAudioPreference());
-
-    act(() => result.current.setTransmitEnabled(true));
-
-    expect(result.current.transmitEnabled).toBe(true);
-    expect(window.localStorage.getItem('hermes.radio.transmitEnabled')).toBe('1');
   });
 
   it('persists the output device id', () => {
