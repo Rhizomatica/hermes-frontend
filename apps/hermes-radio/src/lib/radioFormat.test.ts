@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatFrequency, formatSMeter, parseFrequencyInput } from './radioFormat';
+import { formatFrequency, formatSMeter, parseFrequencyInput, splitFrequency } from './radioFormat';
 
 describe('formatFrequency', () => {
   it('groups MHz, kHz and Hz', () => {
@@ -11,6 +11,18 @@ describe('formatFrequency', () => {
   it('renders an em dash for missing values', () => {
     expect(formatFrequency(null)).toBe('—');
     expect(formatFrequency(undefined)).toBe('—');
+  });
+});
+
+describe('splitFrequency', () => {
+  it('splits the prominent MHz.kHz part from the fine Hz part', () => {
+    expect(splitFrequency(7_100_000)).toEqual({ main: '7.100', fine: '000' });
+    expect(splitFrequency(14_074_123)).toEqual({ main: '14.074', fine: '123' });
+  });
+
+  it('returns null for missing values', () => {
+    expect(splitFrequency(null)).toBeNull();
+    expect(splitFrequency(undefined)).toBeNull();
   });
 });
 

@@ -184,6 +184,7 @@ export default function RadioPage() {
 
           <VfoDial
             frequency={tune.frequency}
+            mode={state?.mode ?? null}
             stepHz={stepHz}
             disabled={disabled}
             onStep={tune.step}

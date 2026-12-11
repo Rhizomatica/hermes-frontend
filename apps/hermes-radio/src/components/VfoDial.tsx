@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil } from 'lucide-react';
+import type { Mode } from '@hermes/api';
 import { Surface } from '@hermes/ui';
-import { formatFrequency, parseFrequencyInput } from '@/lib/radioFormat';
+import { parseFrequencyInput, splitFrequency } from '@/lib/radioFormat';
 
 const STEP_CHOICES = [10, 100, 1_000, 5_000, 9_000, 10_000] as const;
 
@@ -15,6 +16,7 @@ function stepLabel(hz: number): string {
 
 interface VfoDialProps {
   frequency: number | null;
+  mode: Mode | null;
   stepHz: number;
   disabled?: boolean;
   onStep: (deltaHz: number) => void;
@@ -23,11 +25,13 @@ interface VfoDialProps {
 }
 
 /**
- * VfoDial — frequency readout, step buttons, direct entry and keyboard tuning.
- * The value is optimistic while `radio.set` lands (handled by `useTune`).
+ * VfoDial — the frequency control: a hierarchical readout (MHz prominent, Hz
+ * muted) with the current mode beside it, large step buttons, a step-size
+ * selector and a collapsed direct-entry field.
  */
 export default function VfoDial({
   frequency,
+  mode,
   stepHz,
   disabled = false,
   onStep,
@@ -37,6 +41,8 @@ export default function VfoDial({
   const t = useTranslations('radio');
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState(false);
+  const [showEntry, setShowEntry] = useState(false);
+  const parts = splitFrequency(frequency);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -47,12 +53,13 @@ export default function VfoDial({
     }
     setEntryError(false);
     setEntry('');
+    setShowEntry(false);
     onSet(hz);
   }
 
   return (
     <Surface aria-label={t('frequency')}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div
           tabIndex={0}
           role="group"
@@ -74,42 +81,49 @@ export default function VfoDial({
             }
           }}
         >
-          <div
-            className="font-mono text-4xl font-black tabular-nums text-foreground"
-            aria-live="polite"
-          >
-            {formatFrequency(frequency)}
+          <div className="flex items-baseline gap-1.5" aria-live="polite">
+            <span className="font-mono text-4xl font-black tabular-nums text-foreground">
+              {parts?.main ?? '—'}
+            </span>
+            <span className="font-mono text-xl font-semibold tabular-nums text-muted-foreground">
+              {parts ? `.${parts.fine}` : ''}
+            </span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('mhz')}
+            </span>
           </div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('mhz')}
-          </div>
+          {mode && (
+            <span className="mt-1 inline-block rounded-md bg-elevated px-2 py-0.5 font-mono text-xs font-bold text-foreground">
+              {mode}
+            </span>
+          )}
         </div>
 
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={() => onStep(-stepHz)}
-            disabled={disabled || frequency == null}
-            aria-label={t('stepDown')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-foreground hover:bg-elevated disabled:opacity-40"
-            style={{ minHeight: '44px', minWidth: '44px' }}
-          >
-            <ChevronDown className="h-5 w-5" aria-hidden="true" />
-          </button>
+        <div className="flex shrink-0 flex-col gap-1.5">
           <button
             type="button"
             onClick={() => onStep(stepHz)}
             disabled={disabled || frequency == null}
             aria-label={t('stepUp')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-foreground hover:bg-elevated disabled:opacity-40"
-            style={{ minHeight: '44px', minWidth: '44px' }}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-border text-foreground transition-colors hover:bg-elevated disabled:opacity-40"
+            style={{ minHeight: '48px', minWidth: '48px' }}
           >
-            <ChevronUp className="h-5 w-5" aria-hidden="true" />
+            <ChevronUp className="h-6 w-6" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onStep(-stepHz)}
+            disabled={disabled || frequency == null}
+            aria-label={t('stepDown')}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-border text-foreground transition-colors hover:bg-elevated disabled:opacity-40"
+            style={{ minHeight: '48px', minWidth: '48px' }}
+          >
+            <ChevronDown className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label={t('step')}>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('step')}>
         {STEP_CHOICES.map((choice) => (
           <button
             key={choice}
@@ -117,45 +131,62 @@ export default function VfoDial({
             onClick={() => onStepChange(choice)}
             disabled={disabled}
             aria-pressed={stepHz === choice}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
               stepHz === choice
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-elevated text-muted-foreground hover:bg-border'
             }`}
-            style={{ minHeight: '32px' }}
+            style={{ minHeight: '40px' }}
           >
             {stepLabel(choice)}
           </button>
         ))}
       </div>
 
-      <form onSubmit={submit} className="mt-3 flex gap-2">
-        <input
-          value={entry}
-          onChange={(event) => {
-            setEntry(event.target.value);
-            setEntryError(false);
-          }}
-          disabled={disabled}
-          inputMode="decimal"
-          placeholder={t('frequencyPlaceholder')}
-          aria-label={t('directEntry')}
-          aria-invalid={entryError}
-          className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2 font-mono text-sm text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
-          style={{ minHeight: '44px' }}
-        />
+      {showEntry ? (
+        <form onSubmit={submit} className="mt-3 flex gap-2">
+          <input
+            value={entry}
+            onChange={(event) => {
+              setEntry(event.target.value);
+              setEntryError(false);
+            }}
+            disabled={disabled}
+            autoFocus
+            inputMode="decimal"
+            placeholder={t('frequencyPlaceholder')}
+            aria-label={t('directEntry')}
+            aria-invalid={entryError}
+            className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2 font-mono text-sm text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
+            style={{ minHeight: '44px' }}
+          />
+          <button
+            type="submit"
+            disabled={disabled}
+            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
+            style={{ minHeight: '44px' }}
+          >
+            {t('go')}
+          </button>
+        </form>
+      ) : (
         <button
-          type="submit"
+          type="button"
+          onClick={() => setShowEntry(true)}
           disabled={disabled}
-          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
-          style={{ minHeight: '44px' }}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+          style={{ minHeight: '32px' }}
         >
-          {t('go')}
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('enterFrequency')}
         </button>
-      </form>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {entryError ? t('frequencyInvalid') : t('frequencyHint')}
-      </p>
+      )}
+
+      {showEntry && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {entryError ? t('frequencyInvalid') : t('frequencyHint')}
+        </p>
+      )}
     </Surface>
   );
 }

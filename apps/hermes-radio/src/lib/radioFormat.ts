@@ -12,6 +12,25 @@ export function formatFrequency(hz: number | null | undefined): string {
 }
 
 /**
+ * Split a frequency into the prominent `MHz.kHz` part and the fine `Hz` part
+ * for a hierarchical VFO readout (e.g. 7_100_000 -> { main: "7.100", fine: "000" }).
+ * Returns null for missing or invalid values.
+ */
+export function splitFrequency(
+  hz: number | null | undefined,
+): { main: string; fine: string } | null {
+  if (hz == null || !Number.isFinite(hz) || hz < 0) return null;
+  const value = Math.round(hz);
+  const mhz = Math.floor(value / 1_000_000);
+  const khz = Math.floor((value % 1_000_000) / 1_000);
+  const rest = value % 1_000;
+  return {
+    main: `${mhz}.${String(khz).padStart(3, '0')}`,
+    fine: String(rest).padStart(3, '0'),
+  };
+}
+
+/**
  * Parse direct frequency entry. Accepts Hz ("7100000"), kHz ("7100") or MHz
  * ("7.1"), and an explicit `hz`/`khz`/`mhz` suffix. Returns null when invalid.
  */
