@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Surface } from '@hermes/ui';
 import { formatFrequency, parseFrequencyInput } from '@/lib/radioFormat';
 
@@ -90,20 +91,20 @@ export default function VfoDial({
             onClick={() => onStep(-stepHz)}
             disabled={disabled || frequency == null}
             aria-label={t('stepDown')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-xl font-bold text-foreground hover:bg-elevated disabled:opacity-40"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-foreground hover:bg-elevated disabled:opacity-40"
             style={{ minHeight: '44px', minWidth: '44px' }}
           >
-            −
+            <ChevronDown className="h-5 w-5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onStep(stepHz)}
             disabled={disabled || frequency == null}
             aria-label={t('stepUp')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-xl font-bold text-foreground hover:bg-elevated disabled:opacity-40"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-foreground hover:bg-elevated disabled:opacity-40"
             style={{ minHeight: '44px', minWidth: '44px' }}
           >
-            +
+            <ChevronUp className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>

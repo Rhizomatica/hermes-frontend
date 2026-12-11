@@ -2,6 +2,7 @@
 
 import type { RadioProfile } from '@hermes/api';
 import { useTranslations } from 'next-intl';
+import { Layers } from 'lucide-react';
 import { Surface } from '@hermes/ui';
 import { formatFrequency } from '@/lib/radioFormat';
 
@@ -27,7 +28,10 @@ export default function ProfilePicker({
   return (
     <Surface aria-label={t('profile')}>
       <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {t('profile')}
+        <span className="flex items-center gap-1.5">
+          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('profile')}
+        </span>
         <select
           value={activeProfile ?? ''}
           onChange={(event) => onSelect(Number(event.target.value))}

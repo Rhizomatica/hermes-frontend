@@ -1,7 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { RadioState } from '@hermes/api';
 import { useTranslations } from 'next-intl';
+import { Activity, Radio, Waves, Zap } from 'lucide-react';
 import { formatSMeter } from '@/lib/radioFormat';
 
 interface StatusStripProps {
@@ -14,11 +16,13 @@ function Readout({
   value,
   tone,
   live,
+  icon,
 }: {
   label: string;
   value: string;
   tone?: 'tx' | 'rx' | 'protection';
   live?: boolean;
+  icon: ReactNode;
 }) {
   const toneClass =
     tone === 'tx'
@@ -31,7 +35,10 @@ function Readout({
 
   return (
     <div className="rounded-xl border border-border bg-card px-3 py-2">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="shrink-0" aria-hidden="true">
+          {icon}
+        </span>
         {label}
       </div>
       <div
@@ -60,10 +67,11 @@ export default function StatusStrip({ state, onResetProtection }: StatusStripPro
           value={tx == null ? '—' : tx ? t('tx') : t('rx')}
           tone={tx ? 'tx' : tx === false ? 'rx' : undefined}
           live
+          icon={<Radio className="h-3.5 w-3.5" />}
         />
-        <Readout label={t('sMeter')} value={formatSMeter(state?.s_meter_db)} />
-        <Readout label={t('swr')} value={state?.swr != null ? state.swr.toFixed(1) : '—'} />
-        <Readout label={t('power')} value={state?.power != null ? `${state.power}%` : '—'} />
+        <Readout label={t('sMeter')} value={formatSMeter(state?.s_meter_db)} icon={<Activity className="h-3.5 w-3.5" />} />
+        <Readout label={t('swr')} value={state?.swr != null ? state.swr.toFixed(1) : '—'} icon={<Waves className="h-3.5 w-3.5" />} />
+        <Readout label={t('power')} value={state?.power != null ? `${state.power}%` : '—'} icon={<Zap className="h-3.5 w-3.5" />} />
       </section>
 
       {state?.protection && (

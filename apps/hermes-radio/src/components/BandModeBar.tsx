@@ -2,6 +2,7 @@
 
 import { MODES, isDigitalMode, type Mode } from '@hermes/api';
 import { useTranslations } from 'next-intl';
+import { Radio } from 'lucide-react';
 import { Surface } from '@hermes/ui';
 
 interface BandModeBarProps {
@@ -19,7 +20,8 @@ export default function BandModeBar({ mode, disabled = false, onSelect }: BandMo
 
   return (
     <Surface aria-label={t('mode')}>
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <Radio className="h-3.5 w-3.5" aria-hidden="true" />
         {t('mode')}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">

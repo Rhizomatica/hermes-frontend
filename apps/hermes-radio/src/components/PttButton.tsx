@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { Mic } from 'lucide-react';
 import type { PttError, UsePttResult } from '@/hooks/usePtt';
 
 type Mode = 'hold' | 'latch';
@@ -78,13 +79,14 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
           onClick={() => {
             if (mode === 'latch') ptt.toggleLatch();
           }}
-          className={`flex-1 rounded-xl px-4 py-5 text-lg font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-5 text-lg font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-colors ${
             ptt.keyed
               ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
               : 'bg-primary hover:bg-primary-hover disabled:bg-elevated disabled:text-disabled'
           }`}
           style={{ minHeight: '88px' }}
         >
+          <Mic className="h-6 w-6" aria-hidden="true" />
           {ptt.keyed ? t('stop') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
         </button>
 

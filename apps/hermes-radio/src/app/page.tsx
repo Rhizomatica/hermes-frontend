@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { RefreshCw, Settings2 } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
@@ -198,9 +199,10 @@ export default function RadioPage() {
             <button
               type="button"
               onClick={() => router.replace('/connect')}
-              className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
               style={{ minHeight: '44px' }}
             >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
               {t('audioChange')}
             </button>
           </div>
@@ -234,9 +236,10 @@ export default function RadioPage() {
             <button
               type="button"
               onClick={refresh}
-              className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
               style={{ minHeight: '44px' }}
             >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t('refresh')}
             </button>
           </div>

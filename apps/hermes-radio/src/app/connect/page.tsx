@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { ArrowRight, Headphones, Headset, Mic } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useAudioPreference, type AudioMode } from '@/hooks/useAudioPreference';
@@ -12,23 +13,32 @@ import AudioDevicePicker from '@/components/AudioDevicePicker';
 interface ChoiceProps {
   title: string;
   hint: string;
+  icon: React.ReactNode;
   active?: boolean;
   onClick: () => void;
 }
 
-function Choice({ title, hint, active, onClick }: ChoiceProps) {
+function Choice({ title, hint, icon, active, onClick }: ChoiceProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-xl border px-4 py-4 text-left transition-colors ${
+      className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
         active ? 'border-primary bg-brand-soft' : 'border-border hover:border-primary'
       }`}
       style={{ minHeight: '96px' }}
     >
-      <span className="block text-base font-semibold">{title}</span>
-      <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>
+      <span
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-elevated text-foreground"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-base font-semibold">{title}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>
+      </span>
     </button>
   );
 }
@@ -103,12 +113,14 @@ export default function ConnectPage() {
           <Choice
             title={t('audioBrowser')}
             hint={t('audioBrowserHint')}
+            icon={<Headphones className="h-5 w-5" />}
             active={mode === 'browser'}
             onClick={() => choose('browser')}
           />
           <Choice
             title={t('audioHeadset')}
             hint={t('audioHeadsetHint')}
+            icon={<Headset className="h-5 w-5" />}
             active={mode === 'headset'}
             onClick={() => choose('headset')}
           />
@@ -116,13 +128,17 @@ export default function ConnectPage() {
 
         {mode === 'browser' && (
           <Surface className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <Mic className="h-4 w-4" aria-hidden="true" />
               {t('audioTransmitSetup')}
             </h2>
 
             {transmitEnabled ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-success">{t('audioMicEnabled')}</span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                  {t('audioMicEnabled')}
+                </span>
                 <button
                   type="button"
                   onClick={() => setTransmitEnabled(false)}
@@ -138,9 +154,10 @@ export default function ConnectPage() {
                   type="button"
                   disabled={granting}
                   onClick={() => void grantMic()}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
                   style={{ minHeight: '44px' }}
                 >
+                  <Mic className="h-4 w-4" aria-hidden="true" />
                   {granting ? t('micRequesting') : t('enableTx')}
                 </button>
                 {grantError && (
@@ -158,10 +175,11 @@ export default function ConnectPage() {
         <button
           type="button"
           onClick={() => router.replace('/')}
-          className="rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground"
           style={{ minHeight: '48px' }}
         >
           {t('audioStart')}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </PageContainer>
     </PageShell>
