@@ -25,9 +25,11 @@ describe('useAudioPreference', () => {
     const { result } = renderHook(() => useAudioPreference());
     expect(result.current.mode).toBe('browser');
     expect(result.current.configured).toBe(false);
+    expect(result.current.transmitEnabled).toBe(false);
+    expect(result.current.outputDeviceId).toBe('');
   });
 
-  it('persists the choice and marks it configured', () => {
+  it('persists the mode and marks it configured', () => {
     const { result } = renderHook(() => useAudioPreference());
 
     act(() => result.current.setMode('headset'));
@@ -45,11 +47,29 @@ describe('useAudioPreference', () => {
     expect(result.current.configured).toBe(true);
   });
 
-  it('ignores a garbage stored value', () => {
+  it('ignores a garbage stored mode', () => {
     window.localStorage.setItem('hermes.radio.audioMode', 'loudspeaker');
     const { result } = renderHook(() => useAudioPreference());
 
     expect(result.current.configured).toBe(false);
     expect(result.current.mode).toBe('browser');
+  });
+
+  it('persists the transmit grant', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    act(() => result.current.setTransmitEnabled(true));
+
+    expect(result.current.transmitEnabled).toBe(true);
+    expect(window.localStorage.getItem('hermes.radio.transmitEnabled')).toBe('1');
+  });
+
+  it('persists the output device id', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    act(() => result.current.setOutputDeviceId('audiooutput-42'));
+
+    expect(result.current.outputDeviceId).toBe('audiooutput-42');
+    expect(window.localStorage.getItem('hermes.radio.outputDeviceId')).toBe('audiooutput-42');
   });
 });
