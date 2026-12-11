@@ -54,11 +54,11 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
         <button
           type="button"
           onClick={onOpenSetup}
-          aria-label={t('audioChange')}
-          title={t('audioChange')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+          style={{ minHeight: '44px' }}
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          {t('audioChange')}
         </button>
       </div>
 

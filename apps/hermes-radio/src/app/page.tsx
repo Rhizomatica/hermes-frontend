@@ -199,7 +199,7 @@ export default function RadioPage() {
             }
           />
 
-          <div className="grid items-start gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <BandModeBar
               mode={state?.mode ?? null}
               disabled={disabled}

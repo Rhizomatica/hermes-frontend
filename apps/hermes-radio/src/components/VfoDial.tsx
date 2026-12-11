@@ -121,7 +121,7 @@ export default function VfoDial({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('step')}>
+      <div className="mt-3 grid grid-cols-6 gap-1.5" role="group" aria-label={t('step')}>
         {STEP_CHOICES.map((choice) => (
           <button
             key={choice}
@@ -129,7 +129,7 @@ export default function VfoDial({
             onClick={() => onStepChange(choice)}
             disabled={disabled}
             aria-pressed={stepHz === choice}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+            className={`rounded-lg px-1 py-1.5 text-center text-sm font-semibold ${
               stepHz === choice
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-elevated text-muted-foreground hover:bg-border'
@@ -153,14 +153,14 @@ export default function VfoDial({
           placeholder={t('frequencyPlaceholder')}
           aria-label={t('directEntry')}
           aria-invalid={entryError}
-          className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2 font-mono text-base text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
-          style={{ minHeight: '44px' }}
+          className="min-w-0 flex-1 rounded-lg border border-input bg-elevated px-3 py-2.5 font-mono text-base text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-40"
+          style={{ minHeight: '48px' }}
         />
         <button
           type="submit"
           disabled={disabled}
-          className="shrink-0 rounded-lg bg-primary px-5 py-2 text-base font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
-          style={{ minHeight: '44px' }}
+          className="shrink-0 rounded-lg bg-primary px-6 py-2.5 text-base font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
+          style={{ minHeight: '48px' }}
         >
           {t('go')}
         </button>

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Mic } from 'lucide-react';
+import { Mic, Pin } from 'lucide-react';
 import type { PttError, UsePttResult } from '@/hooks/usePtt';
 
 type Mode = 'hold' | 'latch';
@@ -97,13 +97,14 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
             onToggleMode();
           }}
           aria-pressed={mode === 'latch'}
-          className={`w-20 shrink-0 rounded-xl border text-xs font-semibold ${
+          className={`flex w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold ${
             mode === 'latch'
               ? 'border-primary bg-brand-soft text-primary'
               : 'border-border text-muted-foreground'
           }`}
           style={{ minHeight: '88px' }}
         >
+          <Pin className="h-4 w-4" aria-hidden="true" />
           {t('latch')}
         </button>
       </div>
