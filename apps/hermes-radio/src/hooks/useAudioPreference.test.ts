@@ -25,6 +25,7 @@ describe('useAudioPreference', () => {
     const { result } = renderHook(() => useAudioPreference());
     expect(result.current.mode).toBe('browser');
     expect(result.current.configured).toBe(false);
+    expect(result.current.micDeviceId).toBe('');
     expect(result.current.outputDeviceId).toBe('');
   });
 
@@ -61,5 +62,14 @@ describe('useAudioPreference', () => {
 
     expect(result.current.outputDeviceId).toBe('audiooutput-42');
     expect(window.localStorage.getItem('hermes.radio.outputDeviceId')).toBe('audiooutput-42');
+  });
+
+  it('persists the microphone device id', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    act(() => result.current.setMicDeviceId('audioinput-7'));
+
+    expect(result.current.micDeviceId).toBe('audioinput-7');
+    expect(window.localStorage.getItem('hermes.radio.micDeviceId')).toBe('audioinput-7');
   });
 });

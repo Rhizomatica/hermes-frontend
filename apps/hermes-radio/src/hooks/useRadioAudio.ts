@@ -12,16 +12,6 @@ const ICE_TIMEOUT_MS = 2_000;
 /** Opus bitrate cap in bits per second. HF audio is narrowband. */
 const OPUS_MAX_BITRATE = 32_000;
 
-/** Microphone constraints: mono, with the browser's voice processing off. */
-const MIC_CONSTRAINTS: MediaStreamConstraints = {
-  audio: {
-    channelCount: 1,
-    echoCancellation: false,
-    noiseSuppression: false,
-    autoGainControl: false,
-  },
-};
-
 export interface UseRadioAudioOptions {
   /** `sendCommand` from `useRadio`, used for `rtc.offer` / `rtc.close`. */
   send: (cmd: string, args?: unknown) => Promise<unknown>;
@@ -30,6 +20,8 @@ export interface UseRadioAudioOptions {
   keyed: boolean;
   /** The `<audio>` element that plays the station's audio. */
   audioRef: RefObject<HTMLAudioElement | null>;
+  /** Selected microphone device id (empty = browser default). */
+  micDeviceId?: string;
 }
 
 export interface UseRadioAudioResult {
@@ -68,6 +60,7 @@ export function useRadioAudio({
   connectionState,
   keyed,
   audioRef,
+  micDeviceId,
 }: UseRadioAudioOptions): UseRadioAudioResult {
   const [rxState, setRxState] = useState<RxState>('idle');
   const [txState, setTxState] = useState<TxState>('idle');
@@ -227,7 +220,16 @@ export function useRadioAudio({
     setTxState('requesting');
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      const constraints: MediaStreamConstraints = {
+        audio: {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
+        },
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       const track = stream.getAudioTracks()[0];
       if (!track) throw new Error('No microphone track.');
 
@@ -256,7 +258,7 @@ export function useRadioAudio({
       micStreamRef.current = null;
       micTrackRef.current = null;
     }
-  }, [configureOpus, ensurePeerConnection, negotiate, txState]);
+  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId]);
 
   const disableTx = useCallback(() => {
     const pc = pcRef.current;

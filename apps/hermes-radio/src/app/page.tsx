@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Headset, RefreshCw } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
-import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { ErrorBanner, LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -60,10 +60,16 @@ export default function RadioPage() {
     enabled: pttEnabled,
   });
 
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const audio = useRadioAudio({ send, connectionState, keyed: ptt.keyed, audioRef });
-
   const audioPref = useAudioPreference();
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const audio = useRadioAudio({
+    send,
+    connectionState,
+    keyed: ptt.keyed,
+    audioRef,
+    micDeviceId: audioPref.micDeviceId,
+  });
+
   const router = useRouter();
 
   // Route to login when the station ends the session (1008).
@@ -200,10 +206,13 @@ export default function RadioPage() {
               <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
             </>
           ) : (
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('audioHeadset')} — {t('audioHeadsetHint')}</span>
-            </div>
+            <Surface className="space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Headset className="h-4 w-4" aria-hidden="true" />
+                {t('audio')}
+              </div>
+              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
+            </Surface>
           )}
 
           <div className="flex justify-end">

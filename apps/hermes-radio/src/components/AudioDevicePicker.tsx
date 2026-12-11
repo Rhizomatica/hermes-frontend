@@ -4,19 +4,20 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 interface AudioDevicePickerProps {
+  /** Which device class to list: `audioinput` (microphone) or `audiooutput`. */
+  kind: 'audioinput' | 'audiooutput';
+  label: string;
   value: string;
   onChange: (deviceId: string) => void;
 }
 
 /**
- * AudioDevicePicker — chooses the output device for the station's audio.
- *
- * A controlled `<select>` of the browser's `audiooutput` devices; the caller
- * persists the choice and applies it to the live `<audio>` element. Only shown
- * when more than one output exists; capability-detected, never user-agent
- * sniffed.
+ * AudioDevicePicker — a controlled `<select>` of the browser's audio devices
+ * for one class (input or output). The caller persists the choice and applies
+ * it (input → `getUserMedia`, output → `setSinkId`). Only shown when more than
+ * one device exists; capability-detected, never user-agent sniffed.
  */
-export default function AudioDevicePicker({ value, onChange }: AudioDevicePickerProps) {
+export default function AudioDevicePicker({ kind, label, value, onChange }: AudioDevicePickerProps) {
   const t = useTranslations('radio');
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
 
@@ -26,23 +27,23 @@ export default function AudioDevicePicker({ value, onChange }: AudioDevicePicker
     navigator.mediaDevices
       .enumerateDevices()
       .then((all) => {
-        if (!cancelled) setDevices(all.filter((device) => device.kind === 'audiooutput'));
+        if (!cancelled) setDevices(all.filter((device) => device.kind === kind));
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [kind]);
 
   if (devices.length <= 1) return null;
 
   return (
-    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-      {t('audioOutput')}
+    <label className="block text-sm text-muted-foreground">
+      {label}
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-border bg-background px-2 py-1 text-sm text-foreground"
+        className="mt-1 w-full rounded-lg border border-input bg-elevated px-2 py-1.5 text-sm text-foreground"
         style={{ minHeight: '44px' }}
       >
         <option value="">{t('audioDefault')}</option>

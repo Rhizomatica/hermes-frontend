@@ -6,15 +6,19 @@ import { useCallback, useState } from 'react';
 export type AudioMode = 'browser' | 'headset';
 
 const MODE_KEY = 'hermes.radio.audioMode';
+const MIC_KEY = 'hermes.radio.micDeviceId';
 const OUTPUT_KEY = 'hermes.radio.outputDeviceId';
 
 export interface AudioPreference {
   mode: AudioMode;
   /** False until the operator has chosen once. */
   configured: boolean;
+  /** The chosen microphone (input) device id (empty = default). */
+  micDeviceId: string;
   /** The chosen output device id (empty = default). */
   outputDeviceId: string;
   setMode: (mode: AudioMode) => void;
+  setMicDeviceId: (deviceId: string) => void;
   setOutputDeviceId: (deviceId: string) => void;
 }
 
@@ -53,6 +57,7 @@ export function useAudioPreference(): AudioPreference {
     return {
       mode: (storedMode ?? 'browser') as AudioMode,
       configured: storedMode !== null,
+      micDeviceId: readStored(MIC_KEY) ?? '',
       outputDeviceId: readStored(OUTPUT_KEY) ?? '',
     };
   });
@@ -60,6 +65,11 @@ export function useAudioPreference(): AudioPreference {
   const setMode = useCallback((mode: AudioMode) => {
     setState((prev) => ({ ...prev, mode, configured: true }));
     writeStored(MODE_KEY, mode);
+  }, []);
+
+  const setMicDeviceId = useCallback((deviceId: string) => {
+    setState((prev) => ({ ...prev, micDeviceId: deviceId }));
+    writeStored(MIC_KEY, deviceId);
   }, []);
 
   const setOutputDeviceId = useCallback((deviceId: string) => {
@@ -70,8 +80,10 @@ export function useAudioPreference(): AudioPreference {
   return {
     mode: state.mode,
     configured: state.configured,
+    micDeviceId: state.micDeviceId,
     outputDeviceId: state.outputDeviceId,
     setMode,
+    setMicDeviceId,
     setOutputDeviceId,
   };
 }

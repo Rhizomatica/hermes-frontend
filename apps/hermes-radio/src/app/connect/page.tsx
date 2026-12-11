@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Headphones, Headset } from 'lucide-react';
+import { ArrowRight, Headphones, Headset, Mic } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useAudioPreference, type AudioMode } from '@/hooks/useAudioPreference';
@@ -54,7 +54,8 @@ export default function ConnectPage() {
   const user = useAuthGuard();
   const router = useRouter();
   const shellUrl = useAppUrl('shell', '/', '/');
-  const { mode, outputDeviceId, setMode, setOutputDeviceId } = useAudioPreference();
+  const { mode, micDeviceId, outputDeviceId, setMode, setMicDeviceId, setOutputDeviceId } =
+    useAudioPreference();
 
   if (!user) {
     return (
@@ -98,8 +99,23 @@ export default function ConnectPage() {
         </Surface>
 
         {mode === 'browser' && (
-          <Surface>
-            <AudioDevicePicker value={outputDeviceId} onChange={setOutputDeviceId} />
+          <Surface className="space-y-4">
+            <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Mic className="h-4 w-4" aria-hidden="true" />
+              {t('audioDevices')}
+            </h2>
+            <AudioDevicePicker
+              kind="audioinput"
+              label={t('microphone')}
+              value={micDeviceId}
+              onChange={setMicDeviceId}
+            />
+            <AudioDevicePicker
+              kind="audiooutput"
+              label={t('audioOutput')}
+              value={outputDeviceId}
+              onChange={setOutputDeviceId}
+            />
           </Surface>
         )}
 
