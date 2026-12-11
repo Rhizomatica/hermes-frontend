@@ -63,7 +63,11 @@
     "audioHeadset": "Station headset / control only",
     "audioHeadsetHint": "Use the station's own headset. This device only shows the controls.",
     "audioKeep": "Keep current setting",
-    "audioChange": "Change audio setup"
+    "audioChange": "Change audio setup",
+    "audioTransmitSetup": "Transmit",
+    "audioMicEnabled": "Microphone enabled",
+    "audioMicError": "Could not access the microphone.",
+    "audioStart": "Start operating"
   },
   "common": {
     "backToHermes": "Back",

@@ -1,10 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { LoadingSpinner, PageContainer, PageShell, Surface } from '@hermes/ui';
 import { useAudioPreference, type AudioMode } from '@/hooks/useAudioPreference';
+import { MIC_CONSTRAINTS } from '@/hooks/useRadioAudio';
+import AudioDevicePicker from '@/components/AudioDevicePicker';
 
 interface ChoiceProps {
   title: string;
@@ -31,11 +34,12 @@ function Choice({ title, hint, active, onClick }: ChoiceProps) {
 }
 
 /**
- * Connect — the first-run audio setup screen.
+ * Connect — the audio setup screen.
  *
  * The operator chooses how they hear and speak: browser audio over WebRTC, or
- * the station headset (control-only, no peer connection). The choice is
- * explicit and persisted per device.
+ * the station headset (control-only). Browser mode also grants the microphone
+ * once here (the browser then remembers it) and picks the output device, so
+ * the operating page can re-establish TX without a second prompt.
  */
 export default function ConnectPage() {
   const t = useTranslations('radio');
@@ -43,7 +47,16 @@ export default function ConnectPage() {
   const user = useAuthGuard();
   const router = useRouter();
   const shellUrl = useAppUrl('shell', '/', '/');
-  const { mode, configured, setMode } = useAudioPreference();
+  const {
+    mode,
+    transmitEnabled,
+    outputDeviceId,
+    setMode,
+    setTransmitEnabled,
+    setOutputDeviceId,
+  } = useAudioPreference();
+  const [granting, setGranting] = useState(false);
+  const [grantError, setGrantError] = useState(false);
 
   if (!user) {
     return (
@@ -55,7 +68,23 @@ export default function ConnectPage() {
 
   function choose(next: AudioMode) {
     setMode(next);
-    router.replace('/');
+  }
+
+  async function grantMic() {
+    setGranting(true);
+    setGrantError(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      // Just the permission grant and a sanity check; the live stream is
+      // created on the operating page.
+      stream.getTracks().forEach((track) => track.stop());
+      setTransmitEnabled(true);
+    } catch {
+      setTransmitEnabled(false);
+      setGrantError(true);
+    } finally {
+      setGranting(false);
+    }
   }
 
   return (
@@ -74,27 +103,66 @@ export default function ConnectPage() {
           <Choice
             title={t('audioBrowser')}
             hint={t('audioBrowserHint')}
-            active={configured && mode === 'browser'}
+            active={mode === 'browser'}
             onClick={() => choose('browser')}
           />
           <Choice
             title={t('audioHeadset')}
             hint={t('audioHeadsetHint')}
-            active={configured && mode === 'headset'}
+            active={mode === 'headset'}
             onClick={() => choose('headset')}
           />
         </Surface>
 
-        {configured && (
-          <button
-            type="button"
-            onClick={() => router.replace('/')}
-            className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-primary"
-            style={{ minHeight: '44px' }}
-          >
-            {t('audioKeep')}
-          </button>
+        {mode === 'browser' && (
+          <Surface className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('audioTransmitSetup')}
+            </h2>
+
+            {transmitEnabled ? (
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-success">{t('audioMicEnabled')}</span>
+                <button
+                  type="button"
+                  onClick={() => setTransmitEnabled(false)}
+                  className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+                  style={{ minHeight: '44px' }}
+                >
+                  {t('disableTx')}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={granting}
+                  onClick={() => void grantMic()}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
+                  style={{ minHeight: '44px' }}
+                >
+                  {granting ? t('micRequesting') : t('enableTx')}
+                </button>
+                {grantError && (
+                  <p role="alert" className="text-sm text-error">
+                    {t('audioMicError')}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <AudioDevicePicker value={outputDeviceId} onChange={setOutputDeviceId} />
+          </Surface>
         )}
+
+        <button
+          type="button"
+          onClick={() => router.replace('/')}
+          className="rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground"
+          style={{ minHeight: '48px' }}
+        >
+          {t('audioStart')}
+        </button>
       </PageContainer>
     </PageShell>
   );

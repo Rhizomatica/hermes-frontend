@@ -13,7 +13,7 @@ const ICE_TIMEOUT_MS = 2_000;
 const OPUS_MAX_BITRATE = 32_000;
 
 /** Microphone constraints: mono, with the browser's voice processing off. */
-const MIC_CONSTRAINTS: MediaStreamConstraints = {
+export const MIC_CONSTRAINTS: MediaStreamConstraints = {
   audio: {
     channelCount: 1,
     echoCancellation: false,

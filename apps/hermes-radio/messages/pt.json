@@ -63,7 +63,11 @@
     "audioHeadset": "Fone da estação / somente controle",
     "audioHeadsetHint": "Use o fone da estação. Este dispositivo mostra apenas os controles.",
     "audioKeep": "Manter configuração atual",
-    "audioChange": "Alterar configuração de áudio"
+    "audioChange": "Alterar configuração de áudio",
+    "audioTransmitSetup": "Transmissão",
+    "audioMicEnabled": "Microfone habilitado",
+    "audioMicError": "Não foi possível acessar o microfone.",
+    "audioStart": "Começar a operar"
   },
   "common": {
     "backToHermes": "Voltar",

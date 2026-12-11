@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
@@ -9,6 +9,7 @@ import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
+import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
 import VfoDial from '@/components/VfoDial';
@@ -58,11 +59,36 @@ export default function RadioPage() {
     enabled: pttEnabled,
   });
 
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const audio = useRadioAudio({ send, connectionState, keyed: ptt.keyed, audioRef });
+  const { supported, txState, enableTx } = audio;
+
   const audioPref = useAudioPreference();
   const router = useRouter();
 
   // Route to login when the station ends the session (1008).
   useStationSession();
+
+  // Re-establish TX from the mic grant the operator made during setup. This
+  // runs once per session (not on reconnect), so audio is never auto-renewed
+  // after a socket drop — the operator re-enables explicitly then.
+  const autoTxAttemptedRef = useRef(false);
+  useEffect(() => {
+    if (autoTxAttemptedRef.current) return;
+    if (audioPref.mode !== 'browser' || !audioPref.transmitEnabled) return;
+    if (connectionState !== 'connected' || !supported) return;
+    if (txState !== 'idle') return;
+    autoTxAttemptedRef.current = true;
+    void enableTx();
+  }, [audioPref.mode, audioPref.transmitEnabled, connectionState, supported, txState, enableTx]);
+
+  // Apply the output device chosen during setup to the live audio element.
+  useEffect(() => {
+    const element = audioRef.current;
+    if (element && audioPref.outputDeviceId && typeof element.setSinkId === 'function') {
+      element.setSinkId(audioPref.outputDeviceId).catch(() => {});
+    }
+  }, [audioPref.outputDeviceId]);
 
   // First run: the operator must choose an audio mode before operating.
   useEffect(() => {
@@ -157,7 +183,10 @@ export default function RadioPage() {
           />
 
           {audioPref.mode === 'browser' ? (
-            <AudioControls keyed={ptt.keyed} />
+            <>
+              <audio ref={audioRef} autoPlay playsInline className="hidden" />
+              <AudioControls audio={audio} />
+            </>
           ) : (
             <Surface className="space-y-1">
               <p className="text-sm font-semibold">{t('audioHeadset')}</p>

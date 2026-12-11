@@ -1,23 +1,24 @@
 'use client';
 
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 interface AudioDevicePickerProps {
-  /** The `<audio>` element that plays the station's audio. */
-  audioRef: RefObject<HTMLAudioElement | null>;
+  value: string;
+  onChange: (deviceId: string) => void;
 }
 
 /**
  * AudioDevicePicker — chooses the output device for the station's audio.
  *
- * Only shown when the browser supports `setSinkId` and exposes more than one
- * output. Capability-detected, never user-agent sniffed.
+ * A controlled `<select>` of the browser's `audiooutput` devices; the caller
+ * persists the choice and applies it to the live `<audio>` element. Only shown
+ * when more than one output exists; capability-detected, never user-agent
+ * sniffed.
  */
-export default function AudioDevicePicker({ audioRef }: AudioDevicePickerProps) {
+export default function AudioDevicePicker({ value, onChange }: AudioDevicePickerProps) {
   const t = useTranslations('radio');
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
-  const [deviceId, setDeviceId] = useState('');
 
   useEffect(() => {
     if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -33,26 +34,14 @@ export default function AudioDevicePicker({ audioRef }: AudioDevicePickerProps) 
     };
   }, []);
 
-  async function select(id: string) {
-    setDeviceId(id);
-    const element = audioRef.current;
-    if (element && typeof element.setSinkId === 'function') {
-      try {
-        await element.setSinkId(id);
-      } catch {
-        // A denied sink is not fatal; the default output keeps playing.
-      }
-    }
-  }
-
   if (devices.length <= 1) return null;
 
   return (
     <label className="flex items-center gap-2 text-sm text-muted-foreground">
       {t('audioOutput')}
       <select
-        value={deviceId}
-        onChange={(event) => void select(event.target.value)}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
         className="rounded-lg border border-border bg-background px-2 py-1 text-sm text-foreground"
         style={{ minHeight: '44px' }}
       >

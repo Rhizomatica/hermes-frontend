@@ -1,39 +1,27 @@
 'use client';
 
-import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Surface } from '@hermes/ui';
-import { useRadio } from '@/providers/RadioProvider';
-import { useRadioAudio } from '@/hooks/useRadioAudio';
-import AudioDevicePicker from '@/components/AudioDevicePicker';
+import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 
 interface AudioControlsProps {
-  /** True while this client holds PTT — the mic unmutes only then. */
-  keyed: boolean;
+  /** The `useRadioAudio` result owned by the page. */
+  audio: UseRadioAudioResult;
 }
 
 /**
- * AudioControls — receive/transmit audio over WebRTC.
+ * AudioControls — the receive-audio control on the operating page.
  *
- * Renders the `<audio>` element the hook streams into, plus the gesture-driven
- * "Listen" and "Enable transmit" controls. `useRadioAudio` owns the peer
- * connection and signaling; this component only wires up the buttons.
+ * Only the operational "Listen"/"Stop" lives here: it is the gesture that
+ * unlocks playback and starts RX. Transmit and the output device are
+ * configuration, handled on the `/connect` setup screen.
  */
-export default function AudioControls({ keyed }: AudioControlsProps) {
+export default function AudioControls({ audio }: AudioControlsProps) {
   const t = useTranslations('radio');
-  const { send, connectionState, role } = useRadio();
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const audio = useRadioAudio({ send, connectionState, keyed, audioRef });
-
-  const operator = role !== 'readonly';
-  const online = connectionState === 'connected';
   const listening = audio.rxState === 'listening';
-  const transmitting = audio.txState === 'ready';
 
   return (
     <Surface className="space-y-3">
-      <audio ref={audioRef} autoPlay playsInline className="hidden" />
-
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           {t('audio')}
@@ -63,7 +51,7 @@ export default function AudioControls({ keyed }: AudioControlsProps) {
           ) : (
             <button
               type="button"
-              disabled={!online || audio.rxState === 'starting'}
+              disabled={audio.rxState === 'starting'}
               onClick={() => void audio.startRx()}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
               style={{ minHeight: '44px' }}
@@ -71,28 +59,6 @@ export default function AudioControls({ keyed }: AudioControlsProps) {
               {audio.rxState === 'starting' ? t('startingAudio') : t('listen')}
             </button>
           )}
-
-          {operator &&
-            (transmitting ? (
-              <button
-                type="button"
-                onClick={audio.disableTx}
-                className="rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground"
-                style={{ minHeight: '44px' }}
-              >
-                {t('disableTx')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!online || audio.txState === 'requesting'}
-                onClick={() => void audio.enableTx()}
-                className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:border-border disabled:text-disabled"
-                style={{ minHeight: '44px' }}
-              >
-                {audio.txState === 'requesting' ? t('micRequesting') : t('enableTx')}
-              </button>
-            ))}
         </div>
       )}
 
@@ -112,8 +78,6 @@ export default function AudioControls({ keyed }: AudioControlsProps) {
           {audio.error === 'not_supported' ? t('audioNotSupported') : audio.error}
         </p>
       )}
-
-      <AudioDevicePicker audioRef={audioRef} />
     </Surface>
   );
 }
