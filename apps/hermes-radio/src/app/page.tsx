@@ -191,6 +191,21 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
+          {audioPref.mode === 'browser' ? (
+            <>
+              <audio ref={audioRef} autoPlay playsInline className="hidden" />
+              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+            </>
+          ) : (
+            <Surface className="space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Headset className="h-4 w-4" aria-hidden="true" />
+                {t('audio')}
+              </div>
+              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
+            </Surface>
+          )}
+
           <StatusStrip
             state={state}
             onResetProtection={
@@ -213,21 +228,6 @@ export default function RadioPage() {
               }
             />
           </div>
-
-          {audioPref.mode === 'browser' ? (
-            <>
-              <audio ref={audioRef} autoPlay playsInline className="hidden" />
-              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
-            </>
-          ) : (
-            <Surface className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <Headset className="h-4 w-4" aria-hidden="true" />
-                {t('audio')}
-              </div>
-              <p className="text-sm text-muted-foreground">{t('audioHeadsetHint')}</p>
-            </Surface>
-          )}
 
           <div className="flex justify-end">
             <button
