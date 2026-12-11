@@ -54,7 +54,7 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
         <button
           type="button"
           onClick={onOpenSetup}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+          className="flex w-20 shrink-0 items-center justify-center gap-1 rounded-lg border border-border text-xs font-semibold text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
           style={{ minHeight: '44px' }}
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
