@@ -410,3 +410,42 @@ export interface RtcOfferArgs {
 export interface RtcAnswer {
   sdp: string;
 }
+
+/**
+ * A rig control's kind, from radiod's control vocabulary
+ * (`radio/radio_controls.h`, the same on every backend): a `level` is a
+ * continuous or stepped value (AF, RF, RFPOWER, ...), a `func` is an on/off
+ * switch (NB, COMP, VOX, ...) and a `parm` is a rig-wide parameter (ANN,
+ * BACKLIGHT, TIME, ...).
+ */
+export type RigControlKind = 'level' | 'func' | 'parm';
+
+/**
+ * The control values a client is watching: `radio.rig` event data and the
+ * reply of `rig.get` / `rig.set`. Each control appears under the bucket of
+ * its kind — functions carry booleans, levels and parameters numbers.
+ */
+export interface RigValues {
+  levels?: Record<string, number>;
+  funcs?: Record<string, boolean>;
+  parms?: Record<string, number>;
+}
+
+/** Arguments of `rig.get`: read one or more controls now (one CAT read each). */
+export interface RigGetArgs {
+  names: string[];
+}
+
+/** Arguments of `rig.set`: set one level, function or parameter. */
+export interface RigSetArgs {
+  name: string;
+  /** A function takes `true`/`false`; a level or parameter a number. */
+  value: number | boolean;
+}
+
+/** Arguments of `rig.watch`: stream these controls via `radio.rig`. */
+export interface RigWatchArgs {
+  names: string[];
+  /** Read interval in ms; min 250, default 1000. */
+  interval_ms?: number;
+}
