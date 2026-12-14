@@ -25,7 +25,7 @@ interface PageShellProps {
  */
 export default function PageShell({ className = '', children }: PageShellProps) {
   return (
-    <main className={`flex min-h-screen flex-col ${APP_BACKGROUND_CLASS} ${className}`.trim()}>
+    <main id="main" className={`flex min-h-screen flex-col ${APP_BACKGROUND_CLASS} ${className}`.trim()}>
       {children}
     </main>
   );
