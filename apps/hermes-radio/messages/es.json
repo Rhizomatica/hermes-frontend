@@ -83,6 +83,7 @@
     "backToHermes": "Volver",
     "themeToggle": "Cambiar tema",
     "localeToggle": "Cambiar idioma",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "skipToContent": "Saltar al contenido"
   }
 }

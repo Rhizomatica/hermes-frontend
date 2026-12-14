@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { AuthProvider, LocaleProvider, WebSocketProvider, isLocale, type Locale } from '@hermes/shared-auth';
 import { ThemeProvider, ServiceWorkerRegistrator, ThemeScript } from '@hermes/ui';
 import IntlProvider from '@/components/IntlProvider';
+import SkipLink from '@/components/SkipLink';
 import { RadioProvider } from '@/providers/RadioProvider';
 import './globals.css';
 
@@ -54,6 +55,7 @@ export default async function RootLayout({
         {/* LocaleProvider wraps IntlProvider so locale changes re-render the message bundle */}
         <LocaleProvider initialLocale={locale}>
           <IntlProvider>
+            <SkipLink />
             <AuthProvider>
               <ThemeProvider>
                 <WebSocketProvider>
