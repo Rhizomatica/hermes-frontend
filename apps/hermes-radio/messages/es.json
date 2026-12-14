@@ -78,7 +78,8 @@
     "rigMore": "Más controles",
     "rigLess": "Menos controles",
     "rigUnsupported": "Esta radio no expone controles.",
-    "noControls": "No hay controles disponibles."
+    "noControls": "No hay controles disponibles.",
+    "spectrum": "Espectro"
   },
   "common": {
     "backToHermes": "Volver",

@@ -14,6 +14,7 @@ import { useAudioPreference } from '@/hooks/useAudioPreference';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
+import Spectrum from '@/components/Spectrum';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
@@ -192,6 +193,8 @@ export default function RadioPage() {
             onSet={(hz) => void tune.setFrequency(hz)}
             onStepChange={setSelectedStep}
           />
+
+          <Spectrum kind={3} waterfallRows={96} />
 
           <StatusStrip
             state={state}
