@@ -58,27 +58,7 @@ export default function VfoDial({
   return (
     <Surface aria-label={t('frequency')}>
       <div className="flex items-center justify-between gap-3">
-        <div
-          tabIndex={0}
-          role="group"
-          aria-label={t('frequency')}
-          className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowUp') {
-              event.preventDefault();
-              onStep(stepHz);
-            } else if (event.key === 'ArrowDown') {
-              event.preventDefault();
-              onStep(-stepHz);
-            } else if (event.key === 'PageUp') {
-              event.preventDefault();
-              onStep(stepHz * 10);
-            } else if (event.key === 'PageDown') {
-              event.preventDefault();
-              onStep(-stepHz * 10);
-            }
-          }}
-        >
+        <div className="min-w-0">
           <div className="flex items-baseline gap-1.5" aria-live="polite">
             <span className="font-mono text-4xl font-black tabular-nums text-foreground">
               {parts?.main ?? '—'}

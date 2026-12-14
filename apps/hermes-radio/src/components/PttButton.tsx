@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Mic, Pin } from 'lucide-react';
 import type { PttError, UsePttResult } from '@/hooks/usePtt';
@@ -17,24 +16,13 @@ interface PttButtonProps {
 /**
  * PttButton — hold-to-talk by default, with an optional latch mode.
  *
- * Every release path lives in `usePtt`; this component wires the pointer
- * events (down/up/cancel/leave/lost capture) and the Escape key.
+ * Every release path (pointer, blur, watchdog, socket loss, and the Escape
+ * key) lives in `usePtt`; this component wires the pointer events
+ * (down/up/cancel/leave/lost capture). The global Escape release is handled by
+ * `useHotkeys`.
  */
 export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
   const t = useTranslations('radio');
-  const { keyed, release } = ptt;
-
-  useEffect(() => {
-    if (!keyed) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        release();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [keyed, release]);
 
   function message(error: PttError): string {
     switch (error.code) {

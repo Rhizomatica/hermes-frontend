@@ -9,6 +9,7 @@ import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/u
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
+import { useHotkeys } from '@/hooks/useHotkeys';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
@@ -72,6 +73,20 @@ export default function RadioPage() {
     micDeviceId: audioPref.micDeviceId,
   });
   const { supported, txState, enableTx } = audio;
+
+  // Global operating shortcuts: arrows tune, PageUp/PageDown jump, Space is
+  // hold-to-talk (latch-off), Escape releases TX.
+  useHotkeys({
+    onStep: (direction) => tune.step(direction * stepHz),
+    onJump: (direction) => tune.step(direction * stepHz * 10),
+    onPttPress: () => {
+      if (pttMode === 'hold') void ptt.press('hold');
+    },
+    onPttRelease: () => ptt.release(),
+    pttArmed: pttEnabled && pttMode === 'hold',
+    keyed: ptt.keyed,
+    enabled: pttEnabled,
+  });
 
   const router = useRouter();
 
@@ -171,7 +186,7 @@ export default function RadioPage() {
             </p>
           )}
           {disconnected && (
-            <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
+            <p role="alert" className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('disconnectedHint')}
             </p>
           )}
