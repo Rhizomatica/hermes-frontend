@@ -77,8 +77,6 @@
     "rigOff": "Off",
     "rigMore": "More controls",
     "rigLess": "Fewer controls",
-    "rigUnsupported": "This radio does not expose rig controls.",
-    "noControls": "No rig controls are available.",
     "spectrum": "Spectrum"
   },
   "common": {
