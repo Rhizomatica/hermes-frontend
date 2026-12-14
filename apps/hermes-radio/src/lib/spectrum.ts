@@ -1,0 +1,75 @@
+/**
+ * Spectrum binary-frame parsing and drawing math.
+ *
+ * The daemon sends spectrum frames as `hermes.v1` binary frames: a 12-byte
+ * little-endian header (parsed once by `@hermes/shared-auth` into
+ * `WsBinaryFrame`) followed by a payload of `u16 nbins`, `f32 start_hz`,
+ * `f32 bin_hz` and `nbins` × `f32` dB. The bins are RF-ascending, so
+ * `start_hz` is already the lowest RF frequency of the span — LSB comes
+ * pre-flipped by the daemon (dial − span), USB starts at the dial.
+ */
+
+export interface SpectrumFrame {
+  nbins: number;
+  /** Lowest RF frequency in Hz (bin 0). */
+  startHz: number;
+  /** Frequency width of one bin in Hz. */
+  binHz: number;
+  /** Per-bin power in dB, RF-ascending. */
+  db: Float32Array;
+}
+
+/** Default display range for HF spectrum dB values. */
+export const SPECTRUM_MIN_DB = -120;
+export const SPECTRUM_MAX_DB = -20;
+
+/** Payload prefix: u16 nbins + f32 start_hz + f32 bin_hz. */
+const PREFIX_BYTES = 2 + 4 + 4;
+
+/**
+ * Parse a spectrum payload (the bytes after the shared 12-byte header).
+ * Returns null for a truncated or empty payload so the renderer can drop it.
+ */
+export function parseSpectrumPayload(payload: ArrayBuffer): SpectrumFrame | null {
+  if (payload.byteLength < PREFIX_BYTES) return null;
+
+  const view = new DataView(payload);
+  const nbins = view.getUint16(0, true);
+  const startHz = view.getFloat32(2, true);
+  const binHz = view.getFloat32(6, true);
+
+  if (nbins === 0 || !Number.isFinite(binHz) || binHz <= 0) return null;
+  if (payload.byteLength < PREFIX_BYTES + nbins * 4) return null;
+
+  const db = new Float32Array(nbins);
+  for (let i = 0; i < nbins; i++) {
+    db[i] = view.getFloat32(PREFIX_BYTES + i * 4, true);
+  }
+  return { nbins, startHz, binHz, db };
+}
+
+/** The RF frequency (Hz) of a bin index. */
+export function binToFrequency(bin: number, frame: SpectrumFrame): number {
+  return frame.startHz + bin * frame.binHz;
+}
+
+/** Map a bin index to a horizontal pixel coordinate (0..width). */
+export function binToX(bin: number, nbins: number, width: number): number {
+  if (nbins <= 0) return 0;
+  return (bin / nbins) * width;
+}
+
+/** Map a dB value to a vertical pixel coordinate (0 at maxDb, height at minDb). */
+export function dBToY(db: number, minDb: number, maxDb: number, height: number): number {
+  const range = maxDb - minDb;
+  if (range <= 0) return 0;
+  const clamped = Math.min(maxDb, Math.max(minDb, db));
+  return ((maxDb - clamped) / range) * height;
+}
+
+/** Map a dB value to a 0..1 intensity for a waterfall color. */
+export function dBToIntensity(db: number, minDb: number, maxDb: number): number {
+  const range = maxDb - minDb;
+  if (range <= 0) return 0;
+  return Math.min(1, Math.max(0, (db - minDb) / range));
+}
