@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Headset, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
@@ -215,7 +216,15 @@ export default function RadioPage() {
             />
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-end gap-3">
+            <Link
+              href="/controls"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+              style={{ minHeight: '44px' }}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              {t('rigControls')}
+            </Link>
             <button
               type="button"
               onClick={refresh}

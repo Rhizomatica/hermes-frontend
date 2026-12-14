@@ -68,7 +68,17 @@
     "disableMic": "Desabilitar microfone",
     "micDevice": "Dispositivo de entrada",
     "audioMicError": "Não foi possível acessar o microfone.",
-    "audioStart": "Começar a operar"
+    "audioStart": "Começar a operar",
+    "rigControls": "Controles do rádio",
+    "rigLevels": "Níveis",
+    "rigFuncs": "Funções",
+    "rigParms": "Parâmetros",
+    "rigOn": "Ligado",
+    "rigOff": "Desligado",
+    "rigMore": "Mais controles",
+    "rigLess": "Menos controles",
+    "rigUnsupported": "Este rádio não expõe controles.",
+    "noControls": "Nenhum controle disponível."
   },
   "common": {
     "backToHermes": "Voltar",

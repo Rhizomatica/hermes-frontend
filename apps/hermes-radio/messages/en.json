@@ -68,7 +68,17 @@
     "disableMic": "Disable microphone",
     "micDevice": "Input device",
     "audioMicError": "Could not access the microphone.",
-    "audioStart": "Start operating"
+    "audioStart": "Start operating",
+    "rigControls": "Rig controls",
+    "rigLevels": "Levels",
+    "rigFuncs": "Functions",
+    "rigParms": "Parameters",
+    "rigOn": "On",
+    "rigOff": "Off",
+    "rigMore": "More controls",
+    "rigLess": "Fewer controls",
+    "rigUnsupported": "This radio does not expose rig controls.",
+    "noControls": "No rig controls are available."
   },
   "common": {
     "backToHermes": "Back",
