@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { AppNavbar, useAppUrl, useAuthGuard, useWebSocket } from '@hermes/shared-auth';
+import { Headset, RefreshCw } from 'lucide-react';
+import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
-import { useRigControls } from '@/hooks/useRigControls';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
@@ -20,7 +19,7 @@ import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
-import ControlsSheet from '@/components/ControlsSheet';
+import RigControlsPanel from '@/components/RigControlsPanel';
 
 const CONNECTION_LABELS = {
   connecting: 'stateConnecting',
@@ -74,15 +73,6 @@ export default function RadioPage() {
   });
   const { supported, txState, enableTx } = audio;
 
-  const { subscribe } = useWebSocket();
-  const readonly = role === 'readonly';
-  const rig = useRigControls({
-    send,
-    subscribe,
-    connectionState,
-    enabled: connectionState === 'connected' && !readonly,
-  });
-
   const router = useRouter();
 
   // Route to login when the station ends the session (1008).
@@ -132,6 +122,7 @@ export default function RadioPage() {
     );
   }
 
+  const readonly = role === 'readonly';
   const disconnected = connectionState !== 'connected';
   const disabled = readonly || disconnected || state == null;
 
@@ -229,28 +220,12 @@ export default function RadioPage() {
           </div>
 
           {/* Rig controls — core visible, the rest behind "More controls". */}
-          {(rig.loading || rig.controls.length > 0) && (
-            <section aria-label={t('rigControls')} className="space-y-2">
-              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('rigControls')}
-              </h2>
-              {rig.error && <ErrorBanner message={rig.error} />}
-              {rig.loading && (
-                <div className="flex justify-center py-2">
-                  <LoadingSpinner label={t('loading')} />
-                </div>
-              )}
-              {!rig.loading && rig.controls.length > 0 && (
-                <ControlsSheet
-                  controls={rig.controls}
-                  disabled={disabled}
-                  onSet={rig.set}
-                  onCommit={rig.commit}
-                />
-              )}
-            </section>
-          )}
+          <RigControlsPanel
+            send={send}
+            connectionState={connectionState}
+            role={role}
+            disabled={disabled}
+          />
 
           <div className="flex justify-end">
             <button
