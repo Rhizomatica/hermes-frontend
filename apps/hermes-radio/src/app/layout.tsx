@@ -47,10 +47,10 @@ export default async function RootLayout({
     >
       <body className="min-h-screen bg-background text-foreground antialiased">
         <ThemeScript />
-        {/* hermes-radio has no public/sw.js yet; registering would 404. */}
+        {/* Register the app's own controller in production (own origin, port 4003). */}
         <ServiceWorkerRegistrator
           basePath={process.env.NEXT_PUBLIC_BASE_PATH ?? ''}
-          enabled={false}
+          enabled={process.env.NODE_ENV === 'production'}
         />
         {/* LocaleProvider wraps IntlProvider so locale changes re-render the message bundle */}
         <LocaleProvider initialLocale={locale}>
