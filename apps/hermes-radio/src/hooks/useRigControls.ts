@@ -93,11 +93,16 @@ export function useRigControls({
       try {
         const reply = (await send('rig.set', { name, value })) as RigValues;
         setConfirmed((prev) => mergeRigValues(prev, reply));
-        clearPending(name);
+        // Only clear the optimistic override if no newer value was queued while
+        // this `rig.set` was in flight; otherwise the newer value still needs
+        // to be flushed by its own timer/commit.
+        if (pendingRef.current[name] === value) clearPending(name);
       } catch (e) {
         const err = e as { code?: string; message?: string };
-        clearPending(name);
-        setError(err.message ?? 'Could not set the control.');
+        if (pendingRef.current[name] === value) {
+          clearPending(name);
+          setError(err.message ?? 'Could not set the control.');
+        }
       }
     },
     [clearPending, send],
@@ -184,7 +189,11 @@ export function useRigControls({
       if (cancelled) return;
 
       unsubscribe = subscribe('radio.rig', (event) => {
-        if (isRigValues(event.data)) setConfirmed(event.data);
+        if (!isRigValues(event.data)) return;
+        const data = event.data as RigValues;
+        // Snapshots replace the watched state; partial events carry only the
+        // changed buckets and must be merged so they don't drop the others.
+        setConfirmed((prev) => (event.snapshot ? data : mergeRigValues(prev, data)));
       });
     }
 

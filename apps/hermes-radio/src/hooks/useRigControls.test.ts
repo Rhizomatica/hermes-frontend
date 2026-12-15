@@ -66,9 +66,9 @@ function setup(options: SetupOptions = {}) {
     subscribe,
     result: hook.result,
     rerender: (patch: Partial<typeof initial>) => hook.rerender({ ...initial, ...patch }),
-    fireRigEvent: (data: RigValues) => {
+    fireRigEvent: (data: RigValues, snapshot = false) => {
       act(() =>
-        handler?.({ topic: 'radio.rig', seq: 1, ts: '', snapshot: false, data }),
+        handler?.({ topic: 'radio.rig', seq: 1, ts: '', snapshot, data }),
       );
     },
   };
@@ -186,5 +186,76 @@ describe('useRigControls', () => {
     const { result, send } = setup({ enabled: false });
     act(() => result.current.set('AF', 0.9));
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('merges partial radio.rig events without dropping other buckets', async () => {
+    const { result, fireRigEvent } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // A partial (non-snapshot) event carries only the changed bucket.
+    fireRigEvent({ levels: { AF: 0.25 } });
+
+    const af = result.current.controls.find((c) => c.name === 'AF');
+    const nb = result.current.controls.find((c) => c.name === 'NB');
+    expect(af?.value).toBe(0.25);
+    expect(nb).toBeDefined();
+    expect(nb?.value).toBe(true);
+  });
+
+  it('replaces confirmed with a snapshot event', async () => {
+    const { result, fireRigEvent } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    fireRigEvent({ levels: { AF: 0.9 } }, true);
+
+    const nb = result.current.controls.find((c) => c.name === 'NB');
+    expect(nb).toBeUndefined();
+  });
+
+  it('keeps a newer pending value when an earlier set reply lands', async () => {
+    let resolveFirst: ((v: RigValues) => void) | undefined;
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+      const a = args as { names?: string[]; name?: string; value?: number | boolean };
+      if (cmd === 'rig.get') {
+        const name = a.names?.[0];
+        if (name === 'AF') return { levels: { AF: 0.5 } } satisfies RigValues;
+        if (name === 'NB') return { funcs: { NB: true } } satisfies RigValues;
+        throw new Error('this rig has no such control');
+      }
+      if (cmd === 'rig.watch') return { names: a.names, interval_ms: 1000 };
+      if (cmd === 'rig.set') {
+        if (a.name === 'AF' && a.value === 0.6) {
+          return new Promise<RigValues>((resolve) => {
+            resolveFirst = resolve;
+          });
+        }
+        return { levels: { [a.name as string]: a.value as number } } satisfies RigValues;
+      }
+      return {};
+    });
+    const { result } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    act(() => {
+      result.current.set('AF', 0.6);
+      result.current.commit('AF');
+    });
+
+    // While the 0.6 set is in flight, the user drags further.
+    act(() => result.current.set('AF', 0.7));
+
+    // The 0.6 reply lands; it must not clear the newer 0.7 pending value.
+    await act(async () => {
+      resolveFirst?.({ levels: { AF: 0.6 } });
+    });
+
+    let af = result.current.controls.find((c) => c.name === 'AF');
+    expect(af?.value).toBe(0.7);
+
+    // The newer value is still flushed by its own coalesce timer.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    });
+    expect(send).toHaveBeenCalledWith('rig.set', { name: 'AF', value: 0.7 });
   });
 });
