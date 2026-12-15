@@ -10,3 +10,8 @@
 
 - Divide work into small, focused commits.
 - Do not put many unrelated files in a single commit; keep each commit reviewable and scoped to one logical change.
+
+## Merges
+
+- Merge feature branches into `main` with a merge commit (`--no-ff`, or "Create a merge commit" on a pull request). Never fast-forward.
+- Merge to `main` only via pull request; never push directly to `main`.
