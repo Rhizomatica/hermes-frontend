@@ -84,6 +84,14 @@ export default function ConnectPage() {
     setMode(next);
   }
 
+  function start() {
+    // "Start operating" is the commit point: it records the current selection
+    // (browser is the highlighted default) so the operating page's
+    // `configured` guard does not bounce the operator back here.
+    setMode(mode);
+    router.replace('/');
+  }
+
   async function grantMic() {
     setGranting(true);
     setGrantError(false);
@@ -199,7 +207,7 @@ export default function ConnectPage() {
 
         <button
           type="button"
-          onClick={() => router.replace('/')}
+          onClick={start}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground"
           style={{ minHeight: '48px' }}
         >

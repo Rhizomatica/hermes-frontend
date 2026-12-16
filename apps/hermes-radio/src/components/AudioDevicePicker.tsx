@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { selectAudioDevices } from '@/lib/audioDevices';
 
 interface AudioDevicePickerProps {
   /** Which device class to list: `audioinput` (microphone) or `audiooutput`. */
@@ -14,8 +15,9 @@ interface AudioDevicePickerProps {
 /**
  * AudioDevicePicker — a controlled `<select>` of the browser's audio devices
  * for one class (input or output). The caller persists the choice and applies
- * it (input → `getUserMedia`, output → `setSinkId`). Only shown when more than
- * one device exists; capability-detected, never user-agent sniffed.
+ * it (input → `getUserMedia`, output → `setSinkId`). Shown when at least one
+ * real device exists (the "Default" choice is always offered); capability-
+ * detected, never user-agent sniffed.
  */
 export default function AudioDevicePicker({ kind, label, value, onChange }: AudioDevicePickerProps) {
   const t = useTranslations('radio');
@@ -29,7 +31,7 @@ export default function AudioDevicePicker({ kind, label, value, onChange }: Audi
       navigator.mediaDevices
         .enumerateDevices()
         .then((all) => {
-          if (!cancelled) setDevices(all.filter((device) => device.kind === kind));
+          if (!cancelled) setDevices(selectAudioDevices(all, kind));
         })
         .catch(() => {});
     };
@@ -44,7 +46,10 @@ export default function AudioDevicePicker({ kind, label, value, onChange }: Audi
     };
   }, [kind]);
 
-  if (devices.length <= 1) return null;
+  // Show whenever there is at least one real device to list; the "Default"
+  // sentinel is always rendered alongside. The synthetic `default` device is
+  // already filtered out above, so a single-device rig still shows its picker.
+  if (devices.length === 0) return null;
 
   return (
     <label className="block text-sm text-muted-foreground">
