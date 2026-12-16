@@ -449,3 +449,29 @@ export interface RigWatchArgs {
   /** Read interval in ms; min 250, default 1000. */
   interval_ms?: number;
 }
+
+/** How a rig control's value is carried over the wire. */
+export type RigControlType = 'float' | 'int' | 'bool';
+
+/**
+ * One entry of `rig.controls`' reply (RigControl in api-ws.yaml): the control's
+ * capability, not its value. `kind` is level/func/parm, `type` how its value is
+ * carried (`bool` for every func), `get`/`set` whether it can be read/written,
+ * and `min`/`max`/`step` its range (null when the rig gives none, and for a
+ * func; a step of 0 means any value within the range).
+ */
+export interface RigControlInfo {
+  name: string;
+  kind: RigControlKind;
+  type: RigControlType;
+  get: boolean;
+  set: boolean;
+  min: number | null;
+  max: number | null;
+  step: number | null;
+}
+
+/** Reply data of `rig.controls` (readonly): the rig's capability list. */
+export interface RigControlsReply {
+  controls: RigControlInfo[];
+}
