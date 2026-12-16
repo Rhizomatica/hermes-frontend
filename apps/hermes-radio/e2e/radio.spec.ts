@@ -157,10 +157,10 @@ test.describe('operating screen', () => {
 
   test('discovers and renders rig controls', async ({ page }) => {
     await setup(page, {
-      controls: {
-        AF: { kind: 'level', value: 0.5 },
-        NB: { kind: 'func', value: false },
-      },
+      controls: [
+        { name: 'AF', kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01, value: 0.5 },
+        { name: 'NB', kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null, value: false },
+      ],
     });
     await page.goto('/');
 
@@ -171,10 +171,10 @@ test.describe('operating screen', () => {
 
   test('setting a rig control sends rig.set', async ({ page }) => {
     await setup(page, {
-      controls: {
-        AF: { kind: 'level', value: 0.5 },
-        NB: { kind: 'func', value: false },
-      },
+      controls: [
+        { name: 'AF', kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01, value: 0.5 },
+        { name: 'NB', kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null, value: false },
+      ],
     });
     await page.goto('/');
 

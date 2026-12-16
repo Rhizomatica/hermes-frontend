@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { Surface } from '@hermes/ui';
 import { formatRigNumber, type RigControl } from '@/lib/rigControls';
 import FuncControl from './controls/FuncControl';
@@ -89,25 +88,18 @@ function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGro
 }
 
 /**
- * ControlsSheet — the rig's controls grouped by kind, built from the live
- * `rig.controls`-less discovery in `useRigControls`. Levels and functions sit
- * side by side; parameters follow full-width. Core controls show first; the
- * rest sit behind a "More controls" toggle. Read-only controls render as
- * values, and absent controls are absent.
+ * ControlsSheet — the rig's controls grouped by kind, built from the daemon's
+ * `rig.controls` capability list in `useRigControls`. Levels and functions sit
+ * side by side; parameters follow full-width. Read-only controls render as
+ * values, and a control the rig does not report is absent.
  *
  * @example
  * <ControlsSheet controls={controls} onSet={set} onCommit={commit} />
  */
 export default function ControlsSheet({ controls, disabled = false, onSet, onCommit }: ControlsSheetProps) {
-  const t = useTranslations('radio');
-  const [showAll, setShowAll] = useState(false);
-
-  const visible = controls.filter((c) => c.core || showAll);
-  const hasMore = controls.some((c) => !c.core);
-
-  const levels = visible.filter((c) => c.kind === 'level');
-  const funcs = visible.filter((c) => c.kind === 'func');
-  const parms = visible.filter((c) => c.kind === 'parm');
+  const levels = controls.filter((c) => c.kind === 'level');
+  const funcs = controls.filter((c) => c.kind === 'func');
+  const parms = controls.filter((c) => c.kind === 'parm');
 
   return (
     <div className="space-y-3">
@@ -122,19 +114,6 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
 
       {parms.length > 0 && (
         <ControlGroup label="rigParms" controls={parms} disabled={disabled} onSet={onSet} onCommit={onCommit} />
-      )}
-
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => setShowAll((value) => !value)}
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
-          style={{ minHeight: '44px' }}
-          aria-expanded={showAll}
-        >
-          {showAll ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
-          {showAll ? t('rigLess') : t('rigMore')}
-        </button>
       )}
     </div>
   );

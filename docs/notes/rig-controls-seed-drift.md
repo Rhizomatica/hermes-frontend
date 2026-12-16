@@ -1,7 +1,7 @@
 # Rig controls — seed vocabulary drift
 
-**Date**: 2026-12-15
-**Status**: Open — daemon work required
+**Date**: 2026-12-15 (resolved 2026-12-16)
+**Status**: Resolved — daemon now implements `rig.controls`; the seed is removed
 **Related**: `apps/hermes-radio/src/lib/rigControls.ts`, `apps/hermes-radio/src/hooks/useRigControls.ts`
 
 ## Summary
@@ -52,3 +52,18 @@ The frontend uses only commands and topics the daemon already implements
 `radio.select_profile`, `radio.reset_protection`, `rtc.*`, and the
 `radio.state`/`radio.rig` topics). The seed is the only place the frontend
 carries daemon-shaped data it should be asking for instead.
+
+## Resolution
+
+The daemon shipped `rig.controls` (merged 2026-12-15), returning the rig's
+capability list — `{name, kind, type, get, set, min, max, step}` per control,
+sorted levels → funcs → parms. The frontend now calls `rig.controls` for
+discovery and removed `RIG_CONTROL_SEED` entirely:
+
+- `useRigControls` lists controls via `rig.controls`, then watches only the
+  readable (`get`) names and streams values over `radio.rig`.
+- `lib/rigControls.ts` builds the widget list from the capability list
+  (`buildControls`), with `type`/`min`/`max`/`step` driving sliders/steppers and
+  `set` driving settability.
+- The `core`/`More controls` split was dropped along with the seed (the daemon
+  has no "core" concept).

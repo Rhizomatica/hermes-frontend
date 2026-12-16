@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import type { RigValues } from '@hermes/api';
+import type { RigControlInfo, RigValues } from '@hermes/api';
 import {
   buildControls,
   formatRigNumber,
   mergeRigValues,
   readRigValue,
-  seedFor,
-  seedNames,
-  RIG_CONTROL_SEED,
 } from './rigControls';
+
+function info(partial: Partial<RigControlInfo> & { name: string }): RigControlInfo {
+  return {
+    kind: 'level',
+    type: 'float',
+    get: true,
+    set: true,
+    min: null,
+    max: null,
+    step: null,
+    ...partial,
+  };
+}
 
 describe('readRigValue', () => {
   it('reads a level', () => {
@@ -57,50 +67,52 @@ describe('mergeRigValues', () => {
   });
 });
 
-describe('seedFor / seedNames', () => {
-  it('finds a seed by name', () => {
-    expect(seedFor('AF')?.kind).toBe('level');
-    expect(seedFor('DOES_NOT_EXIST')).toBeUndefined();
-  });
-
-  it('returns names in seed order', () => {
-    expect(seedNames()).toEqual(RIG_CONTROL_SEED.map((entry) => entry.name));
-  });
-});
-
 describe('buildControls', () => {
-  it('only includes controls present in values', () => {
+  it('merges the capability list with live values', () => {
+    const infos = [
+      info({ name: 'AF', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NB', kind: 'func', type: 'bool', min: null, max: null, step: null }),
+    ];
     const values: RigValues = { levels: { AF: 0.5 }, funcs: { NB: true } };
-    const controls = buildControls(values);
-    expect(controls.map((c) => c.name).sort()).toEqual(['AF', 'NB']);
+
+    const controls = buildControls(infos, values);
+    expect(controls).toEqual([
+      { name: 'AF', kind: 'level', range: { float: true, min: 0, max: 1, step: 0.01 }, settable: true, value: 0.5 },
+      { name: 'NB', kind: 'func', range: null, settable: true, value: true },
+    ]);
   });
 
-  it('uses the discovered kind, not the seed hint', () => {
-    // NB is seeded as a func but reported under levels here; the real bucket wins.
-    const values: RigValues = { levels: { NB: 0.7 } };
-    const [control] = buildControls(values);
-    expect(control.kind).toBe('level');
+  it('preserves the daemon order (levels, funcs, parms)', () => {
+    const infos = [
+      info({ name: 'AF' }),
+      info({ name: 'NB', kind: 'func', type: 'bool' }),
+      info({ name: 'BACKLIGHT', kind: 'parm', type: 'float', min: 0, max: 1, step: 0.01 }),
+    ];
+    expect(buildControls(infos, null).map((c) => c.name)).toEqual(['AF', 'NB', 'BACKLIGHT']);
   });
 
-  it('orders core controls first', () => {
-    const values: RigValues = {
-      levels: { AF: 0.5, MICGAIN: 0.3 },
-      funcs: { NB: true },
-    };
-    const controls = buildControls(values);
-    expect(controls[0].name).toBe('AF');
-    expect(controls[0].core).toBe(true);
-    expect(controls.some((c) => c.name === 'MICGAIN' && !c.core)).toBe(true);
-  });
-
-  it('marks read-only controls as not settable', () => {
-    const values: RigValues = { levels: { STRENGTH: 12 } };
-    const [control] = buildControls(values);
+  it('marks read-only controls (set=false) as not settable', () => {
+    const infos = [info({ name: 'STRENGTH', type: 'int', set: false, min: -54, max: 60, step: 1 })];
+    const [control] = buildControls(infos, { levels: { STRENGTH: 12 } });
     expect(control.settable).toBe(false);
+    expect(control.value).toBe(12);
   });
 
-  it('returns an empty list for null values', () => {
-    expect(buildControls(null)).toEqual([]);
+  it('uses null value and null range when the rig reports no range', () => {
+    const infos = [info({ name: 'AF', type: 'float' })];
+    const [control] = buildControls(infos, null);
+    expect(control.value).toBeNull();
+    expect(control.range).toBeNull();
+  });
+
+  it('treats step 0 as "any" and falls back to a sane granularity', () => {
+    const infos = [info({ name: 'AF', type: 'float', min: 0, max: 1, step: 0 })];
+    const [control] = buildControls(infos, null);
+    expect(control.range?.step).toBe(0.01);
+
+    const intInfos = [info({ name: 'AGC', type: 'int', min: 0, max: 5, step: 0 })];
+    const [intControl] = buildControls(intInfos, null);
+    expect(intControl.range?.step).toBe(1);
   });
 });
 

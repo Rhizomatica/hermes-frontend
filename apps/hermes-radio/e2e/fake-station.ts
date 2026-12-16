@@ -1,4 +1,4 @@
-import type { Mode, RigControlKind } from '@hermes/api';
+import type { Mode, RigControlInfo, RigControlKind } from '@hermes/api';
 
 /**
  * A fake `hermes.v1` station for Playwright E2E tests.
@@ -10,13 +10,13 @@ import type { Mode, RigControlKind } from '@hermes/api';
  * It implements the daemon surface the operating page touches: the `hello`
  * frame (role), `radio.state` and `radio.rig` subscriptions, and replies for
  * `radio.ptt`, `radio.set`, `radio.select_profile`, `radio.reset_protection`,
- * `rig.get`, `rig.set`, `rig.watch`, `rtc.offer` and `rtc.close`. Every
- * received command is recorded on `window.__fakeStation.commands` so tests can
- * assert what the app sent.
+ * `rig.controls`, `rig.get`, `rig.set`, `rig.watch`, `rtc.offer` and
+ * `rtc.close`. Every received command is recorded on
+ * `window.__fakeStation.commands` so tests can assert what the app sent.
  */
 
-export interface FakeRigControl {
-  kind: RigControlKind;
+/** A fake rig control: its capability plus its current value. */
+export interface FakeControl extends RigControlInfo {
   value: number | boolean;
 }
 
@@ -25,8 +25,8 @@ export interface FakeStationOptions {
   role?: 'operator' | 'readonly';
   /** Initial `radio.state` snapshot (merged over a minimal default). */
   state?: Record<string, unknown>;
-  /** Controls the fake rig reports, keyed by Hamlib token name. */
-  controls?: Record<string, FakeRigControl>;
+  /** The rig's capability list (with initial values), in `rig.controls` order. */
+  controls?: FakeControl[];
   /** Reply to `rtc.offer` with `not_supported` (no WebRTC build). */
   noWebRtc?: boolean;
   /** Reply to `radio.ptt` with this error code (e.g. `no_ptt`, `busy`). */
@@ -50,13 +50,6 @@ export function installFakeStation(options: FakeStationOptions = {}) {
   // only this function body, so it cannot reference module-scope helpers.
   const rigBucketKey = (kind: RigControlKind): 'levels' | 'funcs' | 'parms' =>
     kind === 'func' ? 'funcs' : kind === 'parm' ? 'parms' : 'levels';
-  const rigBucket = (
-    name: string,
-    kind: RigControlKind,
-    value: number | boolean,
-  ): Record<string, Record<string, number | boolean>> => ({
-    [rigBucketKey(kind)]: { [name]: value },
-  });
 
   const role = options.role ?? 'operator';
   const state: Record<string, unknown> = {
@@ -67,7 +60,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     backend: 'sbitx',
     ...(options.state ?? {}),
   };
-  const controls: Record<string, FakeRigControl> = { ...(options.controls ?? {}) };
+  const controls: FakeControl[] = [...(options.controls ?? [])];
   let seq = 1;
 
   const station: FakeStation = {
@@ -77,7 +70,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
       station.sockets.forEach((socket) => socket.close(1000));
     },
     setRig: (name, value) => {
-      const control = controls[name];
+      const control = controls.find((c) => c.name === name);
       if (!control) return;
       control.value = value;
       broadcast('radio.rig', rigBucket(name, control.kind, value));
@@ -100,11 +93,19 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     seq += 1;
   }
 
+  function rigBucket(
+    name: string,
+    kind: RigControlKind,
+    value: number | boolean,
+  ): Record<string, Record<string, number | boolean>> {
+    return { [rigBucketKey(kind)]: { [name]: value } };
+  }
+
   function rigValues(names?: string[]): Record<string, Record<string, unknown>> {
     const values: Record<string, Record<string, unknown>> = { levels: {}, funcs: {}, parms: {} };
-    for (const [name, control] of Object.entries(controls)) {
-      if (names && !names.includes(name)) continue;
-      values[rigBucketKey(control.kind)][name] = control.value;
+    for (const control of controls) {
+      if (names && !names.includes(control.name)) continue;
+      values[rigBucketKey(control.kind)][control.name] = control.value;
     }
     return values;
   }
@@ -141,6 +142,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           'radio.select_profile',
           'radio.ptt',
           'radio.reset_protection',
+          'rig.controls',
           'rig.get',
           'rig.set',
           'rig.watch',
@@ -216,10 +218,19 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           broadcast('radio.state', { protection: false });
           return;
         }
+        case 'rig.controls': {
+          // Capability list only: strip the live value from each entry.
+          this.reply(
+            id,
+            true,
+            { controls: controls.map(({ value: _value, ...info }) => info) },
+          );
+          return;
+        }
         case 'rig.get': {
           const names = (args.names as string[] | undefined) ?? [];
           for (const name of names) {
-            if (!controls[name]) {
+            if (!controls.some((c) => c.name === name)) {
               this.replyError(id, 'not_supported', `${name}: this rig has no such control`);
               return;
             }
@@ -230,7 +241,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
         case 'rig.set': {
           const name = args.name as string;
           const value = args.value as number | boolean;
-          const control = controls[name];
+          const control = controls.find((c) => c.name === name);
           if (!control) {
             this.replyError(id, 'not_supported', `${name}: this rig has no such control`);
             return;
