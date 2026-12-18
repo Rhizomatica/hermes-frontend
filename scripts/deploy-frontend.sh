@@ -48,7 +48,7 @@ Options:
   --version <v>        Release version (matches the artifact names)
   --arch <arch>        Station architecture, arm64 or amd64
                        (default: dpkg --print-architecture)
-  --apps "<list>"      Apps to install: shell gps chat (default: $HERMES_FRONTEND_APPS or "shell gps")
+  --apps "<list>"      Apps to install: shell gps chat radio (default: $HERMES_FRONTEND_APPS or "shell gps")
   --artifacts <dir>    Local artifact directory (air-gapped fallback)
   --release-url <url>  Base URL holding the release assets
   --station <fqdn>     Station certificate name (default: hostname -f)
@@ -158,6 +158,7 @@ app_pkg() {
     shell) echo "hermes-shell" ;;
     gps) echo "hermes-gps" ;;
     chat) echo "hermes-chat-final" ;;
+    radio) echo "hermes-radio" ;;
     *) return 1 ;;
   esac
 }
@@ -167,6 +168,7 @@ app_port() {
     shell) echo 4100 ;;
     gps) echo 4101 ;;
     chat) echo 4102 ;;
+    radio) echo 4103 ;;
   esac
 }
 
