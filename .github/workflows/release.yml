@@ -39,6 +39,8 @@ jobs:
           fi
 
       - name: Build and package standalone artifacts
+        env:
+          NEXT_PUBLIC_ENABLE_RADIO: "true"
         run: |
           scripts/build-frontend.sh \
             --version "${{ steps.version.outputs.version }}" \

@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 VERSION=""
-APPS="hermes-shell hermes-gps"
+APPS="hermes-shell hermes-gps hermes-radio"
 OUT_DIR="$REPO_ROOT/dist"
 ARCH="arm64"
 
@@ -33,7 +33,7 @@ Usage: scripts/build-frontend.sh [options]
 
 Options:
   --version <version>   Artifact version (default: dev-<short-sha>)
-  --apps "<list>"       Space-separated apps (default: "hermes-shell hermes-gps")
+  --apps "<list>"       Space-separated apps (default: "hermes-shell hermes-gps hermes-radio")
   --arch <arch>         Target architecture, arm64 or amd64 (default: arm64)
   --out <dir>           Output directory (default: <repo>/dist)
   -h, --help            Show this help
