@@ -126,7 +126,7 @@ body .maplibregl-ctrl-scale {
 }
 
 body .maplibregl-ctrl-attrib {
-  background: color-mix(in srgb, var(--card) 88%, transparent);
+  background: rgb(var(--card-rgb) / 0.88);
   color: var(--muted-foreground);
 }
 
