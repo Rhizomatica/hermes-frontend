@@ -249,7 +249,7 @@ describe('useRigControls', () => {
       resolveFirst?.({ levels: { AF: 0.6 } });
     });
 
-    let af = result.current.controls.find((c) => c.name === 'AF');
+    const af = result.current.controls.find((c) => c.name === 'AF');
     expect(af?.value).toBe(0.7);
 
     // The newer value is still flushed by its own coalesce timer.
