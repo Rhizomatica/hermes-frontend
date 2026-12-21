@@ -36,6 +36,7 @@ export default defineConfig({
       '@/lib/rigControls': resolve(__dirname, 'apps/hermes-radio/src/lib/rigControls'),
       // Shared workspace-package aliases.
       '@hermes/api': resolve(__dirname, 'packages/api/src'),
+      '@hermes/ale': resolve(__dirname, 'packages/ale/src'),
       '@hermes/shared-auth': resolve(__dirname, 'packages/shared-auth/src'),
       '@hermes/ui': resolve(__dirname, 'packages/ui/src'),
       '@hermes/tailwind-config': resolve(__dirname, 'packages/tailwind-config'),
