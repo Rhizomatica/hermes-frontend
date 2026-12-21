@@ -608,3 +608,11 @@ export interface AleSoundArgs {
   generation?: AleGeneration;
   waveform?: AleWaveform;
 }
+
+/** Pagination query for `GET /api/v2/ale/events`. */
+export interface AleEventsQuery {
+  /** Page size; daemon default 50, max 200. */
+  limit?: number;
+  /** The `next_cursor` of the previous page. */
+  cursor?: string;
+}
