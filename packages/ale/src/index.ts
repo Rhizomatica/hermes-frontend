@@ -1,13 +1,19 @@
 /**
  * `@hermes/ale` — the shared ALE (Automatic Link Establishment) module.
  *
- * Client entry point. Today it re-exports the canonical ALE types, constants
- * and AMD helpers from `@hermes/api` so every app imports ALE from one place.
- * The client provider/hook (`AleProvider`, `useAle`) land here in a later
- * phase (see docs/architecture/ale-module.md §9).
+ * Client entry point: the `AleProvider`/`useAle` state-and-commands surface,
+ * plus a re-export of the canonical ALE types, constants and AMD helpers from
+ * `@hermes/api`.
  *
  * The shared Next.js proxy route handler lives in `@hermes/ale/server`.
  */
+export { AleProvider, useAle } from './AleProvider';
+export type { AleContextValue } from './AleProvider';
+export { AleCommandError } from './commands';
+export type { AleCommands, AleSend } from './commands';
+export { aleReducer, initialAleStore, ALE_EVENT_RING_MAX } from './aleReducer';
+export type { AleStore, AleAction } from './aleReducer';
+
 export {
   ALE_STATES_2G,
   ALE_STATES_4G,
