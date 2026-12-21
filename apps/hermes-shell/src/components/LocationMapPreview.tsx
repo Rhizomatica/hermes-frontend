@@ -63,7 +63,7 @@ export default function LocationMapPreview({ latitude, longitude }: LocationMapP
       'border-radius:9999px',
       'background:var(--brand)',
       'border:3px solid var(--card)',
-      'box-shadow:0 0 0 4px color-mix(in srgb, var(--brand) 28%, transparent)',
+      'box-shadow:0 0 0 4px rgb(var(--brand-rgb) / 0.28)',
     ].join(';');
 
     const marker = new maplibregl.Marker({ element: markerEl, anchor: 'center' })
