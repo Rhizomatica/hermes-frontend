@@ -203,7 +203,7 @@ export default function MapView({
         height: 100%;
         transform: translate(-50%, -50%);
         border-radius: 50%;
-        background: color-mix(in srgb, var(--brand) 35%, transparent);
+        background: rgb(var(--brand-rgb) / 0.35);
         pointer-events: none;
         will-change: transform, opacity;
         animation: hermes-pulse 2s ease-out infinite;
