@@ -174,16 +174,26 @@ body {
 
 /*
  * The station's touchscreen browser is Chromium 87 (Qt 5 WebEngine). It has
- * no :where(), and drops every rule that uses it, so none is used here. This
- * one stands in for Tailwind's own button reset, which does use it.
+ * no :where(), and drops every rule that uses it, so none is used here. These
+ * stand in for the two preflight rules that use :where() (the button reset and
+ * the focus outline), re-written without it and with the same selectors.
  */
-button {
+button,
+input[type='button'],
+input[type='reset'],
+input[type='submit'] {
   -webkit-appearance: button;
   background-color: transparent;
   background-image: none;
 }
 
-:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
