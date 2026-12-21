@@ -1,6 +1,6 @@
 # ALE Module — Design & Plan (shared across all apps)
 
-**Status**: Proposed
+**Status**: In progress (Phases 1–3 implemented — `@hermes/api` types/helpers, the shared `@hermes/ale` module and its client)
 **Date**: 2026-12-18
 **Author**: Frontend
 **Scope**: `packages/api` (types + REST helpers), new `packages/ale` (`@hermes/ale`) client module, and the per-app proxy routes / consumers.
@@ -121,11 +121,11 @@ reference (commit `main 186f772` era).
 `ANSWERING`, `TERMINATING` (plus `IDLE`, `CALLING`, `LINKED`, `SOUNDING`
 shared with 2G).
 
-> ⚠️ **Verify item** — the generated spec lists `state` as `one of 'False',
-> 'IDLE', …`, i.e. a `False`/falsy value denotes "no link-layer state" in
-> monitor mode. Confirm the actual JSON wire value (`false` boolean vs. absent
-> vs. `"OFF"`) against a live station before finalising the TS type; model it
-> as a nullable/discriminated state until then.
+> ✅ **Verified** — the spec's `AleState.state` enum is
+> `[OFF, IDLE, SCANNING, CALLING, HANDSHAKE, LINKED, SOUNDING, ERROR, …]` and
+> `state` is a required field; `OFF` denotes "no link-layer state" in monitor
+> mode. The TS type is therefore a non-nullable `AleStateValue` (no `null` /
+> `false` / absent on the wire).
 
 ### 3.5 `AleEvent.kind` enum
 
@@ -185,18 +185,22 @@ apps/*/src/app/api/ale/[...slug]/route.ts   (thin re-export, per app that needs 
   `@hermes/shared-auth`, which is infrastructure (auth/ws/locale), not a radio
   feature.
 
-### Decision: commands over REST (proxied), state/events over WebSocket
+### Decision: commands over WebSocket (primary), REST proxy as fallback
 
-The daemon contract gives REST for commands and WS topics for state/events.
-Follow it exactly:
+The daemon contract gives REST for commands and WS topics for state/events,
+*and* exposes all seven ALE commands over the WS `hermes.v1` command channel
+(`hello.commands`: `ale.start`, `ale.stop`, `ale.call`, `ale.accept`,
+`ale.reject`, `ale.terminate`, `ale.sound` — `accept`/`reject`/`stop`/
+`terminate` take no args). Follow it exactly:
 
 - **Reads + live feed** → `useWebSocket().subscribe('ale.state'|'ale.events')`.
-- **Commands** → `fetch('/api/ale/…', { method: 'POST' })` against a same-origin
-  Next proxy route (browser never calls the daemon REST directly — existing
-  invariant, see `packages/api` comment).
+- **Commands** → `sendCommand('ale.*', …)` over the WS (lowest latency, and a
+  typed `HermesCommandError` carrying `code`), falling back to the same-origin
+  `/api/ale/…` Next proxy when the socket is not connected.
 
 The `@hermes/ale` command helpers take an optional base path (default
-`/api/ale`) so any app that mounts the shared route can issue commands.
+`/api/ale`) so any app that mounts the shared route can issue commands even
+with no live socket.
 
 ### Decision: one shared route handler, mounted per app (common code)
 
@@ -213,10 +217,10 @@ This keeps the proxy **common** across apps (no per-app endpoint duplication)
 while respecting that Next.js route handlers must be declared inside each app's
 `app/api/` tree. Apps that only *read* ALE over WebSocket need no route at all.
 
-> ⚠️ **Verify item** — confirm whether the daemon also exposes ALE *commands*
-> over the WS `hermes.v1` command channel (the `hello.commands` list). If so,
-> `sendCommand('ale.call', …)` is a lower-latency path and should be preferred
-> for `accept`/`reject` inside the RINGING window. REST remains the fallback.
+> ✅ **Verified** — the daemon exposes all seven ALE *commands* over the WS
+> `hermes.v1` channel (`hello.commands`). `sendCommand('ale.accept', …)` is
+> therefore the low-latency path for the RINGING window; the REST proxy is the
+> fallback (see the decision above).
 
 ## 5. Detailed design
 
@@ -238,7 +242,7 @@ export type AleEventKind =
 export interface AleState {
   running: boolean;
   mode: AleMode;
-  state: AleStateValue | null;      // null/false in monitor mode (verify §3.4)
+  state: AleStateValue;             // 'OFF' in monitor mode (not null/false)
   self?: string;
   peer?: string | null;
   frequency_hz?: number;
@@ -339,10 +343,11 @@ soundAle(body: AleSoundArgs, …)
 }
 ```
 
-Command actions are thin `fetch` wrappers over `/api/ale/*` (base configurable),
-returning the `AleState` the daemon sends back, and normalising the RFC 9457
-`Problem` into a typed error carrying `code` (reuse the `HermesCommandError`
-spirit: `AleCommandError` with `code`/`status`).
+Command actions run over the WebSocket (`sendCommand('ale.*', …)`), falling
+back to `fetch('/api/ale/*')` (base configurable) when the socket is not
+connected. Each returns the `AleState` the daemon sends back and normalises the
+WS `HermesCommandError` or the REST RFC 9457 `Problem` into a single typed
+`AleCommandError` carrying `code` (and `status` for REST).
 
 **Shared UI primitives** (optional, phase 2): a `useRinging()` selector that is
 true while `state.state === 'RINGING'`, and a presentational `<AleCallPrompt>`
@@ -413,10 +418,10 @@ only read over WebSocket (chat) mount nothing.
 
 ## 9. Implementation phases
 
-1. **Types + constants + AMD helpers** in `@hermes/api` (pure, unit-tested).
-2. **REST helpers** in `@hermes/api` + the shared route handler in `@hermes/ale`
-   (`./server`), mounted as a catch-all in `hermes-radio`.
-3. **`@hermes/ale` client**: `AleProvider`/`useAle`, reducer, commands.
+1. ✅ **Types + constants + AMD helpers** in `@hermes/api` (pure, unit-tested).
+2. ✅ **REST helpers** in `@hermes/api` + the shared route handler in
+   `@hermes/ale` (`./server`), mounted as `[[...slug]]` in `hermes-radio`.
+3. ✅ **`@hermes/ale` client**: `AleProvider`/`useAle`, reducer, commands.
 4. **hermes-radio** ALE control UI + event log (first consumer, validates the
    module end-to-end against a live station).
 5. **hermes-shell** station ALE status + global ringing prompt (proves the
@@ -425,14 +430,15 @@ only read over WebSocket (chat) mount nothing.
 
 ## 10. Open questions / verify against a live station
 
-1. Exact JSON value of `AleState.state` in monitor mode (`false` vs absent vs
-   `"OFF"`) — finalise the `state` type (§3.4).
-2. Does the daemon expose ALE **commands** over the WS `hermes.v1` channel?
-   If yes, route `accept`/`reject` through it for the RINGING window (§4).
-3. Confirm the shared catch-all route resolves in each app's build (Next.js
-   route handler imported from a package subpath) — verify the `./server`
-   export with `moduleResolution: bundler` and no client/server boundary leak.
-4. Confirm `GET /ale/events` pagination shape (`{ data, next_cursor }`) matches
-   the other collections, for the snapshot seed.
-5. Does `hello.topics`/`hello.commands` enumerate ALE capabilities (for
-   feature-gating the UI when ALE is not built / `ale:enable_ale` off)?
+1. ✅ `AleState.state` in monitor mode is `"OFF"` (required, non-nullable) — see §3.4.
+2. ✅ The daemon exposes all seven `ale.*` commands over the WS `hermes.v1`
+   channel; `accept`/`reject` go over WS for the RINGING window (see §4).
+3. ✅ The shared handler is mounted as `[[...slug]]` (optional catch-all) so
+   `GET /api/ale` (state) also resolves; `./server` works under
+   `moduleResolution: bundler` with no client/server boundary leak.
+4. ✅ `GET /ale/events` returns `{ data, next_cursor }` like the other
+   collections. The client seeds its ring from the WS `ale.events` snapshot
+   replay (not REST), so `next_cursor` is only used by non-WS consumers.
+5. ✅ `hello.topics`/`hello.commands` enumerate `ale.state`, `ale.events` and
+   the `ale.*` commands — usable for feature-gating the UI (still to be wired
+   into the consumers).
