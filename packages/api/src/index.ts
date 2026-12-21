@@ -109,6 +109,16 @@ export type {
   RigGetArgs,
   RigSetArgs,
   RigWatchArgs,
+  AleGeneration,
+  AleWaveform,
+  AleMode,
+  AleStateValue,
+  AleEventKind,
+  AleState,
+  AleEvent,
+  AleStartArgs,
+  AleCallArgs,
+  AleSoundArgs,
   Mode,
   Message,
   Conversation,
@@ -124,6 +134,19 @@ export type {
 export { destArray, stationId, canonicalize } from './normalize';
 export { buildConversations, filterConversation } from './conversation';
 export { MODES, DIGITAL_MODES, isDigitalMode } from './radio';
+export {
+  ALE_STATES_2G,
+  ALE_STATES_4G,
+  ALE_STATES,
+  ALE_EVENT_KINDS,
+  ALE_ADDRESS_RE,
+  ALE_ADDRESS_MAX,
+  ALE_AMD_MAX,
+  ALE_LOST_CHAR,
+  normalizeAmd,
+  renderAmd,
+} from './ale';
+export type { NormalizeAmdResult } from './ale';
 
 export const hermesGet = (path: string, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'GET', undefined, cookie, authorization);
