@@ -159,6 +159,20 @@
     "changePassword": "Cambiar contraseña",
     "passwordChanged": "Contraseña cambiada."
   },
+  "power": {
+    "title": "Energía del sistema",
+    "description": "Reinicie o apague esta estación.",
+    "reboot": "Reiniciar",
+    "shutdown": "Apagar",
+    "rebootTitle": "¿Reiniciar la estación?",
+    "rebootMessage": "La estación se reiniciará. La radio, el GPS y la mensajería no estarán disponibles por un momento.",
+    "shutdownTitle": "¿Apagar la estación?",
+    "shutdownMessage": "La estación se apagará. Deberá encenderse de nuevo manualmente.",
+    "rebooting": "Reiniciando…",
+    "shuttingDown": "Apagando…",
+    "cancel": "Cancelar",
+    "error": "No se pudo conectar con la estación."
+  },
   "location": {
     "title": "Posición actual",
     "fix3d": "Fijación 3D",

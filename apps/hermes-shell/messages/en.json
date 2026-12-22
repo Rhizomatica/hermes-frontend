@@ -159,6 +159,20 @@
     "changePassword": "Change password",
     "passwordChanged": "Password changed."
   },
+  "power": {
+    "title": "System power",
+    "description": "Restart or shut down this station.",
+    "reboot": "Restart",
+    "shutdown": "Shut down",
+    "rebootTitle": "Restart the station?",
+    "rebootMessage": "The station will restart. Radio, GPS and messaging will be briefly unavailable.",
+    "shutdownTitle": "Shut down the station?",
+    "shutdownMessage": "The station will power off. It must be switched back on manually.",
+    "rebooting": "Restarting…",
+    "shuttingDown": "Shutting down…",
+    "cancel": "Cancel",
+    "error": "Could not reach the station."
+  },
   "location": {
     "title": "Current position",
     "fix3d": "3D fix",

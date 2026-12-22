@@ -98,6 +98,10 @@ vi.mock('@/hooks/useGpsPosition', () => ({
   useGpsPosition: () => ({ position: gpsState.position, refresh: vi.fn() }),
 }));
 
+vi.mock('@/components/SystemPowerCard', () => ({
+  default: () => <div data-testid="system-power" />,
+}));
+
 vi.mock('@/components/StationStatusCard', () => ({
   default: ({ user }: { user: { name: string; initials: string } }) => (
     <div data-testid="station-status">
@@ -227,6 +231,17 @@ describe('AppSelector', () => {
 
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     expect(hrefs).toContain('/users');
+  });
+
+  it('shows the system power card only to admins', () => {
+    guardState.user = makeUser();
+    const { unmount } = render(<AppSelector />);
+    expect(screen.queryByTestId('system-power')).toBeNull();
+    unmount();
+
+    guardState.user = makeUser({ role: 'admin' });
+    render(<AppSelector />);
+    expect(screen.getByTestId('system-power')).toBeTruthy();
   });
 
   it('notes which apps are not enabled on this station', () => {

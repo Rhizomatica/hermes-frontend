@@ -23,6 +23,7 @@ export default defineConfig({
       '@/lib/gpsCache': resolve(__dirname, 'apps/hermes-gps/src/lib/gpsCache'),
       '@/components/AppCard': resolve(__dirname, 'apps/hermes-shell/src/components/AppCard'),
       '@/components/StationStatusCard': resolve(__dirname, 'apps/hermes-shell/src/components/StationStatusCard'),
+      '@/components/SystemPowerCard': resolve(__dirname, 'apps/hermes-shell/src/components/SystemPowerCard'),
       '@/components/LocationMapCard': resolve(__dirname, 'apps/hermes-shell/src/components/LocationMapCard'),
       '@/hooks/useGpsPosition': resolve(__dirname, 'apps/hermes-shell/src/hooks/useGpsPosition'),
       '@/components/users': resolve(__dirname, 'apps/hermes-shell/src/components/users'),

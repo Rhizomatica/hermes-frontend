@@ -16,6 +16,7 @@ import { useRadioStatus } from '@/hooks/useRadioStatus';
 import { useStationInfo } from '@/hooks/useStationInfo';
 import { useGpsPosition } from '@/hooks/useGpsPosition';
 import StationStatusCard from '@/components/StationStatusCard';
+import SystemPowerCard from '@/components/SystemPowerCard';
 
 /**
  * App selector page — authenticated home screen for hermes-shell.
@@ -186,6 +187,8 @@ export default function AppSelector() {
             />
           ) : null}
         </div>
+
+        {user.role === 'admin' && <SystemPowerCard />}
       </PageContainer>
     </PageShell>
   );
