@@ -172,12 +172,34 @@ body {
   color: var(--foreground);
 }
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+/*
+ * The station's touchscreen browser is Chromium 87 (Qt 5 WebEngine). It has
+ * no :where(), and drops every rule that uses it, so none is used here. These
+ * stand in for the two preflight rules that use :where() (the button reset and
+ * the focus outline), re-written without it and with the same selectors.
+ */
+button,
+input[type='button'],
+input[type='reset'],
+input[type='submit'] {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-html :where(input, textarea)::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted-foreground);
   opacity: 1;
 }
