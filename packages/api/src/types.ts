@@ -511,8 +511,8 @@ export type AleEventKind =
  *
  * `running`, `mode` and `state` are always present; without ALE (not built, or
  * `ale:enable_ale` off) the daemon reports `running: false`, `mode: monitor`
- * and `state: OFF`. The remaining fields are only present while a call, link
- * or sounding is active.
+ * and `state: OFF`. The daemon always sends every field, with `peer` and
+ * `channel_heard_at` as `null` when empty.
  */
 export interface AleState {
   /** ALE is built in and `ale:enable_ale` is on. */
