@@ -43,12 +43,12 @@ function renderProvider() {
     }),
     sendCommand,
   });
-  render(
+  const view = render(
     <AleProvider>
       <Probe />
     </AleProvider>,
   );
-  return { sendCommand };
+  return { sendCommand, rerender: view.rerender };
 }
 
 beforeEach(() => {
@@ -112,6 +112,36 @@ describe('AleProvider', () => {
     });
     expect(ctx?.events).toHaveLength(1);
     expect(ctx?.events[0]?.id).toBe(1);
+  });
+
+  it('clears the event ring when the connection drops', () => {
+    const { sendCommand, rerender } = renderProvider();
+    act(() => {
+      handlers.get('ale.events')?.({
+        topic: 'ale.events',
+        seq: 0,
+        ts: '2026-12-21T00:00:00Z',
+        snapshot: true,
+        data: { id: 1, at: '2026-12-21T00:00:00Z', kind: 'call', peer: 'PU2UIT3' },
+      });
+    });
+    expect(ctx?.events).toHaveLength(1);
+
+    useWebSocket.mockReturnValue({
+      connectionState: 'reconnecting',
+      hello: { role: 'operator' },
+      subscribe: vi.fn(() => vi.fn()),
+      sendCommand,
+    });
+    act(() => {
+      rerender(
+        <AleProvider>
+          <Probe />
+        </AleProvider>,
+      );
+    });
+
+    expect(ctx?.events).toHaveLength(0);
   });
 
   it('routes commands through sendCommand', async () => {

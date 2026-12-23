@@ -32,7 +32,8 @@ export const initialAleStore: AleStore = {
 export type AleAction =
   | { type: 'state'; event: WsTopicEvent }
   | { type: 'event'; event: WsTopicEvent }
-  | { type: 'resync' };
+  | { type: 'resync' }
+  | { type: 'disconnect' };
 
 export function aleReducer(store: AleStore, action: AleAction): AleStore {
   switch (action.type) {
@@ -42,6 +43,12 @@ export function aleReducer(store: AleStore, action: AleAction): AleStore {
       return applyEvent(store, action.event);
     case 'resync':
       return { ...store, resyncToken: store.resyncToken + 1 };
+    case 'disconnect':
+      // The socket dropped: the event ring is stale. radiod restarts its id
+      // sequence at 1 on (re)start and, when its history is empty, sends no
+      // snapshot event, so the ring must be cleared here rather than left to
+      // the snapshot replay.
+      return { ...store, events: [] };
     default:
       return store;
   }
@@ -52,9 +59,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Apply an `ale.state` event. Snapshots replace the state; partial events
- * merge only the keys present. A sequence gap replaces the state and bumps
- * `resyncToken` so the provider subscribes again for a fresh snapshot.
+ * Apply an `ale.state` event. Snapshots (and the first state) replace the
+ * state; partial events merge only the keys present. A sequence gap still
+ * merges (partial events carry only the fields that changed, so replacing
+ * would drop the rest until the next snapshot) but also bumps `resyncToken` so
+ * the provider subscribes again for a fresh snapshot.
  */
 function applyState(store: AleStore, event: WsTopicEvent): AleStore {
   if (!isRecord(event.data)) return store;
@@ -62,24 +71,33 @@ function applyState(store: AleStore, event: WsTopicEvent): AleStore {
   const patch = event.data as Partial<AleState>;
   const gap = !event.snapshot && store.stateSeq !== null && event.seq !== store.stateSeq + 1;
 
-  if (event.snapshot || store.state === null || gap) {
-    return {
-      ...store,
-      state: patch as AleState,
-      stateSeq: event.seq,
-      resyncToken: gap ? store.resyncToken + 1 : store.resyncToken,
-    };
+  if (event.snapshot || store.state === null) {
+    return { ...store, state: patch as AleState, stateSeq: event.seq };
   }
 
-  return { ...store, state: { ...store.state, ...patch }, stateSeq: event.seq };
+  return {
+    ...store,
+    state: { ...store.state, ...patch },
+    stateSeq: event.seq,
+    resyncToken: gap ? store.resyncToken + 1 : store.resyncToken,
+  };
 }
 
 /**
  * Apply an `ale.events` event: append one event to the ring, deduplicated by
- * `id` and bounded to {@link ALE_EVENT_RING_MAX} (oldest first). The snapshot
- * replay on (re)subscribe re-seeds the ring; dedup keeps it free of overlap.
+ * `id` and bounded to {@link ALE_EVENT_RING_MAX} (oldest first). A snapshot
+ * begins the ring afresh — radiod restarts its id sequence at 1 on (re)start
+ * and replays its whole history on each subscribe, so any prior ring is stale
+ * and its ids would otherwise shadow the new events.
  */
 function applyEvent(store: AleStore, event: WsTopicEvent): AleStore {
+  if (event.snapshot) {
+    return appendEvent({ ...store, events: [] }, event);
+  }
+  return appendEvent(store, event);
+}
+
+function appendEvent(store: AleStore, event: WsTopicEvent): AleStore {
   if (!isRecord(event.data)) return store;
   const aleEvent = event.data as AleEvent;
   if (typeof aleEvent.id !== 'number') return store;

@@ -61,6 +61,14 @@ export function AleProvider({ children, base }: { children: ReactNode; base?: st
     };
   }, [subscribe, store.resyncToken]);
 
+  // On disconnect the event ring is stale (radiod restarts its id sequence at
+  // 1 on (re)start, and an empty history sends no snapshot event), so clear it.
+  useEffect(() => {
+    if (connectionState === 'reconnecting' || connectionState === 'disconnected') {
+      dispatch({ type: 'disconnect' });
+    }
+  }, [connectionState]);
+
   const refresh = useCallback(() => dispatch({ type: 'resync' }), []);
 
   const commands = useMemo(() => createAleCommands(sendCommand, base), [sendCommand, base]);

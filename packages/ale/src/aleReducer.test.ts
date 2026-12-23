@@ -72,7 +72,20 @@ describe('aleReducer — state', () => {
       type: 'state',
       event: stateEvent({ seq: 9, data: { state: 'CALLING' } }),
     });
-    expect(gapped.state?.state).toBe('CALLING');
+    expect(gapped.state).toEqual({ ...baseState(), state: 'CALLING' });
+    expect(gapped.resyncToken).toBe(1);
+  });
+
+  it('merges the changed field on a gap rather than dropping the others', () => {
+    const seeded = aleReducer(initialAleStore, {
+      type: 'state',
+      event: stateEvent({ snapshot: true, seq: 1, data: baseState() }),
+    });
+    const gapped = aleReducer(seeded, {
+      type: 'state',
+      event: stateEvent({ seq: 4, data: { votes: 12 } }),
+    });
+    expect(gapped.state).toEqual({ ...baseState(), votes: 12 });
     expect(gapped.resyncToken).toBe(1);
   });
 
@@ -133,6 +146,28 @@ describe('aleReducer — events', () => {
     expect(store.events).toHaveLength(ALE_EVENT_RING_MAX);
     expect(store.events[0]?.id).toBe(6);
     expect(store.events[ALE_EVENT_RING_MAX - 1]?.id).toBe(ALE_EVENT_RING_MAX + 5);
+  });
+
+  it('clears the ring on a snapshot (ids restart after a daemon restart)', () => {
+    let store = initialAleStore;
+    store = aleReducer(store, { type: 'event', event: eventEvent(makeEvent(1)) });
+    store = aleReducer(store, { type: 'event', event: eventEvent(makeEvent(2)) });
+
+    // radiod restarts and replays its history starting at id 1 again.
+    store = aleReducer(store, {
+      type: 'event',
+      event: eventEvent(makeEvent(1), { snapshot: true }),
+    });
+    store = aleReducer(store, { type: 'event', event: eventEvent(makeEvent(2)) });
+
+    expect(store.events.map((e) => e.id)).toEqual([1, 2]);
+  });
+
+  it('clears the ring on disconnect', () => {
+    let store = initialAleStore;
+    store = aleReducer(store, { type: 'event', event: eventEvent(makeEvent(1)) });
+    store = aleReducer(store, { type: 'disconnect' });
+    expect(store.events).toEqual([]);
   });
 
   it('ignores an event without a numeric id', () => {
