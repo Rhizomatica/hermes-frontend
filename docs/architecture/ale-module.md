@@ -67,6 +67,7 @@ reference (commit `main 186f772` era).
 | `running` | boolean | ALE built in and `ale:enable_ale` on |
 | `mode` | `monitor` \| `listen` \| `scan` | |
 | `state` | see §3.4 | link-layer state; "off" in monitor mode |
+| `call_waiting` | boolean? | true while an incoming call waits for `accept`/`reject` (2G and 4G; the 4G-only `RINGING` state never appears in 2G) |
 | `self` | string? | ≤15 chars |
 | `peer` | string \| null | called / calling / linked |
 | `frequency_hz` | int? | |
@@ -139,11 +140,14 @@ shared with 2G).
 
 ### 3.6 Key behaviours to encode in the UI
 
-- **RINGING window** — a 4G call for this station waits for `accept`/`reject`
+- **Incoming-call window** — a call for this station waits for `accept`/`reject`
   only while the caller waits for the confirm: **≈2.5 s** (Deep WALE) /
-  **≈3.7 s** (Fast), or `ale:accept_timeout_s` if sooner. The UI must put an
-  accept/reject control in front of the user immediately, or rely on
-  `ale:auto_respond` / `ale:answer` allowlisting.
+  **≈3.7 s** (Fast), or `ale:accept_timeout_s` if sooner. A 2G caller that has
+  several channels moves on to the next one after **≈2.4 s**, so the accept must
+  go out immediately too. The UI must put an accept/reject control in front of
+  the user at once, or rely on `ale:auto_respond` / `ale:answer` allowlisting.
+  Detect a waiting call with `AleState.call_waiting` (true for both generations)
+  rather than the 4G-only `state: RINGING`.
 - **`reject`** sends a TWAS (2G) or an LSU_Term with reason REFUSED (4G); the
   caller stops and does not retry.
 - **AMD charset** — send: uppercase only, within `0x20–0x5F` (a space is a valid
@@ -244,6 +248,7 @@ export interface AleState {
   running: boolean;
   mode: AleMode;
   state: AleStateValue;             // 'OFF' in monitor mode (not null/false)
+  call_waiting?: boolean;           // true while a call waits for accept/reject (2G and 4G)
   self?: string;
   peer?: string | null;
   frequency_hz?: number;
@@ -351,10 +356,11 @@ WS `HermesCommandError` or the REST RFC 9457 `Problem` into a single typed
 `AleCommandError` carrying `code` (and `status` for REST).
 
 **Shared UI primitives** (optional, phase 2): a `useRinging()` selector that is
-true while `state.state === 'RINGING'`, and a presentational `<AleCallPrompt>`
-(peer, AMD text, generation/waveform, Accept/Reject) + `<AleStatusBadge>` that
-the shell/radio can drop in. i18n strings follow the existing `messages/*.json`
-pattern (en/pt/es).
+true while `state.call_waiting` (the cross-generation "a call is waiting"
+signal — `state.state === 'RINGING'` is 4G-only and misses every 2G call), and a
+presentational `<AleCallPrompt>` (peer, AMD text, generation/waveform,
+Accept/Reject) + `<AleStatusBadge>` that the shell/radio can drop in. i18n
+strings follow the existing `messages/*.json` pattern (en/pt/es).
 
 ### 5.5 The RINGING window — cross-app UX
 

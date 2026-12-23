@@ -520,6 +520,12 @@ export interface AleState {
   mode: AleMode;
   /** The link layer's state; `OFF` in monitor mode. */
   state: AleStateValue;
+  /**
+   * True while an incoming call waits for `accept`/`reject`. Carried for both
+   * generations: a 2G call shows `state: HANDSHAKE` (the 4G-only `RINGING`
+   * never appears), so use this rather than `state` to detect a waiting call.
+   */
+  call_waiting?: boolean;
   /** This station's ALE address (≤15 chars). */
   self?: string;
   /** The address called, calling or linked (≤15 chars). */
