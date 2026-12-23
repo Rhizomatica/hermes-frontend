@@ -104,7 +104,7 @@ reference (commit `main 186f772` era).
 - **`AleStartArgs`**: `{ mode: 'listen' | 'scan' }`
 - **`AleCallArgs`**:
   - `to` — string, required, `^[A-Z0-9@?]+$`, ≤15
-  - `amd` — string?, expanded set `0x20–0x5F` (uppercase, space→underscore), ≤90; `^…` tokens are HERMES handoff tokens (`^D` = data link)
+  - `amd` — string?, expanded set `0x20–0x5F` (uppercase, ≤90; a space is a valid character and is kept); `^…` tokens are HERMES handoff tokens (`^D` = data link)
   - `handoff` — `data` | `voice`?
   - `voice_mode` — `ssb` | `rade`? (with `handoff: voice`)
   - `generation` — `2g` | `4g`?
@@ -146,8 +146,9 @@ shared with 2G).
   `ale:auto_respond` / `ale:answer` allowlisting.
 - **`reject`** sends a TWAS (2G) or an LSU_Term with reason REFUSED (4G); the
   caller stops and does not retry.
-- **AMD charset** — send: uppercase only, `0x20–0x5F`, space→underscore, ≤90.
-  Render: `~` marks a lost character. Untrusted input; render as plain text.
+- **AMD charset** — send: uppercase only, within `0x20–0x5F` (a space is a valid
+  character), ≤90. Render: `~` marks a lost character. Untrusted input; render
+  as plain text.
 - **Role** — all mutating ALE operations require `operator`; reads are
   `readonly`.
 
@@ -295,8 +296,8 @@ export interface AleSoundArgs {
 - `ALE_STATES_2G`, `ALE_STATES_4G`, `ALE_STATES` (union) — for labels/badges.
 - `ALE_EVENT_KINDS` — for the event log.
 - `ALE_ADDRESS_RE = /^[A-Z0-9@?]+$/`, `ALE_AMD_MAX = 90`.
-- `normalizeAmd(text)` — uppercase, map space→underscore, reject chars outside
-  `0x20–0x5F`, enforce ≤90. Returns `{ ok, value?, error? }`.
+- `normalizeAmd(text)` — uppercase, reject chars outside `0x20–0x5F` (a space
+  is valid and kept), enforce ≤90. Returns `{ ok, value?, error? }`.
 - `renderAmd(text)` — escape for plain-text render; `~` → a visible "lost char"
   glyph (e.g. `·`/`�`) in UI only, never on the wire.
 

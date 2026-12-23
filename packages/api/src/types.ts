@@ -585,8 +585,9 @@ export interface AleStartArgs {
  *
  * `to` is required and must match the ALE address pattern
  * (`^[A-Z0-9@?]+$`, ≤15 chars). `amd` uses the expanded set (`0x20–0x5F`,
- * uppercase, space→underscore, ≤90) — validate with `normalizeAmd` from
- * `@hermes/api`. `waveform` is 4G-only; a 2G call with it sends 422.
+ * uppercase, ≤90; a space is a valid character and is kept) — validate with
+ * `normalizeAmd` from `@hermes/api`. `waveform` is 4G-only; a 2G call with it
+ * sends 422.
  */
 export interface AleCallArgs {
   to: string;

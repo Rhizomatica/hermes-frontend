@@ -78,19 +78,19 @@ export type NormalizeAmdResult =
 /**
  * Validate and normalize AMD text for sending over the air.
  *
- * Applies the daemon's expanded set (`0x20–0x5F`): the text is uppercased,
- * spaces become underscores, and any character outside the set is rejected.
- * The result is also limited to {@link ALE_AMD_MAX} characters.
+ * Applies the daemon's expanded set (`0x20–0x5F`): the text is uppercased and
+ * any character outside the set is rejected. A space (`0x20`) is the bottom of
+ * that range and is kept as-is — it is a valid character, not something to
+ * replace. The result is also limited to {@link ALE_AMD_MAX} characters.
  *
  * @example
- * normalizeAmd('hello world')   // => { ok: true, value: 'HELLO_WORLD' }
+ * normalizeAmd('hello world')   // => { ok: true, value: 'HELLO WORLD' }
  * normalizeAmd('café')          // => { ok: false, error: "character 'É' … not in the ALE charset" }
  */
 export function normalizeAmd(text: string): NormalizeAmdResult {
   const upper = text.toUpperCase();
-  const withUnderscores = upper.replace(/ /g, '_');
 
-  for (const ch of withUnderscores) {
+  for (const ch of upper) {
     const code = ch.charCodeAt(0);
     if (code < 0x20 || code > 0x5f) {
       const hex = code.toString(16).toUpperCase().padStart(4, '0');
@@ -101,14 +101,14 @@ export function normalizeAmd(text: string): NormalizeAmdResult {
     }
   }
 
-  if (withUnderscores.length > ALE_AMD_MAX) {
+  if (upper.length > ALE_AMD_MAX) {
     return {
       ok: false,
       error: `AMD text must be at most ${ALE_AMD_MAX} characters`,
     };
   }
 
-  return { ok: true, value: withUnderscores };
+  return { ok: true, value: upper };
 }
 
 /**

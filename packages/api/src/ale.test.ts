@@ -90,19 +90,19 @@ describe('normalizeAmd', () => {
     expect(normalizeAmd('hello')).toEqual({ ok: true, value: 'HELLO' });
   });
 
-  it('maps spaces to underscores', () => {
-    expect(normalizeAmd('hello world')).toEqual({ ok: true, value: 'HELLO_WORLD' });
+  it('keeps spaces as-is (a space is a valid 0x20 character)', () => {
+    expect(normalizeAmd('hello world')).toEqual({ ok: true, value: 'HELLO WORLD' });
   });
 
   it('keeps digits and punctuation in the expanded set', () => {
     expect(normalizeAmd('cq 123!@#$%^&*')).toEqual({
       ok: true,
-      value: 'CQ_123!@#$%^&*',
+      value: 'CQ 123!@#$%^&*',
     });
   });
 
-  it('keeps HERMES handoff tokens (^D, ^V)', () => {
-    expect(normalizeAmd('^D see you')).toEqual({ ok: true, value: '^D_SEE_YOU' });
+  it('keeps HERMES handoff tokens (^D, ^V) and spaces', () => {
+    expect(normalizeAmd('^D see you')).toEqual({ ok: true, value: '^D SEE YOU' });
   });
 
   it('rejects a character outside the expanded set (accented)', () => {
