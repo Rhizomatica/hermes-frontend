@@ -1,6 +1,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import { buildRequestOptions } from './requestOptions';
+import type { AleStartArgs, AleCallArgs, AleSoundArgs, AleEventsQuery } from './types';
 
 function getBase(): string {
   const url = process.env.HERMES_API_URL ?? 'http://localhost:8080';
@@ -109,6 +110,17 @@ export type {
   RigGetArgs,
   RigSetArgs,
   RigWatchArgs,
+  AleGeneration,
+  AleWaveform,
+  AleMode,
+  AleStateValue,
+  AleEventKind,
+  AleState,
+  AleEvent,
+  AleStartArgs,
+  AleCallArgs,
+  AleSoundArgs,
+  AleEventsQuery,
   Mode,
   Message,
   Conversation,
@@ -124,6 +136,19 @@ export type {
 export { destArray, stationId, canonicalize } from './normalize';
 export { buildConversations, filterConversation } from './conversation';
 export { MODES, DIGITAL_MODES, isDigitalMode } from './radio';
+export {
+  ALE_STATES_2G,
+  ALE_STATES_4G,
+  ALE_STATES,
+  ALE_EVENT_KINDS,
+  ALE_ADDRESS_RE,
+  ALE_ADDRESS_MAX,
+  ALE_AMD_MAX,
+  ALE_LOST_CHAR,
+  normalizeAmd,
+  renderAmd,
+} from './ale';
+export type { NormalizeAmdResult } from './ale';
 
 export const hermesGet = (path: string, cookie?: string, authorization?: string) =>
   hermesRequest(path, 'GET', undefined, cookie, authorization);
@@ -152,6 +177,46 @@ export const listProfiles = (cookie?: string, authorization?: string) =>
 
 export const getRadioSettings = (cookie?: string, authorization?: string) =>
   hermesGet('/api/v2/radio/settings', cookie, authorization);
+
+/**
+ * ALE REST helpers used by the apps' same-origin proxy routes.
+ * The browser never calls the daemon REST directly.
+ */
+export const getAleState = (cookie?: string, authorization?: string) =>
+  hermesGet('/api/v2/ale', cookie, authorization);
+
+export const getAleEvents = (
+  query?: AleEventsQuery,
+  cookie?: string,
+  authorization?: string,
+) => {
+  const params = new URLSearchParams();
+  if (query?.limit != null) params.set('limit', String(query.limit));
+  if (query?.cursor != null) params.set('cursor', query.cursor);
+  const qs = params.toString();
+  return hermesGet(`/api/v2/ale/events${qs ? `?${qs}` : ''}`, cookie, authorization);
+};
+
+export const startAle = (body: AleStartArgs, cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/start', body, cookie, authorization);
+
+export const stopAle = (cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/stop', {}, cookie, authorization);
+
+export const callAle = (body: AleCallArgs, cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/call', body, cookie, authorization);
+
+export const acceptAle = (cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/accept', {}, cookie, authorization);
+
+export const rejectAle = (cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/reject', {}, cookie, authorization);
+
+export const terminateAle = (cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/terminate', {}, cookie, authorization);
+
+export const soundAle = (body: AleSoundArgs, cookie?: string, authorization?: string) =>
+  hermesPost('/api/v2/ale/sound', body, cookie, authorization);
 
 interface MultipartFile {
   fieldName: string;

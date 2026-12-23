@@ -17,6 +17,7 @@
       "shell",
       "gps",
       "chat",
+      "ale",
       "api",
       "ui",
       "shared-auth",

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@hermes/ale": "*",
     "@hermes/api": "*",
     "@hermes/shared-auth": "*",
     "@hermes/tailwind-config": "*",
