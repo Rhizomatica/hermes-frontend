@@ -357,10 +357,12 @@ WS `HermesCommandError` or the REST RFC 9457 `Problem` into a single typed
 
 **Shared UI primitives** (optional, phase 2): a `useRinging()` selector that is
 true while `state.call_waiting` (the cross-generation "a call is waiting"
-signal — `state.state === 'RINGING'` is 4G-only and misses every 2G call), and a
+signal — `state.state === 'RINGING'` is 4G-only and misses every 2G call), a
 presentational `<AleCallPrompt>` (peer, AMD text, generation/waveform,
-Accept/Reject) + `<AleStatusBadge>` that the shell/radio can drop in. i18n
-strings follow the existing `messages/*.json` pattern (en/pt/es).
+Accept/Reject) for the shell's global notifier, and an `<AleStatusBadge>`. The
+shell owns the single ringing prompt; the radio app carries the live-call
+controls instead. i18n strings follow the existing `messages/*.json` pattern
+(en/pt/es).
 
 ### 5.5 The RINGING window — cross-app UX
 
@@ -370,16 +372,20 @@ react on a 7-inch touchscreen. Design guidance, encoded in the module:
 1. **Near-zero-latency path** — accept/reject must not wait on a round-trip
    through a slow proxy; prefer the WS command path if it exists (§4 verify
    item). Pre-focus the accept button; large touch targets.
-2. **Persistent, app-independent prompt** — the shell (the always-present app /
-   launcher) should be able to render the ringing prompt regardless of which
-   app is active, because the caller will not wait. This is the strongest
-   argument for a *shared* module rather than burying the prompt in the radio
-   app.
-3. **Auto-respond / allowlist is the fallback** — for unattended operation,
+2. **One global notifier, owned by the shell** — the shell (the always-present
+   launcher) is the single place that renders the ringing prompt, so the user
+   sees it no matter which app is on screen. Other apps do not render their own
+   prompt. The caller will not wait, so the prompt must appear immediately.
+3. **Accept → hand off to the radio app** — when the user accepts, the shell
+   sends `accept` over the WebSocket *first* (within the window), then redirects
+   the browser to the radio app (`appUrl('radio')` from `@hermes/shared-auth`),
+   where the now-live link's voice/data controls are. Fire the command before
+   navigating — never let the redirect delay the accept.
+4. **Auto-respond / allowlist is the fallback** — for unattended operation,
    surface `auto_respond` from `AleState` and recommend `ale:auto_respond` or
    `ale:answer` allowlisting in core.ini. The frontend must not assume a human
    is watching.
-4. **Reject = final** — the UI copy should make clear that reject sends a
+5. **Reject = final** — the UI copy should make clear that reject sends a
    REFUSED and the caller will not retry.
 
 ## 6. Configuration is read-only from the frontend
@@ -402,8 +408,8 @@ The module is built once; each app opts in to the slice it needs.
 
 | App | Consumes | Notes |
 | --- | --- | --- |
-| **hermes-radio** | full — control, call, sound, event log, ringing prompt | operator role; mounts the shared `/api/ale/[...slug]` route |
-| **hermes-shell** | station status (mode/state/generation) + global ringing prompt | readonly + `accept`/`reject` only; mounts the same shared route |
+| **hermes-radio** | full — control, call, sound, event log, live call (voice/data) | operator role; mounts the shared `/api/ale/[...slug]` route; where the user lands after accepting |
+| **hermes-shell** | station status (mode/state/generation) + the one global ringing prompt | readonly + `accept`/`reject` only; owns the prompt and redirects to the radio app on accept |
 | **hermes-chat** | `amd` / `wale_pdu` text as a read-only feed | future; WebSocket only, no route needed |
 | **hermes-gps** | none initially | |
 
@@ -431,8 +437,8 @@ only read over WebSocket (chat) mount nothing.
 3. ✅ **`@hermes/ale` client**: `AleProvider`/`useAle`, reducer, commands.
 4. **hermes-radio** ALE control UI + event log (first consumer, validates the
    module end-to-end against a live station).
-5. **hermes-shell** station ALE status + global ringing prompt (proves the
-   cross-app story and the RINGING UX).
+5. **hermes-shell** station ALE status + global ringing prompt, redirecting to
+   the radio app on accept (proves the cross-app story and the RINGING UX).
 6. **(future)** chat AMD/wale_pdu feed.
 
 ## 10. Open questions / verify against a live station
