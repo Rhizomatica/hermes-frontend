@@ -375,12 +375,16 @@ react on a 7-inch touchscreen. Design guidance, encoded in the module:
 2. **One global notifier, owned by the shell** — the shell (the always-present
    launcher) is the single place that renders the ringing prompt, so the user
    sees it no matter which app is on screen. Other apps do not render their own
-   prompt. The caller will not wait, so the prompt must appear immediately.
+   prompt. The caller will not wait, so the prompt must appear immediately —
+   and auto-dismiss when `call_waiting` returns to false (the caller timed out
+   and moved on), so a stale prompt never sticks.
 3. **Accept → hand off to the radio app** — when the user accepts, the shell
    sends `accept` over the WebSocket *first* (within the window), then redirects
    the browser to the radio app (`appUrl('radio')` from `@hermes/shared-auth`),
-   where the now-live link's voice/data controls are. Fire the command before
-   navigating — never let the redirect delay the accept.
+   where the now-live link's controls are. The landing view follows
+   `AleState.handoff`: `voice` → the voice/PTT controls, `data` → the AMD/message
+   view, `none` → the ALE status. Fire the command before navigating — never let
+   the redirect delay the accept.
 4. **Auto-respond / allowlist is the fallback** — for unattended operation,
    surface `auto_respond` from `AleState` and recommend `ale:auto_respond` or
    `ale:answer` allowlisting in core.ini. The frontend must not assume a human
