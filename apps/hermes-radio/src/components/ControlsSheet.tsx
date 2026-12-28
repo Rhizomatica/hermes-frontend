@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import { Surface } from '@hermes/ui';
+import { usePanelPreference } from '@/hooks/usePanelPreference';
 import { formatRigNumber, type RigControl } from '@/lib/rigControls';
 import FuncControl from './controls/FuncControl';
 import LevelControl from './controls/LevelControl';
@@ -107,7 +107,7 @@ function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGro
  */
 export default function ControlsSheet({ controls, disabled = false, onSet, onCommit }: ControlsSheetProps) {
   const t = useTranslations('radio');
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, toggleAll] = usePanelPreference('moreControls');
 
   const visible = controls.filter((c) => c.core || showAll);
   const hasMore = controls.some((c) => !c.core);
@@ -134,7 +134,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
       {hasMore && (
         <button
           type="button"
-          onClick={() => setShowAll((value) => !value)}
+          onClick={toggleAll}
           className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
           style={{ minHeight: '44px' }}
           aria-expanded={showAll}
