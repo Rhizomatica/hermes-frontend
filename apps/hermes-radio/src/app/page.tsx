@@ -24,6 +24,7 @@ import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
+import BrowserVolume from '@/components/BrowserVolume';
 import DriveControl from '@/components/DriveControl';
 import RigControlsPanel from '@/components/RigControlsPanel';
 import Collapsible from '@/components/Collapsible';
@@ -126,6 +127,12 @@ export default function RadioPage() {
       element.setSinkId(audioPref.outputDeviceId).catch(() => {});
     }
   }, [audioPref.outputDeviceId]);
+
+  // Apply the persisted browser volume to the live audio element. The element
+  // only exists in browser mode; headset mode has no WebRTC playback to scale.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = audioPref.volume;
+  }, [audioPref.volume]);
 
   // First run: the operator must choose an audio mode before operating.
   useEffect(() => {
@@ -259,6 +266,10 @@ export default function RadioPage() {
                 canListen={!disconnected && (operator || role === 'user')}
                 withMic={operator && audioPref.micEnabled}
                 onOpenSetup={() => router.replace('/connect')}
+              />
+              <BrowserVolume
+                volume={audioPref.volume}
+                onChange={audioPref.setVolume}
               />
             </>
           ) : (

@@ -82,4 +82,37 @@ describe('useAudioPreference', () => {
     expect(result.current.micEnabled).toBe(true);
     expect(window.localStorage.getItem('hermes.radio.micEnabled')).toBe('1');
   });
+
+  it('defaults the browser volume to full', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    expect(result.current.volume).toBe(1);
+  });
+
+  it('persists and clamps the browser volume', () => {
+    const { result } = renderHook(() => useAudioPreference());
+
+    act(() => result.current.setVolume(0.4));
+
+    expect(result.current.volume).toBe(0.4);
+    expect(window.localStorage.getItem('hermes.radio.volume')).toBe('0.4');
+
+    act(() => result.current.setVolume(3));
+
+    expect(result.current.volume).toBe(1);
+  });
+
+  it('reads the stored browser volume on mount', () => {
+    window.localStorage.setItem('hermes.radio.volume', '0.25');
+    const { result } = renderHook(() => useAudioPreference());
+
+    expect(result.current.volume).toBe(0.25);
+  });
+
+  it('falls back to full volume for a garbage stored value', () => {
+    window.localStorage.setItem('hermes.radio.volume', 'loud');
+    const { result } = renderHook(() => useAudioPreference());
+
+    expect(result.current.volume).toBe(1);
+  });
 });

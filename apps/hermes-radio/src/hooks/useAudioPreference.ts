@@ -10,6 +10,7 @@ const MODE_KEY = 'hermes.radio.audioMode';
 const MIC_ENABLED_KEY = 'hermes.radio.micEnabled';
 const MIC_KEY = 'hermes.radio.micDeviceId';
 const OUTPUT_KEY = 'hermes.radio.outputDeviceId';
+const VOLUME_KEY = 'hermes.radio.volume';
 
 export interface AudioPreference {
   mode: AudioMode;
@@ -21,15 +22,26 @@ export interface AudioPreference {
   micDeviceId: string;
   /** The chosen output device id (empty = default). */
   outputDeviceId: string;
+  /** Browser playback volume (0–1), client-side only. Defaults to 1. */
+  volume: number;
   setMode: (mode: AudioMode) => void;
   setMicEnabled: (enabled: boolean) => void;
   setMicDeviceId: (deviceId: string) => void;
   setOutputDeviceId: (deviceId: string) => void;
+  setVolume: (volume: number) => void;
 }
 
 function readMode(): AudioMode | null {
   const value = readStored(MODE_KEY);
   return value === 'headset' || value === 'browser' ? value : null;
+}
+
+/** Read the stored volume, clamped to 0–1; absent/invalid values fall back to 1. */
+function readVolume(): number {
+  const raw = readStored(VOLUME_KEY);
+  if (raw === null) return 1;
+  const value = Number(raw);
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
 }
 
 /**
@@ -48,6 +60,7 @@ export function useAudioPreference(): AudioPreference {
       micEnabled: readStored(MIC_ENABLED_KEY) === '1',
       micDeviceId: readStored(MIC_KEY) ?? '',
       outputDeviceId: readStored(OUTPUT_KEY) ?? '',
+      volume: readVolume(),
     };
   });
 
@@ -71,15 +84,23 @@ export function useAudioPreference(): AudioPreference {
     writeStored(OUTPUT_KEY, deviceId);
   }, []);
 
+  const setVolume = useCallback((volume: number) => {
+    const clamped = Math.min(1, Math.max(0, volume));
+    setState((prev) => ({ ...prev, volume: clamped }));
+    writeStored(VOLUME_KEY, String(clamped));
+  }, []);
+
   return {
     mode: state.mode,
     configured: state.configured,
     micEnabled: state.micEnabled,
     micDeviceId: state.micDeviceId,
     outputDeviceId: state.outputDeviceId,
+    volume: state.volume,
     setMode,
     setMicEnabled,
     setMicDeviceId,
     setOutputDeviceId,
+    setVolume,
   };
 }
