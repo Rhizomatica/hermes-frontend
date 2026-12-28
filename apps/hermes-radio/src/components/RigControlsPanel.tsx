@@ -37,7 +37,8 @@ export default function RigControlsPanel({
   const enabled = connectionState === 'connected' && role !== 'readonly';
   const rig = useRigControls({ send, subscribe, connectionState, enabled });
 
-  if (!rig.loading && rig.error === null && rig.controls.length === 0) return null;
+  const controls = rig.controls.filter(control => control.name !== 'RFPOWER');
+  if (!rig.loading && rig.error === null && controls.length === 0) return null;
 
   return (
     <section aria-label={t('rigControls')} className="space-y-2">
@@ -51,9 +52,9 @@ export default function RigControlsPanel({
           <LoadingSpinner label={t('loading')} />
         </div>
       )}
-      {!rig.loading && rig.controls.length > 0 && (
+      {!rig.loading && controls.length > 0 && (
         <ControlsSheet
-          controls={rig.controls}
+          controls={controls}
           disabled={disabled}
           onSet={rig.set}
           onCommit={rig.commit}

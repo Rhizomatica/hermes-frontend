@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Mode } from '@hermes/api';
@@ -43,6 +43,20 @@ export default function VfoDial({
   const [entryError, setEntryError] = useState(false);
   const parts = splitFrequency(frequency);
 
+  const dial = useRef<HTMLDivElement>(null);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    const node = dial.current;
+    if (!node || disabled || frequency == null) return;
+    function wheel(event: WheelEvent) {
+      if (!event.deltaY || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      onStep(event.deltaY < 0 ? stepHz : -stepHz);
+    }
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }, [frequency, disabled, onStep, stepHz]);
+
   function submit(event: FormEvent) {
     event.preventDefault();
     const hz = parseFrequencyInput(entry);
@@ -52,14 +66,16 @@ export default function VfoDial({
     }
     setEntryError(false);
     setEntry('');
+    setEditing(false);
     onSet(hz);
   }
 
   return (
     <Surface aria-label={t('frequency')}>
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-1.5" aria-live="polite">
+      <div ref={dial} className="flex items-center justify-between gap-3">
+        <button type="button" className="min-w-0 text-left" disabled={disabled} title={t('wheel')}
+          aria-label={t('directEntry')} aria-expanded={editing} onClick={() => setEditing(!editing)}>
+          <span className="flex flex-wrap items-baseline gap-1" aria-live="polite">
             <span className="font-mono text-4xl font-black tabular-nums text-foreground">
               {parts?.main ?? '—'}
             </span>
@@ -69,15 +85,16 @@ export default function VfoDial({
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t('mhz')}
             </span>
-          </div>
+          </span>
           {mode && (
             <span className="mt-1 inline-block rounded-md bg-elevated px-2 py-0.5 font-mono text-xs font-bold text-foreground">
               {mode}
             </span>
           )}
-        </div>
+          <span className="ml-2 hidden text-xs text-muted-foreground sm:inline">{t('wheel')}</span>
+        </button>
 
-        <div className="flex shrink-0 flex-col gap-1.5">
+        <div className="flex shrink-0 gap-1.5">
           <button
             type="button"
             onClick={() => onStep(stepHz)}
@@ -121,6 +138,7 @@ export default function VfoDial({
         ))}
       </div>
 
+      {editing && <>
       <form onSubmit={submit} className="mt-3 grid grid-cols-6 gap-1.5">
         <input
           value={entry}
@@ -148,6 +166,7 @@ export default function VfoDial({
       <p className={`mt-1 text-xs ${entryError ? 'text-error' : 'text-muted-foreground'}`}>
         {entryError ? t('frequencyInvalid') : t('frequencyHint')}
       </p>
+      </>}
     </Surface>
   );
 }

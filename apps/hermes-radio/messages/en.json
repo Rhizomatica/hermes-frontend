@@ -27,6 +27,12 @@
     "confirm": "{action} may transmit RF. Continue?"
   },
   "radio": {
+    "drive": "RF drive",
+    "wheel": "Wheel to tune · Click to enter",
+    "passband": "RF passband",
+    "audioSpectrum": "WebRTC audio",
+    "startAnalyzer": "Start audio to see the audio spectrum",
+    "resumeAnalyzer": "Resume audio analyzer",
     "title": "HERMES Radio",
     "loading": "Loading…",
     "logout": "Logout",

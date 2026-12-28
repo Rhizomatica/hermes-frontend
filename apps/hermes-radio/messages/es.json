@@ -27,6 +27,12 @@
     "confirm": "{action} puede transmitir RF. ¿Continuar?"
   },
   "radio": {
+    "drive": "Potencia RF",
+    "wheel": "Rueda para sintonizar · Clic para escribir",
+    "passband": "Banda de RF",
+    "audioSpectrum": "Audio WebRTC",
+    "startAnalyzer": "Inicia el audio para ver el espectro",
+    "resumeAnalyzer": "Reanudar análisis de audio",
     "title": "HERMES Radio",
     "loading": "Cargando…",
     "logout": "Cerrar sesión",

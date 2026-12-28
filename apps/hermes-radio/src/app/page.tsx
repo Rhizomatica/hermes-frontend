@@ -22,6 +22,7 @@ import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
+import DriveControl from '@/components/DriveControl';
 import RigControlsPanel from '@/components/RigControlsPanel';
 
 const CONNECTION_LABELS = {
@@ -56,6 +57,8 @@ export default function RadioPage() {
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
+  const [rigOpen, setRigOpen] = useState(false);
+  const operatingArea = useRef<HTMLDivElement>(null);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
   const { state: ale } = useAle();
   const operator = role === 'admin' || role === 'operator';
@@ -192,7 +195,7 @@ export default function RadioPage() {
 
       <PageContainer paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-3">
         {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <div ref={operatingArea} className="min-h-0 flex-1 space-y-3 overflow-y-auto">
           {readonly && (
             <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('readOnly')}
@@ -212,6 +215,12 @@ export default function RadioPage() {
           {actionError && <ErrorBanner message={actionError} />}
           {tune.error && <ErrorBanner message={tune.error} />}
 
+          <div id="rig-panel" hidden={!rigOpen} className="space-y-2">
+            {state?.power != null && <DriveControl key={state.active_profile + '-' + state.power}
+              power={state.power} disabled={disabled || ptt.keyed}
+              onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
+            <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled} />
+          </div>
           <AlePanel locked={!state || !!state.protection || ptt.keyed} />
           <VfoDial
             frequency={tune.frequency}
@@ -248,14 +257,6 @@ export default function RadioPage() {
             />
           </div>
 
-          {/* Rig controls — core visible, the rest behind "More controls". */}
-          <RigControlsPanel
-            send={send}
-            connectionState={connectionState}
-            role={role}
-            disabled={disabled}
-          />
-
           <div className="flex justify-end">
             <button
               type="button"
@@ -270,7 +271,7 @@ export default function RadioPage() {
         </div>
 
         <div className="shrink-0 border-t border-border pt-3">
-          <div className="space-y-2 px-4">
+          <div className="space-y-1 px-1 sm:px-4">
             {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
               TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
               {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}
@@ -298,9 +299,17 @@ export default function RadioPage() {
               </div>
             )}
 
-            {state && <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold">
+            {state && <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold">
               <span>{t('profile')} {state.active_profile} · {state.frequency_hz / 1000} kHz {state.mode}</span>
-              <span>{t('power')} {state.power == null ? '—' : state.power + '%'}</span>
+              <button type="button" aria-controls="rig-panel" aria-expanded={rigOpen}
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated"
+                onClick={() => {
+                  setRigOpen(!rigOpen);
+                  operatingArea.current?.scrollTo(0, 0);
+                }}>
+                <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                {t('rigControls')} · {state.power == null ? '—' : state.power + '%'}
+              </button>
             </div>}
             <PttButton
               ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
