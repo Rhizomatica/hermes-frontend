@@ -73,3 +73,29 @@ export function dBToIntensity(db: number, minDb: number, maxDb: number): number 
   if (range <= 0) return 0;
   return Math.min(1, Math.max(0, (db - minDb) / range));
 }
+
+/** The embedded sBitx can feed its native speaker clock into the FFT while
+ * advertising the lower configured ring rate. Use the station override only
+ * on that path. LSB data is already reversed, with DC in the last bin. */
+export function passbandFrame(
+  frame: SpectrumFrame, sampleRate: number, nativeRate: number, lsb: boolean,
+): SpectrumFrame {
+  const scale = nativeRate > 0 && sampleRate > 0 ? nativeRate / sampleRate : 1;
+  const binHz = frame.binHz * scale;
+  const startHz = lsb
+    ? frame.startHz + frame.nbins * frame.binHz - (frame.nbins - 1) * binHz
+    : frame.startHz;
+  return { ...frame, startHz, binHz };
+}
+
+/** Radiod reports unnormalised FFT power, which can exceed 0 dB. The
+ * browser analyser reports dBFS. Track the upper edge independently. */
+export function spectrumTop(db: Float32Array, previous: number | null): number {
+  let peak = -120;
+  for (const sample of db) {
+    if (Number.isFinite(sample)) peak = Math.max(peak, sample);
+  }
+  const target = Math.max(-55, peak + 4);
+  if (previous == null || target > previous) return target;
+  return Math.max(target, previous - 0.3);
+}

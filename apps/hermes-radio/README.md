@@ -26,3 +26,21 @@ PTT is available across radio profiles. The status line above PTT shows
 the active profile, dial, mode and drive. In browser mode use **Enable
 microphone** on the operating page to connect or reconnect the microphone.
 The station controls permissions, radio protection and ALE ownership.
+
+## Tuning and waterfalls
+
+Scroll the mouse wheel over the frequency to tune by the selected step.
+Click the readout for direct entry. Open **Rig controls** beside the drive
+percentage above PTT to change drive. **Set** applies it to the displayed
+profile. The browser silences its speaker on PTT press before waiting for
+the station to grant microphone transmission.
+
+The RF passband shows the daemon's demodulated FFT in ascending RF order.
+The audio waterfall independently analyzes the received WebRTC track, in
+Hz. Each display tracks its own peak over a 42 dB range. These are relative
+levels. The RF view covers only the tuned passband.
+
+Use the frame's sample rate by default. On older sBitx deployments where
+the FFT taps the native 96 kHz speaker path but the frame advertises a
+different ring rate, build with `NEXT_PUBLIC_SBITX_SPECTRUM_RATE=96000`.
+Remove that override when the daemon resamples before the FFT.

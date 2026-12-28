@@ -28,6 +28,7 @@ export interface UseRadioAudioResult {
   /** False when the browser has no WebRTC (shows the `not_supported` state). */
   supported: boolean;
   connected: boolean;
+  receivedStream: MediaStream | null;
   rxState: RxState;
   txState: TxState;
   /** `play()` was rejected and needs a second explicit tap (iOS). */
@@ -63,6 +64,7 @@ export function useRadioAudio({
   audioRef,
   micDeviceId,
 }: UseRadioAudioOptions): UseRadioAudioResult {
+  const [receivedStream, setReceivedStream] = useState<MediaStream | null>(null);
   const [connected, setConnected] = useState(false);
   const [rxState, setRxState] = useState<RxState>('idle');
   const [txState, setTxState] = useState<TxState>('idle');
@@ -84,6 +86,7 @@ export function useRadioAudio({
     generation.current++;
     pcRef.current = null;
     setConnected(false);
+    setReceivedStream(null);
     rxActiveRef.current = false;
     txActiveRef.current = false;
 
@@ -109,6 +112,7 @@ export function useRadioAudio({
       const stream = event.streams[0] ?? new MediaStream([event.track]);
       if (audioRef.current) {
         audioRef.current.srcObject = stream;
+        setReceivedStream(stream);
       }
     },
     [audioRef],
@@ -334,6 +338,7 @@ export function useRadioAudio({
 
   return {
     supported,
+    receivedStream,
     connected,
     rxState,
     txState,

@@ -5,6 +5,7 @@ import {
   dBToIntensity,
   dBToY,
   parseSpectrumPayload,
+  passbandFrame, spectrumTop,
   SPECTRUM_MAX_DB,
   SPECTRUM_MIN_DB,
 } from './spectrum';
@@ -97,5 +98,21 @@ describe('dBToIntensity', () => {
 
   it('returns 0 for a zero range', () => {
     expect(dBToIntensity(-50, 0, 0)).toBe(0);
+  });
+});
+
+describe('passband scaling', () => {
+  const frame = { startHz: 6975000, nbins: 128, binHz: 23.4375, db: new Float32Array(128) };
+  it('keeps DC on the dial and maps LSB audio below it at the native clock', () => {
+    const rf = passbandFrame(frame, 48000, 96000, true);
+    expect(binToFrequency(127, rf)).toBe(6978000);
+    expect(binToFrequency(127 - 32, rf)).toBe(6976500);
+  });
+  it('leaves USB metadata alone without an override', () => {
+    expect(passbandFrame(frame, 48000, 0, false)).toEqual(frame);
+  });
+  it('tracks positive FFT peaks and does not magnify silence', () => {
+    expect(spectrumTop(new Float32Array([-70, 4, 18]), null)).toBe(22);
+    expect(spectrumTop(new Float32Array([-Infinity, -120]), null)).toBe(-55);
   });
 });

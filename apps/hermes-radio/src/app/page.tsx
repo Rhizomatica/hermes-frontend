@@ -232,7 +232,11 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
-          <Spectrum kind={3} waterfallRows={96} />
+          <div className="grid gap-2 md:grid-cols-2">
+            <Spectrum kind={3} lsb={state?.mode === 'LSB'}
+              nativeRate={state?.backend === 'sbitx' ? Number(process.env.NEXT_PUBLIC_SBITX_SPECTRUM_RATE) || 0 : 0} />
+            <Spectrum audio={audio.receivedStream} />
+          </div>
 
           <StatusStrip
             state={state}
