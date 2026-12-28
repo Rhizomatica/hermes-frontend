@@ -54,7 +54,6 @@ export default function RadioPage() {
     send,
   } = useRadio();
 
-  const tune = useTune({ send, state });
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
@@ -63,6 +62,8 @@ export default function RadioPage() {
   const { state: ale } = useAle();
   const operator = role === 'admin' || role === 'operator';
   const controls = operator && connectionState === 'connected' && state != null;
+  const disabled = !controls || state.tx || !!ale?.call_waiting || (!!ale?.owner && ale.owner !== 'none');
+  const tune = useTune({ send, state, disabled });
   const pttEnabled = controls && !state.protection &&
     ale?.owner !== 'ale' && ale?.handoff !== 'data' && !ale?.call_waiting;
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -158,7 +159,6 @@ export default function RadioPage() {
 
   const readonly = role != null && !operator;
   const disconnected = connectionState !== 'connected';
-  const disabled = !controls || state.tx || !!ale?.call_waiting || (!!ale?.owner && ale.owner !== 'none');
 
   async function run(action: () => Promise<unknown>) {
     setActionError(null);

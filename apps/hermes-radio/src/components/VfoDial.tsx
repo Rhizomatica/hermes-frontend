@@ -58,11 +58,12 @@ export default function VfoDial({
   const parts = splitFrequency(frequency);
   const [mhz, khz] = parts?.main.split('.') ?? [];
 
+  const canTune = !disabled && frequency != null;
   const dial = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
   useEffect(() => {
     const node = dial.current;
-    if (!node || disabled || frequency == null) return;
+    if (!node || !canTune) return;
     function wheel(event: WheelEvent) {
       if (!event.deltaY || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
@@ -72,7 +73,7 @@ export default function VfoDial({
     }
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
-  }, [frequency, disabled, onStep, stepHz]);
+  }, [canTune, onStep, stepHz]);
 
   function submit(event: FormEvent) {
     event.preventDefault();

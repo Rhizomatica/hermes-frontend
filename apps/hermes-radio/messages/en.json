@@ -85,7 +85,7 @@
     "dismiss": "Dismiss",
     "refresh": "Refresh",
     "audio": "Audio",
-    "listen": "Listen only",
+    "listen": "Listen",
     "disconnectWebRTC": "Disconnect WebRTC",
     "rxAndMic": "Receive audio + mic",
     "rxOnly": "Receive audio only",
