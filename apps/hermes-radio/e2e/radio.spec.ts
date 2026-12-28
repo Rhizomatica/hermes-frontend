@@ -31,10 +31,10 @@ const PROFILES = [
   { profile: 1, frequency_hz: 14_100_000, mode: 'LSB' },
 ];
 
-async function setup(page: Page, options: FakeStationOptions = {}) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('hermes.radio.audioMode', 'browser');
-  });
+async function setup(page: Page, options: FakeStationOptions = {}, audio: 'browser' | 'headset' = 'browser') {
+  await page.addInitScript((mode) => {
+    window.localStorage.setItem('hermes.radio.audioMode', mode);
+  }, audio);
   await page.addInitScript(installFakeStation, options);
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN_USER) }),
@@ -60,17 +60,14 @@ async function sentCommands(page: Page) {
 }
 
 test.describe('operating screen', () => {
-  test.beforeEach(async ({ page }) => {
-    await setup(page);
-  });
-
   test('connects and shows live state', async ({ page }) => {
+    await setup(page);
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'HERMES Radio' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /hold to talk/i })).toBeEnabled();
-    // The frequency readout reflects the fake station's snapshot (7.100 MHz).
-    await expect(page.getByText('7.100', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Listen', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /PTT · Mic off/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Direct frequency entry' })).toContainText(/7\s*\.100\.000/);
   });
 
   test('readonly role disables the controls', async ({ page }) => {
@@ -83,6 +80,7 @@ test.describe('operating screen', () => {
   });
 
   test('tuning steps send radio.set', async ({ page }) => {
+    await setup(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: /step up/i })).toBeEnabled();
 
@@ -96,6 +94,7 @@ test.describe('operating screen', () => {
   });
 
   test('selecting a mode sends radio.set', async ({ page }) => {
+    await setup(page);
     await page.goto('/');
 
     await page.getByRole('button', { name: 'LSB' }).click();
@@ -108,6 +107,7 @@ test.describe('operating screen', () => {
   });
 
   test('selecting a profile sends radio.select_profile', async ({ page }) => {
+    await setup(page);
     await page.goto('/');
 
     await page.getByRole('combobox').selectOption('1');
@@ -120,6 +120,8 @@ test.describe('operating screen', () => {
   });
 
   test('holding PTT keys the transmitter', async ({ page }) => {
+    // The station headset can transmit without a browser microphone.
+    await setup(page, {}, 'headset');
     await page.goto('/');
 
     const hold = page.getByRole('button', { name: /hold to talk/i });
@@ -139,7 +141,7 @@ test.describe('operating screen', () => {
   });
 
   test('PTT failure shows the another-operator message', async ({ page }) => {
-    await setup(page, { pttError: 'no_ptt' });
+    await setup(page, { pttError: 'no_ptt' }, 'headset');
     await page.goto('/');
 
     const hold = page.getByRole('button', { name: /hold to talk/i });
@@ -164,7 +166,7 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
-    await expect(page.getByText('Rig controls')).toBeVisible();
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(page.getByRole('slider', { name: 'AF' })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
   });
@@ -178,6 +180,7 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     const nb = page.getByRole('switch', { name: 'NB' });
     await expect(nb).toBeVisible();
     await nb.click();

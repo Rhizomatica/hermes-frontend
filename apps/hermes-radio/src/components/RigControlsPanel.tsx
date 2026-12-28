@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { SlidersHorizontal } from 'lucide-react';
 import { useWebSocket, type WebSocketState } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner } from '@hermes/ui';
 import { useRigControls } from '@/hooks/useRigControls';
@@ -37,23 +36,20 @@ export default function RigControlsPanel({
   const enabled = connectionState === 'connected' && role !== 'readonly';
   const rig = useRigControls({ send, subscribe, connectionState, enabled });
 
-  if (!rig.loading && rig.error === null && rig.controls.length === 0) return null;
+  const controls = rig.controls.filter(control => control.name !== 'RFPOWER');
+  if (!rig.loading && rig.error === null && controls.length === 0) return null;
 
   return (
     <section aria-label={t('rigControls')} className="space-y-2">
-      <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        {t('rigControls')}
-      </h2>
       {rig.error && <ErrorBanner message={rig.error} />}
       {rig.loading && (
         <div className="flex justify-center py-2">
           <LoadingSpinner label={t('loading')} />
         </div>
       )}
-      {!rig.loading && rig.controls.length > 0 && (
+      {!rig.loading && controls.length > 0 && (
         <ControlsSheet
-          controls={rig.controls}
+          controls={controls}
           disabled={disabled}
           onSet={rig.set}
           onCommit={rig.commit}

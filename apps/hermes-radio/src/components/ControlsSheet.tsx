@@ -28,6 +28,12 @@ interface ControlGroupProps {
 function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGroupProps) {
   const t = useTranslations('radio');
 
+  function displayName(name: string) {
+    if (name === 'AF') return t('rigAF');
+    if (name === 'RF') return t('rigRF');
+    return name;
+  }
+
   function renderWidget(control: RigControl) {
     if (!control.settable) {
       return (
@@ -61,6 +67,7 @@ function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGro
       default:
         return (
           <LevelControl
+            label={displayName(control.name)}
             control={control}
             disabled={disabled}
             onSet={(value) => onSet(control.name, value)}
@@ -79,7 +86,7 @@ function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGro
       <ul role="list" className="space-y-2">
         {controls.map((control) => (
           <li key={control.name} className="flex min-h-[44px] items-center justify-between gap-3">
-            <span className="font-mono text-sm font-semibold text-foreground">{control.name}</span>
+            <span className="text-sm font-semibold text-foreground">{displayName(control.name)}</span>
             {renderWidget(control)}
           </li>
         ))}

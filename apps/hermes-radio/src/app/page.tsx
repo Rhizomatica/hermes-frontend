@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { useAle } from '@hermes/ale';
+import AlePanel from '@/components/AlePanel';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -15,11 +17,13 @@ import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
 import Spectrum from '@/components/Spectrum';
+import VoiceSelector from '@/components/VoiceSelector';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
+import DriveControl from '@/components/DriveControl';
 import RigControlsPanel from '@/components/RigControlsPanel';
 
 const CONNECTION_LABELS = {
@@ -50,13 +54,25 @@ export default function RadioPage() {
     send,
   } = useRadio();
 
-  const tune = useTune({ send, state });
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
+  const toolsRef = useRef<HTMLElement>(null);
+  const [rigOpen, setRigOpen] = useState(false);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
-  const pttEnabled = connectionState === 'connected' && state != null && role !== 'readonly';
+  const { state: ale } = useAle();
+  const operator = role === 'admin' || role === 'operator';
+  const controls = operator && connectionState === 'connected' && state != null;
+  const disabled = !controls || state.tx || !!ale?.call_waiting || (!!ale?.owner && ale.owner !== 'none');
+  const tune = useTune({ send, state, disabled });
+  useEffect(() => {
+    if (ale?.call_waiting && toolsRef.current) toolsRef.current.scrollTop = 0;
+  }, [ale?.call_waiting]);
+  const pttEnabled = controls && !state.protection &&
+    ale?.owner !== 'ale' && ale?.handoff !== 'data' && !ale?.call_waiting;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const ptt = usePtt({
+    rxAudioRef: audioRef,
     send,
     tx: state?.tx ?? false,
     connectionState,
@@ -64,7 +80,6 @@ export default function RadioPage() {
   });
 
   const audioPref = useAudioPreference();
-  const audioRef = useRef<HTMLAudioElement>(null);
   const audio = useRadioAudio({
     send,
     connectionState,
@@ -73,6 +88,15 @@ export default function RadioPage() {
     micDeviceId: audioPref.micDeviceId,
   });
   const { supported, txState, enableTx } = audio;
+
+  // The station may be keyed by another operator or a modem. Only this
+  // client's acknowledged PTT can supply local microphone audio.
+  const spectrumKind = ptt.keyed || state?.tx ? 4 : 3;
+  const canTalk = pttEnabled && (audioPref.mode === 'headset' || (txState === 'ready' && audio.connected));
+  const { release } = ptt;
+  useEffect(() => {
+    if (!canTalk) release({ send: connectionState === 'connected' });
+  }, [canTalk, connectionState, release]);
 
   // Global operating shortcuts: arrows tune, PageUp/PageDown jump, Space is
   // hold-to-talk (latch-off), Escape releases TX.
@@ -83,9 +107,9 @@ export default function RadioPage() {
       if (pttMode === 'hold') void ptt.press('hold');
     },
     onPttRelease: () => ptt.release(),
-    pttArmed: pttEnabled && pttMode === 'hold',
+    pttArmed: canTalk && pttMode === 'hold',
     keyed: ptt.keyed,
-    enabled: pttEnabled,
+    enabled: controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
   });
 
   const router = useRouter();
@@ -99,12 +123,12 @@ export default function RadioPage() {
   const autoTxAttemptedRef = useRef(false);
   useEffect(() => {
     if (autoTxAttemptedRef.current) return;
-    if (audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
+    if (!operator || audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
     if (connectionState !== 'connected' || !supported) return;
     if (txState !== 'idle') return;
     autoTxAttemptedRef.current = true;
     void enableTx();
-  }, [audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
+  }, [operator, audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
 
   // Apply the output device chosen during setup to the live audio element.
   useEffect(() => {
@@ -137,9 +161,8 @@ export default function RadioPage() {
     );
   }
 
-  const readonly = role === 'readonly';
+  const readonly = role != null && !operator;
   const disconnected = connectionState !== 'connected';
-  const disabled = readonly || disconnected || state == null;
 
   async function run(action: () => Promise<unknown>) {
     setActionError(null);
@@ -151,7 +174,7 @@ export default function RadioPage() {
   }
 
   return (
-    <PageShell className="h-screen min-h-0 overflow-hidden">
+    <PageShell className="radio-page overflow-hidden">
       <AppNavbar
         variant="app"
         backHref={shellUrl}
@@ -177,9 +200,8 @@ export default function RadioPage() {
         }
       />
 
-      <PageContainer paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-3">
-        {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+      <PageContainer width="immersive" paddingY="sm" className="radio-console grid min-h-0 flex-1">
+        <div className="radio-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
           {readonly && (
             <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('readOnly')}
@@ -209,58 +231,24 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
-          <Spectrum kind={3} waterfallRows={96} />
-
-          <StatusStrip
-            state={state}
-            onResetProtection={
-              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
-            }
-          />
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <BandModeBar
-              mode={state?.mode ?? null}
-              disabled={disabled}
-              onSelect={(mode) => void run(() => send('radio.set', { mode }))}
-            />
-            <ProfilePicker
-              profiles={profiles}
-              activeProfile={state?.active_profile ?? null}
-              disabled={disabled}
-              onSelect={(profile) =>
-                void run(() => send('radio.select_profile', { profile }))
-              }
-            />
-          </div>
-
-          {/* Rig controls — core visible, the rest behind "More controls". */}
-          <RigControlsPanel
-            send={send}
-            connectionState={connectionState}
-            role={role}
-            disabled={disabled}
-          />
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={refresh}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
-              style={{ minHeight: '44px' }}
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              {t('refresh')}
-            </button>
+          <div className="radio-spectra grid grid-cols-2 gap-2">
+            <Spectrum key={`radio-${spectrumKind}`} kind={spectrumKind} lsb={state?.mode === 'LSB'}
+              nativeRate={state?.backend === 'sbitx' ? Number(process.env.NEXT_PUBLIC_SBITX_SPECTRUM_RATE) || 0 : 0} />
+            <Spectrum key={`audio-${spectrumKind}`} kind={spectrumKind}
+              audio={spectrumKind === 4 ? audio.transmittingStream : audio.receivedStream} />
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-border pt-3">
-          <div className="space-y-2 px-4">
+        <div className="radio-footer min-w-0">
+          <div className="space-y-1">
+            {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
+              TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
+              {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}
+            </div>}
             {audioPref.mode === 'browser' ? (
               <>
                 <audio ref={audioRef} autoPlay playsInline className="hidden" />
-                <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+                <AudioControls audio={audio} allowMic={operator && !disconnected} onOpenSetup={() => router.replace('/connect')} />
               </>
             ) : (
               <div className="flex items-center justify-between gap-2">
@@ -280,13 +268,73 @@ export default function RadioPage() {
               </div>
             )}
 
+            {state && <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold">
+              <span>{t('profile')} {state.active_profile} · {(tune.frequency ?? state.frequency_hz) / 1000} kHz {state.mode}</span>
+              <VoiceSelector state={state} disabled={disabled || ptt.keyed}
+                onSelect={digital_voice => void run(() =>
+                  send('radio.set', { profile: state.active_profile, digital_voice }))} />
+              <button type="button" aria-controls="rig-panel" aria-expanded={rigOpen}
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated aria-expanded:bg-elevated"
+                onClick={() => {
+                  if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
+                  setRigOpen(open => !open);
+                }}>
+                <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                {t('rigControls')} · {state.power == null ? '—' : state.power + '%'}
+                <ChevronDown className={`h-4 w-4 ${rigOpen ? 'rotate-180' : ''}`} aria-hidden />
+              </button>
+            </div>}
             <PttButton
-              ptt={ptt}
+              ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
+              micOff={pttEnabled && audioPref.mode === 'browser' && !canTalk}
               mode={pttMode}
               onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
             />
           </div>
         </div>
+        <aside ref={toolsRef} className="radio-tools min-h-0 min-w-0 space-y-2 overflow-y-auto overscroll-contain">
+          <AlePanel locked={!state || !!state.protection || ptt.keyed} />
+          <div id="rig-panel" hidden={!rigOpen} className="space-y-2 rounded-xl border border-border bg-elevated p-2">
+            {state?.power != null && <DriveControl key={state.active_profile + '-' + state.power}
+              power={state.power} disabled={disabled || ptt.keyed}
+              onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
+            <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled || ptt.keyed} />
+          </div>
+          <StatusStrip
+            state={state}
+            onResetProtection={
+              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
+            }
+          />
+
+          <div className="grid gap-2">
+            <BandModeBar
+              mode={state?.mode ?? null}
+              disabled={disabled}
+              onSelect={(mode) => void run(() => send('radio.set', { mode }))}
+            />
+            <ProfilePicker
+              profiles={profiles}
+              activeProfile={state?.active_profile ?? null}
+              disabled={disabled}
+              onSelect={(profile) =>
+                void run(() => send('radio.select_profile', { profile }))
+              }
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={refresh}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+              style={{ minHeight: '44px' }}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              {t('refresh')}
+            </button>
+          </div>
+        </aside>
       </PageContainer>
     </PageShell>
   );

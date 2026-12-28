@@ -26,6 +26,7 @@ export type RadioAction =
   | { type: 'state'; event: WsTopicEvent }
   | { type: 'profiles'; profiles: RadioProfile[] }
   | { type: 'settings'; settings: RadioSettings | null }
+  | { type: 'disconnect' }
   | { type: 'resync' };
 
 export function radioReducer(store: RadioStore, action: RadioAction): RadioStore {
@@ -36,6 +37,8 @@ export function radioReducer(store: RadioStore, action: RadioAction): RadioStore
       return { ...store, profiles: action.profiles };
     case 'settings':
       return { ...store, settings: action.settings };
+    case 'disconnect':
+      return { ...store, state: null, seq: null };
     case 'resync':
       return { ...store, resyncToken: store.resyncToken + 1 };
     default:

@@ -1,6 +1,7 @@
 'use client';
 
-import { MODES, isDigitalMode, type Mode } from '@hermes/api';
+import { MODES, isDigitalMode } from '@hermes/api/radio';
+import type { Mode } from '@hermes/api';
 import { useTranslations } from 'next-intl';
 import { Radio } from 'lucide-react';
 import { Surface } from '@hermes/ui';

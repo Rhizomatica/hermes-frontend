@@ -125,8 +125,9 @@ function installFakeStation(initialState: typeof RADIO_STATE) {
 
 test.describe('session lifecycle', () => {
   test.beforeEach(async ({ page }) => {
+    // Exercise PTT independently of browser microphone permissions.
     await page.addInitScript(() => {
-      window.localStorage.setItem('hermes.radio.audioMode', 'browser');
+      window.localStorage.setItem('hermes.radio.audioMode', 'headset');
     });
     await page.addInitScript(installFakeStation, RADIO_STATE);
     await page.route('**/api/auth/me', (route) =>

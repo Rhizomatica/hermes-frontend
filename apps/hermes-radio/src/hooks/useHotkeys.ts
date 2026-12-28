@@ -22,6 +22,7 @@ export interface UseHotkeysOptions {
 function isEditableTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el) return false;
+  if (el.closest?.('button, a, summary, [role="button"]')) return true;
   const tag = el.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
 }
@@ -44,6 +45,10 @@ export function useHotkeys(options: UseHotkeysOptions): void {
 
     function onKeyDown(event: KeyboardEvent) {
       const opts = ref.current;
+      if (event.key === 'Escape' && opts.keyed) {
+        opts.onPttRelease?.();
+        return;
+      }
       if (opts.enabled === false) return;
       if (isEditableTarget(event.target)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -71,12 +76,6 @@ export function useHotkeys(options: UseHotkeysOptions): void {
             event.preventDefault();
             spaceHeld = true;
             opts.onPttPress();
-          }
-          break;
-        case 'Escape':
-          if (opts.keyed && opts.onPttRelease) {
-            event.preventDefault();
-            opts.onPttRelease();
           }
           break;
       }

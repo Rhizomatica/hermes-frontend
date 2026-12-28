@@ -3,3 +3,93 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.radio-page {
+  height: 100dvh;
+  min-height: 0;
+}
+
+/* The dial, scopes and transmit controls stay in view. Only the station
+   controls need to scroll when ALE or the rig settings expand. */
+.radio-console {
+  max-width: 1480px;
+  grid-template-areas: 'dial' 'tools' 'talk';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.radio-scroll { grid-area: dial; }
+.radio-tools { grid-area: tools; }
+.radio-footer { grid-area: talk; --ptt-height: 58px; }
+.radio-vfo { flex-shrink: 0; padding: 8px 12px; }
+.radio-spectra {
+  flex: 1 0 145px;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.radio-spectra figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.radio-spectra canvas {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.radio-tools #rig-panel .grid { grid-template-columns: minmax(0, 1fr); }
+.radio-tools dl > div { padding-inline: 8px; gap: 4px; }
+
+@media (min-width: 960px) {
+  .radio-console {
+    grid-template-areas: 'dial tools' 'talk tools';
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 440px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .radio-footer { --ptt-height: clamp(52px, 9dvh, 84px); }
+  .radio-tools dl > div > span { display: none; }
+}
+
+@media (min-width: 768px) {
+  .radio-vfo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: center;
+  }
+
+  .radio-vfo > [role='group'] { margin-top: 0; }
+
+  .radio-vfo > form,
+  .radio-vfo > p {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1160px) {
+  .radio-vfo .radio-wheel-hint { display: none; }
+  .radio-vfo > div:first-child { gap: 4px; }
+  .radio-vfo .tabular-nums { font-size: 1.75rem; }
+}
+
+@media (max-width: 959px) {
+  .radio-console {
+    padding: 5px 8px;
+    gap: 6px;
+    grid-template-rows: minmax(0, auto) minmax(90px, 1fr) auto;
+  }
+  .radio-spectra { flex-basis: clamp(136px, 22dvh, 220px); }
+  .radio-spectra figcaption { padding-inline: 5px; font-size: 11px; }
+  .radio-footer { --ptt-height: 50px; }
+  .radio-vfo > [role='group'] { margin-top: 4px; }
+  .radio-vfo { padding: 5px 8px; }
+}
+
+@media (max-width: 600px) {
+  .radio-footer section button { font-size: 14px; }
+  .radio-spectra figcaption > span:last-child { display: none; }
+}

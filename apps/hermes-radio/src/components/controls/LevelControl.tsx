@@ -5,6 +5,7 @@ import { formatRigNumber, type RigControl } from '@/lib/rigControls';
 
 export interface LevelControlProps {
   control: RigControl;
+  label?: string;
   disabled?: boolean;
   onSet: (value: number) => void;
   /** Flush a pending value (slider release). */
@@ -19,14 +20,14 @@ export interface LevelControlProps {
  * @example
  * <LevelControl control={control} onSet={(v) => onSet(name, v)} onCommit={() => onCommit(name)} />
  */
-export default function LevelControl({ control, disabled = false, onSet, onCommit }: LevelControlProps) {
+export default function LevelControl({ control, label = control.name, disabled = false, onSet, onCommit }: LevelControlProps) {
   const value = typeof control.value === 'number' ? control.value : null;
   const range = control.range;
   const interactive = !disabled && control.settable;
 
   if (range?.float) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-32 flex-1 items-center gap-2">
         <input
           type="range"
           min={range.min}
@@ -37,8 +38,8 @@ export default function LevelControl({ control, disabled = false, onSet, onCommi
           onChange={(event) => onSet(Number(event.target.value))}
           onPointerUp={onCommit}
           onKeyUp={onCommit}
-          aria-label={control.name}
-          className="w-full accent-primary disabled:opacity-40"
+          aria-label={label}
+          className="min-w-0 flex-1 accent-primary disabled:opacity-40"
         />
         <span className="w-12 shrink-0 text-right font-mono text-sm tabular-nums text-muted-foreground">
           {formatRigNumber(value, range)}
@@ -52,7 +53,7 @@ export default function LevelControl({ control, disabled = false, onSet, onCommi
     <div className="flex items-center gap-1.5">
       <button
         type="button"
-        aria-label={`${control.name} −`}
+        aria-label={`${label} −`}
         disabled={!interactive}
         onClick={() => {
           onSet((value ?? 0) - step);
@@ -68,7 +69,7 @@ export default function LevelControl({ control, disabled = false, onSet, onCommi
       </span>
       <button
         type="button"
-        aria-label={`${control.name} +`}
+        aria-label={`${label} +`}
         disabled={!interactive}
         onClick={() => {
           onSet((value ?? 0) + step);

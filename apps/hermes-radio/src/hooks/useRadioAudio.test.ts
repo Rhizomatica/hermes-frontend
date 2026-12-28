@@ -267,11 +267,29 @@ describe('useRadioAudio', () => {
     });
     const track = stream.getAudioTracks()[0];
 
+    expect(result.current.transmittingStream).toBeNull();
     rerender({ keyed: true });
     expect(track.enabled).toBe(true);
+    expect(result.current.transmittingStream).toBe(stream);
 
     rerender({ keyed: false });
     expect(track.enabled).toBe(false);
+    expect(result.current.transmittingStream).toBeNull();
+  });
+
+  it('stops a late microphone grant after a disconnect', async () => {
+    const stream = makeStream();
+    let grant!: (s: FakeStream) => void;
+    stubUserMedia(stream).mockReturnValue(new Promise(resolve => { grant = resolve; }));
+    const { result, rerender, send } = setup();
+    let pending!: Promise<void>;
+    act(() => { pending = result.current.enableTx(); });
+    rerender({ connectionState: 'reconnecting' });
+    await act(async () => {});
+    await act(async () => { grant(stream); await pending; });
+    expect(stream.getAudioTracks()[0].stop).toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    expect(result.current.txState).toBe('idle');
   });
 
   it('tears down without rtc.close when the socket drops', async () => {

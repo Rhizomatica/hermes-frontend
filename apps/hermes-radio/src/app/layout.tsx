@@ -4,6 +4,7 @@ import { AuthProvider, LocaleProvider, WebSocketProvider, isLocale, type Locale 
 import { ThemeProvider, ServiceWorkerRegistrator, ThemeScript } from '@hermes/ui';
 import IntlProvider from '@/components/IntlProvider';
 import SkipLink from '@/components/SkipLink';
+import { AleProvider } from '@hermes/ale';
 import { RadioProvider } from '@/providers/RadioProvider';
 import './globals.css';
 
@@ -60,7 +61,7 @@ export default async function RootLayout({
               <ThemeProvider>
                 <WebSocketProvider>
                   <RadioProvider>
-                    {children}
+                    <AleProvider>{children}</AleProvider>
                   </RadioProvider>
                 </WebSocketProvider>
               </ThemeProvider>

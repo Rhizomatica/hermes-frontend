@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { WebSocketState } from '@hermes/shared-auth';
 
 export interface PttError {
@@ -24,6 +24,7 @@ export interface UsePttResult {
 }
 
 interface UsePttOptions {
+  rxAudioRef?: RefObject<HTMLAudioElement | null>;
   send: (cmd: string, args?: unknown) => Promise<unknown>;
   /** `radio.state.tx`, the daemon's confirmation. */
   tx: boolean;
@@ -37,6 +38,13 @@ interface UsePttOptions {
 
 const RATE_LIMIT_COOLDOWN_S = 10;
 
+// Direct DOM control keeps the audio change in the input event itself.
+function muteSpeaker(speaker?: HTMLAudioElement | null) {
+  if (!speaker || speaker.muted) return null;
+  speaker.muted = true;
+  return speaker;
+}
+
 /**
  * usePtt — hold-to-talk state machine with every release path from the
  * contract plan (§6.3): pointer/capture handled by the button, plus window
@@ -45,6 +53,7 @@ const RATE_LIMIT_COOLDOWN_S = 10;
  * It never retries `rate_limited` and never re-keys after a reconnect.
  */
 export function usePtt({
+  rxAudioRef,
   send,
   tx,
   connectionState,
@@ -61,6 +70,12 @@ export function usePtt({
   // True from press() until release(): if the reply lands after the operator
   // let go, we must unkey immediately instead of staying in TX.
   const intentRef = useRef(false);
+  const pendingRef = useRef(false);
+  const mutedByPtt = useRef<HTMLAudioElement | null>(null);
+  const restoreRx = useCallback(() => {
+    if (mutedByPtt.current) mutedByPtt.current.muted = false;
+    mutedByPtt.current = null;
+  }, []);
 
   useEffect(() => {
     keyedRef.current = keyed;
@@ -69,6 +84,7 @@ export function usePtt({
   const release = useCallback(
     (options?: { send?: boolean }) => {
       intentRef.current = false;
+      restoreRx();
       setLatched(false);
       if (!keyedRef.current) return;
       keyedRef.current = false;
@@ -77,13 +93,17 @@ export function usePtt({
         void send('radio.ptt', { on: false }).catch(() => {});
       }
     },
-    [send],
+    [send, restoreRx],
   );
 
   const press = useCallback(
     async (mode: PttMode = 'hold') => {
-      if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current) return;
+      if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current || pendingRef.current) return;
 
+      // Silence queued speaker audio in the input handler. The microphone
+      // still waits for the daemon to acknowledge ownership of PTT.
+      mutedByPtt.current = muteSpeaker(rxAudioRef?.current);
+      pendingRef.current = true;
       intentRef.current = true;
       setError(null);
 
@@ -100,6 +120,7 @@ export function usePtt({
         setKeyed(true);
         setLatched(mode === 'latch');
       } catch (e) {
+        restoreRx();
         intentRef.current = false;
         keyedRef.current = false;
         setKeyed(false);
@@ -109,9 +130,11 @@ export function usePtt({
         const code = err.code ?? 'unknown';
         setError({ code, message: err.message ?? 'Could not key the transmitter.' });
         if (code === 'rate_limited') setCooldown(RATE_LIMIT_COOLDOWN_S);
+      } finally {
+        pendingRef.current = false;
       }
     },
-    [cooldown, enabled, send],
+    [cooldown, enabled, send, rxAudioRef, restoreRx],
   );
 
   const toggleLatch = useCallback(() => {
@@ -138,15 +161,13 @@ export function usePtt({
     if (!keyed || tx) return;
     const timer = setTimeout(() => {
       setError({ code: 'tx_not_confirmed', message: 'The station did not key.' });
-      release({ send: false });
+      release();
     }, txConfirmMs);
     return () => clearTimeout(timer);
   }, [keyed, tx, release, txConfirmMs]);
 
   // Every non-pointer release path.
   useEffect(() => {
-    if (!keyed) return;
-
     const onBlur = () => release();
     const onHidden = () => {
       if (document.visibilityState === 'hidden') release();
@@ -165,11 +186,14 @@ export function usePtt({
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [keyed, release]);
+  }, [release]);
+
+  // A client-side navigation can unmount the page without closing the shared socket.
+  useEffect(() => () => release(), [release]);
 
   // Socket loss: stop local TX but do not send an unkey over a dead socket.
   useEffect(() => {
-    if (keyed && connectionState !== 'connected') {
+    if (connectionState !== 'connected' && (keyed || pendingRef.current)) {
       queueMicrotask(() => release({ send: false }));
     }
   }, [connectionState, keyed, release]);

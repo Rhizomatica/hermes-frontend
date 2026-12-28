@@ -82,7 +82,7 @@ export default function AppSelector() {
       <AppNavbar
         variant="brand"
         title={t('title')}
-        subtitle={stationLabel || t('noStation')}
+        subtitle={stationLabel || t(stationInfo.loading ? 'loading' : 'noStation')}
         logo={
           // eslint-disable-next-line @next/next/no-img-element
           <img

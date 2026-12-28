@@ -24,6 +24,16 @@ function key(type: 'keydown' | 'keyup', keyName: string, target?: EventTarget) {
 }
 
 describe('useHotkeys', () => {
+  it('keeps Space on a focused ALE button from keying the radio', () => {
+    const { options } = setup();
+    const button = document.createElement('button');
+    document.body.append(button);
+    key('keydown', ' ', button);
+    key('keyup', ' ', button);
+    button.remove();
+    expect(options.onPttPress).not.toHaveBeenCalled();
+  });
+
   it('tunes with the arrow keys', () => {
     const { options } = setup();
     key('keydown', 'ArrowUp');
