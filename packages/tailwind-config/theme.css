@@ -82,14 +82,23 @@
 
   /* Radio displays use the same dark surface and trace colours in both themes. */
   --spectrum-background: #081423;
+  --spectrum-background-rgb: 8 20 35;
   --spectrum-grid: #264158;
+  --spectrum-grid-rgb: 38 65 88;
   --spectrum-axis: #bcd6e9;
+  --spectrum-axis-rgb: 188 214 233;
   --spectrum-rx: #5bf3ef;
+  --spectrum-rx-rgb: 91 243 239;
   --spectrum-tx: #ffb454;
+  --spectrum-tx-rgb: 255 180 84;
   --spectrum-caption: #e2e8f0;
+  --spectrum-caption-rgb: 226 232 240;
   --spectrum-muted: #cbd5e1;
+  --spectrum-muted-rgb: 203 213 225;
   --spectrum-tx-label: #fcd34d;
+  --spectrum-tx-label-rgb: 252 211 77;
   --spectrum-rx-label: #67e8f9;
+  --spectrum-rx-label-rgb: 103 232 249;
 
   /* Modal scrim — identical role in both themes, tuned per surface. */
   --overlay: rgb(15 23 42 / 0.55);
