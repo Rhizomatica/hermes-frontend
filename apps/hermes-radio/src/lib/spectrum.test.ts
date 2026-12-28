@@ -5,7 +5,7 @@ import {
   dBToIntensity,
   dBToY,
   parseSpectrumPayload,
-  passbandFrame, spectrumTop, txAudioFrame,
+  passbandFrame, spectrumTop, txAudioFrame, rowAt, SpectrumQueue, spectrumPixel,
   SPECTRUM_MAX_DB,
   SPECTRUM_MIN_DB,
 } from './spectrum';
@@ -122,4 +122,46 @@ it('compares TX input with mic audio in Hz even on LSB', () => {
   expect(txAudioFrame(frame, true)).toEqual({ ...frame, startHz: 0, db: new Float32Array([1, 2, 3]) });
   expect(txAudioFrame(frame, false)).toEqual({ ...frame, startHz: 0 });
   expect(frame.db[0]).toBe(3);
+});
+
+describe('spectrum clock', () => {
+  const frame = (value: number, startHz = 11780000) =>
+    ({ nbins: 1, startHz, binHz: 11.71875, db: new Float32Array([value]) });
+
+  it('uses the same 20 rows per second at different paint rates, even after skipped paints', () => {
+    for (const fps of [30, 60, 75, 120, 144]) {
+      const rows = new Set(Array.from({ length: fps }, (_, i) => rowAt(i * 1000 / fps)));
+      expect(rows.size).toBe(20);
+    }
+    expect(rowAt(312) - rowAt(99)).toBe(5);
+  });
+
+  it('paces bursts in order, holds briefly and then leaves a gap', () => {
+    const queue = new SpectrumQueue();
+    const first = frame(-5), second = frame(-20);
+    queue.push(first, 1);
+    queue.push(second, 2);
+    expect(queue.take(16)).toEqual({ frame: first, held: false });
+    expect(queue.take(57)).toEqual({ frame: second, held: false });
+    expect(queue.take(104)).toEqual({ frame: second, held: true });
+    expect(queue.take(303)).toBeNull();
+  });
+
+  it('drops stale backlog and discards old bins on a retune', () => {
+    const queue = new SpectrumQueue();
+    for (let i = 0; i < 10; i++) queue.push(frame(i), i);
+    expect(queue.take(15)?.frame.db[0]).toBe(7);
+    queue.push(frame(10, 11800000), 17);
+    expect(queue.take(55)?.frame.startHz).toBe(11800000);
+    queue.push(frame(1), 80);
+    expect(queue.take(4000)).toBeNull();
+  });
+
+  it('interpolates narrow bins without shifting peaks or losing silence', () => {
+    const db = new Float32Array([-Infinity, -10, -50]);
+    expect(spectrumPixel(db, 0, -70)).toBe(-70);
+    expect(spectrumPixel(db, 1, -70)).toBe(-10);
+    expect(spectrumPixel(db, 1.5, -70)).toBe(-30);
+    expect(spectrumPixel(db, 2, -70)).toBe(-50);
+  });
 });

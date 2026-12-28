@@ -105,3 +105,45 @@ export function spectrumTop(db: Float32Array, previous: number | null): number {
 export function txAudioFrame(frame: SpectrumFrame, lsb: boolean): SpectrumFrame {
   return { ...frame, startHz: 0, db: lsb ? frame.db.slice().reverse() : frame.db };
 }
+
+/** One shared time grid for the local analyser and network spectrum.
+ * Advance by elapsed time, even if a browser paint or RF packet is late. */
+export const ROW_MS = 50;
+export const rowAt = (timeMs: number) => Math.floor(timeMs / ROW_MS);
+
+/** The socket can deliver several FFTs between paints. Keep a short FIFO
+ * instead of overwriting all but the last. Bound both lag and memory. */
+export class SpectrumQueue {
+  private pending: { frame: SpectrumFrame; at: number }[] = [];
+  private last?: { frame: SpectrumFrame; at: number };
+
+  push(frame: SpectrumFrame, at: number) {
+    const previous = this.pending[this.pending.length - 1] ?? this.last;
+    if (previous && (previous.frame.startHz !== frame.startHz ||
+        previous.frame.binHz !== frame.binHz || previous.frame.nbins !== frame.nbins)) {
+      this.pending.length = 0;
+      this.last = undefined;
+    }
+    if (this.pending.length === 3) this.pending.shift();
+    this.pending.push({ frame, at });
+  }
+
+  take(now: number) {
+    while (this.pending.length && now - this.pending[0].at > 3 * ROW_MS) this.pending.shift();
+    const next = this.pending.shift();
+    if (next) this.last = next;
+    // A held row is visually distinct. Allow for a high-latency VPN,
+    // but never keep drawing a stalled stream indefinitely.
+    if (!this.last || now - this.last.at > 6 * ROW_MS) return null;
+    return { frame: this.last.frame, held: !next };
+  }
+}
+
+/** Interpolate between measured bins instead of painting rectangular
+ * blocks. Preserve the two endpoints and the analyser's silence floor. */
+export function spectrumPixel(db: Float32Array, position: number, floor: number) {
+  const i = Math.floor(position);
+  const a = Math.max(floor, db[i]);
+  if (i >= db.length - 1) return a;
+  return a + (Math.max(floor, db[i + 1]) - a) * (position - i);
+}

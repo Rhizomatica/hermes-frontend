@@ -5,12 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useWebSocket } from '@hermes/shared-auth';
 import {
   binToFrequency, dBToIntensity, dBToY, parseSpectrumPayload, passbandFrame, spectrumTop, txAudioFrame,
-  type SpectrumFrame,
+  rowAt, SpectrumQueue, spectrumPixel, type SpectrumFrame,
 } from '@/lib/spectrum';
 
 const TRACE = 56;
 const AXIS = 20;
-const STEP_MS = 50;
 const RANGE_DB = 42;
 
 export interface SpectrumProps {
@@ -48,12 +47,13 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     const grid = style.getPropertyValue('--spectrum-grid').trim();
     const axis = style.getPropertyValue('--spectrum-axis').trim();
     const trace = style.getPropertyValue(tx ? '--spectrum-tx' : '--spectrum-rx').trim();
-    let latest: SpectrumFrame | null = null;
+    const queue = new SpectrumQueue();
     let top: number | null = null;
     let start = NaN;
     let step = NaN;
     let history: ImageData;
-    let previousDraw = 0;
+    let previousRow = -1;
+    let lastSignal = 0;
     let lastPeak = 0;
     let peak = 0;
     const dpr = window.devicePixelRatio || 1;
@@ -70,7 +70,14 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     observer.observe(canvas);
     resize();
 
-    const draw = (frame: SpectrumFrame) => {
+    const scroll = (rows: number) => {
+      const stride = canvas.width * 4 * rowHeight;
+      const bytes = Math.min(history.data.length, rows * stride);
+      history.data.copyWithin(bytes, 0);
+      history.data.fill(0, 0, bytes);
+    };
+
+    const draw = (frame: SpectrumFrame, held: boolean) => {
       const { width } = canvas;
       const { db, nbins } = frame;
       if (frame.startHz !== start || frame.binHz !== step) {
@@ -79,7 +86,7 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
         start = frame.startHz;
         step = frame.binHz;
       }
-      top = spectrumTop(db, top);
+      if (!held || top === null) top = spectrumTop(db, top);
       const floor = top - RANGE_DB;
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, width, traceHeight + axisHeight);
@@ -107,14 +114,14 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
 
       const { data } = history;
       const stride = width * 4;
-      data.copyWithin(stride * rowHeight, 0);
       for (let x = 0; x < width; x++) {
-        const bin = Math.round(x / Math.max(1, width - 1) * (nbins - 1));
-        const v = dBToIntensity(db[bin], floor, top);
+        const bin = x / Math.max(1, width - 1) * (nbins - 1);
+        const v = dBToIntensity(spectrumPixel(db, bin, floor), floor, top);
         data[4 * x] = (v - 0.58) * 750;
         data[4 * x + 1] = Math.min(290 * v * v, 610 * (1.3 - v));
         data[4 * x + 2] = 22 + Math.min(v * 325, (1 - v) * 420);
-        data[4 * x + 3] = 255;
+        // A brief hold bridges jitter. Dim it so it is distinct from a new FFT.
+        data[4 * x + 3] = held ? 175 : 255;
       }
       for (let y = 1; y < rowHeight; y++) data.copyWithin(y * stride, 0, stride);
       ctx.putImageData(history, 0, traceHeight + axisHeight);
@@ -127,8 +134,8 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       // does not start a stream on the daemon.
       const detach = subscribeBinary(kind, frame => {
         const parsed = parseSpectrumPayload(frame.payload);
-        if (parsed) latest = tx ? txAudioFrame(parsed, lsb)
-          : passbandFrame(parsed, frame.sampleRate, nativeRate, lsb);
+        if (parsed) queue.push(tx ? txAudioFrame(parsed, lsb)
+          : passbandFrame(parsed, frame.sampleRate, nativeRate, lsb), performance.now());
       });
       const unsubscribe = subscribe(kind === 4 ? 'radio.spectrum.tx' : 'radio.spectrum.rx', () => {});
       stop = () => { unsubscribe(); detach(); };
@@ -166,25 +173,30 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     let raf = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (now - previousDraw < STEP_MS) return;
-      const frame = readAudio?.() ?? latest;
-      if (waiting.current) {
-        if (frame) waiting.current.hidden = true;
-        else if (now - previousDraw > 750 && waiting.current.hidden) {
-          waiting.current.hidden = false;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          start = NaN;
-        }
+      const row = rowAt(now);
+      if (row === previousRow) return;
+      const elapsed = previousRow < 0 ? 1 : row - previousRow;
+      previousRow = row;
+      const sample = isAudio ? null : queue.take(now);
+      const frame = readAudio?.() ?? sample?.frame;
+      if (frame && !sample?.held) lastSignal = now;
+      if (waiting.current) waiting.current.hidden = now - lastSignal < 750 && lastSignal > 0;
+      if (!frame && Number.isNaN(start)) return;
+
+      scroll(elapsed);
+      if (!frame) {
+        // Preserve the time gap instead of presenting a frozen live reading.
+        ctx.clearRect(0, 0, canvas.width, traceHeight);
+        ctx.putImageData(history, 0, traceHeight + axisHeight);
+        if (now - lastSignal > 750) top = null;
+        return;
       }
-      if (!frame) return;
       if (peakLabel.current && now - lastPeak >= 200) {
         peakLabel.current.textContent = peak > 0 ? Math.round(20 * Math.log10(peak)) + ' dBFS' : '−∞ dBFS';
         lastPeak = now;
         peak = 0;
       }
-      latest = null;
-      previousDraw = now;
-      draw(frame);
+      draw(frame, sample?.held ?? false);
     };
     raf = requestAnimationFrame(tick);
     return () => {
