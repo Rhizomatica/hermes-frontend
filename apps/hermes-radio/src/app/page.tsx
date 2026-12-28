@@ -6,6 +6,9 @@ import { useTranslations } from 'next-intl';
 import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
+import { useAle } from '@hermes/ale';
+import AlePanel from '@/components/AlePanel';
+import { bench, benchReady } from '@/bench';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -55,12 +58,18 @@ export default function RadioPage() {
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
-  const pttEnabled = connectionState === 'connected' && state != null && role !== 'readonly';
+  const { state: ale } = useAle();
+  const ta = useTranslations('ale');
+  const operator = role === 'admin' || role === 'operator';
+  const controls = operator && connectionState === 'connected' && state != null;
+  const pttEnabled = controls && !state.protection && (!bench || benchReady(state)) &&
+    ale?.owner !== 'ale' && ale?.handoff !== 'data' && !ale?.call_waiting;
   const ptt = usePtt({
     send,
     tx: state?.tx ?? false,
     connectionState,
     enabled: pttEnabled,
+    watchdogMs: bench ? 10000 : undefined,
   });
 
   const audioPref = useAudioPreference();
@@ -74,6 +83,12 @@ export default function RadioPage() {
   });
   const { supported, txState, enableTx } = audio;
 
+  const canTalk = pttEnabled && (audioPref.mode === 'headset' || (txState === 'ready' && audio.connected));
+  const { release } = ptt;
+  useEffect(() => {
+    if (!canTalk) release({ send: connectionState === 'connected' });
+  }, [canTalk, connectionState, release]);
+
   // Global operating shortcuts: arrows tune, PageUp/PageDown jump, Space is
   // hold-to-talk (latch-off), Escape releases TX.
   useHotkeys({
@@ -83,9 +98,9 @@ export default function RadioPage() {
       if (pttMode === 'hold') void ptt.press('hold');
     },
     onPttRelease: () => ptt.release(),
-    pttArmed: pttEnabled && pttMode === 'hold',
+    pttArmed: canTalk && pttMode === 'hold',
     keyed: ptt.keyed,
-    enabled: pttEnabled,
+    enabled: controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
   });
 
   const router = useRouter();
@@ -99,12 +114,12 @@ export default function RadioPage() {
   const autoTxAttemptedRef = useRef(false);
   useEffect(() => {
     if (autoTxAttemptedRef.current) return;
-    if (audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
+    if (!operator || audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
     if (connectionState !== 'connected' || !supported) return;
     if (txState !== 'idle') return;
     autoTxAttemptedRef.current = true;
     void enableTx();
-  }, [audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
+  }, [operator, audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
 
   // Apply the output device chosen during setup to the live audio element.
   useEffect(() => {
@@ -137,9 +152,9 @@ export default function RadioPage() {
     );
   }
 
-  const readonly = role === 'readonly';
+  const readonly = role != null && !operator;
   const disconnected = connectionState !== 'connected';
-  const disabled = readonly || disconnected || state == null;
+  const disabled = !controls || state.tx || !!ale?.call_waiting || (!!ale?.owner && ale.owner !== 'none');
 
   async function run(action: () => Promise<unknown>) {
     setActionError(null);
@@ -199,6 +214,15 @@ export default function RadioPage() {
           {actionError && <ErrorBanner message={actionError} />}
           {tune.error && <ErrorBanner message={tune.error} />}
 
+          <AlePanel locked={bench || !state || !!state.protection || ptt.keyed} />
+          {bench && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs">
+            {ta('bench')}
+            {state?.active_profile === 0 && state.frequency_hz !== 6978000 && <button type="button"
+              disabled={disabled} className="min-h-11 rounded-lg border border-border px-3 font-semibold"
+              onClick={() => run(() => send('radio.set', { frequency_hz: 6978000, mode: 'LSB' }))}>
+              {ta('tune')}
+            </button>}
+          </div>}
           <VfoDial
             frequency={tune.frequency}
             mode={state?.mode ?? null}
@@ -257,6 +281,10 @@ export default function RadioPage() {
 
         <div className="shrink-0 border-t border-border pt-3">
           <div className="space-y-2 px-4">
+            {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
+              TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
+              {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}
+            </div>}
             {audioPref.mode === 'browser' ? (
               <>
                 <audio ref={audioRef} autoPlay playsInline className="hidden" />
@@ -281,9 +309,9 @@ export default function RadioPage() {
             )}
 
             <PttButton
-              ptt={ptt}
+              ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
               mode={pttMode}
-              onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
+              onToggleMode={bench ? undefined : () => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
             />
           </div>
         </div>
