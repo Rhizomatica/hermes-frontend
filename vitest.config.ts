@@ -36,6 +36,7 @@ export default defineConfig({
       '@/lib/userOptions': resolve(__dirname, 'apps/hermes-shell/src/lib/userOptions'),
       '@/lib/rigControls': resolve(__dirname, 'apps/hermes-radio/src/lib/rigControls'),
       '@/lib/spectrum': resolve(__dirname, 'apps/hermes-radio/src/lib/spectrum'),
+      '@/lib/radioFormat': resolve(__dirname, 'apps/hermes-radio/src/lib/radioFormat'),
       // Shared workspace-package aliases.
       '@hermes/api': resolve(__dirname, 'packages/api/src'),
       '@hermes/ale': resolve(__dirname, 'packages/ale/src'),
