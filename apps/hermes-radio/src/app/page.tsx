@@ -17,6 +17,7 @@ import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
 import Spectrum from '@/components/Spectrum';
+import VoiceSelector from '@/components/VoiceSelector';
 import VfoDial from '@/components/VfoDial';
 import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
@@ -305,6 +306,9 @@ export default function RadioPage() {
 
             {state && <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold">
               <span>{t('profile')} {state.active_profile} · {state.frequency_hz / 1000} kHz {state.mode}</span>
+              <VoiceSelector state={state} disabled={disabled || ptt.keyed}
+                onSelect={digital_voice => void run(() =>
+                  send('radio.set', { profile: state.active_profile, digital_voice }))} />
               <button type="button" aria-controls="rig-panel" aria-expanded={rigOpen}
                 className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated"
                 onClick={() => {

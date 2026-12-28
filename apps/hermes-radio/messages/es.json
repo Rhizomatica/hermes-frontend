@@ -27,6 +27,9 @@
     "confirm": "{action} puede transmitir RF. ¿Continuar?"
   },
   "radio": {
+    "analogVoice": "Analógica",
+    "digitalVoice": "Voz digital",
+    "voice": "Voz",
     "drive": "Potencia RF",
     "wheel": "Rueda para sintonizar · Clic para escribir",
     "passband": "Banda de RF",
