@@ -193,9 +193,9 @@ export default function RadioPage() {
         }
       />
 
-      <PageContainer paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-3">
+      <PageContainer paddingY="sm" className="radio-console flex min-h-0 flex-1 flex-col gap-3">
         {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
-        <div ref={operatingArea} className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <div ref={operatingArea} className="radio-scroll min-h-0 flex-1 space-y-3 overflow-y-auto">
           {readonly && (
             <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('readOnly')}
@@ -274,7 +274,7 @@ export default function RadioPage() {
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-border pt-3">
+        <div className="radio-footer shrink-0 border-t border-border pt-3">
           <div className="space-y-1 px-1 sm:px-4">
             {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
               TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W

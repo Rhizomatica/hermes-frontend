@@ -71,7 +71,7 @@ export default function VfoDial({
   }
 
   return (
-    <Surface aria-label={t('frequency')}>
+    <Surface className="radio-vfo" aria-label={t('frequency')}>
       <div ref={dial} className="flex items-center justify-between gap-3">
         <button type="button" className="min-w-0 text-left" disabled={disabled} title={t('wheel')}
           aria-label={t('directEntry')} aria-expanded={editing} onClick={() => setEditing(!editing)}>
@@ -91,7 +91,7 @@ export default function VfoDial({
               {mode}
             </span>
           )}
-          <span className="ml-2 hidden text-xs text-muted-foreground sm:inline">{t('wheel')}</span>
+          <span className="radio-wheel-hint ml-2 hidden text-xs text-muted-foreground sm:inline">{t('wheel')}</span>
         </button>
 
         <div className="flex shrink-0 gap-1.5">
