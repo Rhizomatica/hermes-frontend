@@ -42,6 +42,12 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    // Resolve the canvas palette once per stream, outside the draw loop.
+    const style = getComputedStyle(canvas);
+    const background = style.getPropertyValue('--spectrum-background').trim();
+    const grid = style.getPropertyValue('--spectrum-grid').trim();
+    const axis = style.getPropertyValue('--spectrum-axis').trim();
+    const trace = style.getPropertyValue(tx ? '--spectrum-tx' : '--spectrum-rx').trim();
     let latest: SpectrumFrame | null = null;
     let top: number | null = null;
     let start = NaN;
@@ -75,22 +81,22 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       }
       top = spectrumTop(db, top);
       const floor = top - RANGE_DB;
-      ctx.fillStyle = '#081423';
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, width, traceHeight + axisHeight);
       ctx.font = Math.round(10 * dpr) + 'px monospace';
       const intervals = width / dpr >= 420 ? 4 : 2;
       for (let i = 0; i <= intervals; i++) {
         const f = i / intervals;
         const x = Math.round(f * (width - 1));
-        ctx.fillStyle = '#264158';
+        ctx.fillStyle = grid;
         ctx.fillRect(x, 0, 1, traceHeight);
-        ctx.fillStyle = '#bcd6e9';
+        ctx.fillStyle = axis;
         ctx.textAlign = i === 0 ? 'left' : i === intervals ? 'right' : 'center';
         const hz = binToFrequency(f * (nbins - 1), frame);
         ctx.fillText(audioAxis ? String(Math.round(hz)) : (hz / 1000).toFixed(2), x,
           traceHeight + 14 * dpr);
       }
-      ctx.strokeStyle = tx ? '#ffb454' : '#5bf3ef';
+      ctx.strokeStyle = trace;
       ctx.lineWidth = dpr;
       ctx.beginPath();
       for (let i = 0; i < nbins; i++) {
@@ -189,18 +195,18 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
   }, [kind, waterfallRows, lsb, nativeRate, audio, isAudio, tx, audioAxis, subscribe, subscribeBinary]);
 
   return (
-    <figure className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-[#081423]">
-      <figcaption className={`flex items-center justify-between px-3 py-1 text-xs font-semibold ${tx ? 'text-amber-300' : 'text-slate-200'}`}>
+    <figure className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-[color:var(--spectrum-background)]">
+      <figcaption className={`flex items-center justify-between px-3 py-1 text-xs font-semibold ${tx ? 'text-[color:var(--spectrum-tx-label)]' : 'text-[color:var(--spectrum-caption)]'}`}>
         {label}
         {tx && isAudio && audio && <span ref={peakLabel} className="font-mono" />}
-        <span className={tx ? 'font-mono' : 'font-mono text-cyan-300'}>{audioAxis ? 'Hz' : 'kHz'}</span>
+        <span className={tx ? 'font-mono' : 'font-mono text-[color:var(--spectrum-rx-label)]'}>{audioAxis ? 'Hz' : 'kHz'}</span>
       </figcaption>
       <canvas ref={canvasRef} role="img" aria-label={label} className="block w-full"
         style={{ height: TRACE + AXIS + waterfallRows }} />
-      {tx && !isAudio && <div ref={waiting} className="absolute inset-x-0 top-1/2 text-center text-xs text-slate-300">
+      {tx && !isAudio && <div ref={waiting} className="absolute inset-x-0 top-1/2 text-center text-xs text-[color:var(--spectrum-muted)]">
         {t('waitingTx')}
       </div>}
-      {isAudio && (!audio || suspended) && <div className="absolute inset-0 grid place-items-center px-4 text-center text-xs text-slate-300">
+      {isAudio && (!audio || suspended) && <div className="absolute inset-0 grid place-items-center px-4 text-center text-xs text-[color:var(--spectrum-muted)]">
         {!audio ? (tx ? t('noTxMic') : t('startAnalyzer')) : <button type="button" className="underline"
           onClick={() => void context.current?.resume()}>{t('resumeAnalyzer')}</button>}
       </div>}

@@ -80,6 +80,17 @@
   --destructive-foreground: #ffffff;
   --destructive-foreground-rgb: 255 255 255;
 
+  /* Radio displays use the same dark surface and trace colours in both themes. */
+  --spectrum-background: #081423;
+  --spectrum-grid: #264158;
+  --spectrum-axis: #bcd6e9;
+  --spectrum-rx: #5bf3ef;
+  --spectrum-tx: #ffb454;
+  --spectrum-caption: #e2e8f0;
+  --spectrum-muted: #cbd5e1;
+  --spectrum-tx-label: #fcd34d;
+  --spectrum-rx-label: #67e8f9;
+
   /* Modal scrim — identical role in both themes, tuned per surface. */
   --overlay: rgb(15 23 42 / 0.55);
 }
