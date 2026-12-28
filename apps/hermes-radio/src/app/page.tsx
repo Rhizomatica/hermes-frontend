@@ -239,6 +239,12 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
+          <BandModeBar
+            mode={state?.mode ?? null}
+            disabled={disabled}
+            onSelect={(mode) => void run(() => send('radio.set', { mode }))}
+          />
+
           <div className="radio-spectra grid grid-cols-2 gap-2">
             <Spectrum key={`radio-${spectrumKind}`} kind={spectrumKind} lsb={state?.mode === 'LSB'}
               nativeRate={state?.backend === 'sbitx' ? Number(process.env.NEXT_PUBLIC_SBITX_SPECTRUM_RATE) || 0 : 0} />
@@ -332,21 +338,14 @@ export default function RadioPage() {
             }
           />
 
-          <div className="grid gap-2">
-            <BandModeBar
-              mode={state?.mode ?? null}
-              disabled={disabled}
-              onSelect={(mode) => void run(() => send('radio.set', { mode }))}
-            />
-            <ProfilePicker
-              profiles={profiles}
-              activeProfile={state?.active_profile ?? null}
-              disabled={disabled}
-              onSelect={(profile) =>
-                void run(() => send('radio.select_profile', { profile }))
-              }
-            />
-          </div>
+          <ProfilePicker
+            profiles={profiles}
+            activeProfile={state?.active_profile ?? null}
+            disabled={disabled}
+            onSelect={(profile) =>
+              void run(() => send('radio.select_profile', { profile }))
+            }
+          />
 
           <div className="flex justify-end">
             <button
