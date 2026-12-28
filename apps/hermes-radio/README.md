@@ -29,11 +29,14 @@ The station controls permissions, radio protection and ALE ownership.
 
 ## Tuning and waterfalls
 
-Scroll the mouse wheel over the frequency to tune by the selected step.
+Scroll on a frequency digit to tune by its place value, down to 1 Hz.
+The arrows and the wheel outside the digits use the selected step.
 Click the readout for direct entry. Open **Rig controls** beside the drive
 percentage above PTT to change drive. **Set** applies it to the displayed
 profile. The browser silences its speaker on PTT press before waiting for
-the station to grant microphone transmission.
+the station to grant microphone transmission. Disconnect WebRTC releases
+the browser microphone and receive audio. The Voice selector changes the
+active profile between SSB and the configured digital voice codec.
 
 The RF passband shows the daemon's demodulated FFT in ascending RF order.
 The audio waterfall independently analyzes the received WebRTC track, in

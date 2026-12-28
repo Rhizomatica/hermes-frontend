@@ -14,6 +14,20 @@ function stepLabel(hz: number): string {
   return `${hz}`;
 }
 
+// Keep each digit anchored to its decimal place when tuning carries into
+// the next group. A wheel notch changes that place, including the 1 Hz digit.
+function digits(text: string, unitHz: number) {
+  return Array.from(text, (digit, index) => {
+    const hz = unitHz * 10 ** (text.length - index - 1);
+    return (
+      <span key={hz} data-tune-hz={hz} title={hz >= 1_000_000 ? `${hz / 1_000_000} MHz` : hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`}
+        className="rounded-sm hover:bg-primary hover:text-primary-foreground">
+        {digit}
+      </span>
+    );
+  });
+}
+
 interface VfoDialProps {
   frequency: number | null;
   mode: Mode | null;
@@ -42,6 +56,7 @@ export default function VfoDial({
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState(false);
   const parts = splitFrequency(frequency);
+  const [mhz, khz] = parts?.main.split('.') ?? [];
 
   const dial = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
@@ -51,7 +66,9 @@ export default function VfoDial({
     function wheel(event: WheelEvent) {
       if (!event.deltaY || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      onStep(event.deltaY < 0 ? stepHz : -stepHz);
+      const digit = event.target instanceof HTMLElement ? event.target.dataset.tuneHz : undefined;
+      const increment = digit ? Number(digit) : stepHz;
+      onStep(event.deltaY < 0 ? increment : -increment);
     }
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
@@ -73,14 +90,15 @@ export default function VfoDial({
   return (
     <Surface className="radio-vfo" aria-label={t('frequency')}>
       <div ref={dial} className="flex items-center justify-between gap-3">
-        <button type="button" className="min-w-0 text-left" disabled={disabled} title={t('wheel')}
+        <button type="button" className="min-w-0 select-none text-left" disabled={disabled} title={t('wheel')}
           aria-label={t('directEntry')} aria-expanded={editing} onClick={() => setEditing(!editing)}>
           <span className="flex flex-wrap items-baseline gap-1" aria-live="polite">
-            <span className="font-mono text-4xl font-black tabular-nums text-foreground">
-              {parts?.main ?? '—'}
-            </span>
-            <span className="font-mono text-xl font-semibold tabular-nums text-muted-foreground">
-              {parts ? `.${parts.fine}` : ''}
+            <span className="whitespace-nowrap font-mono text-2xl font-black tabular-nums text-foreground sm:text-4xl">
+              {parts ? <>
+                <span className="inline-block min-w-[2ch] text-right">{digits(mhz, 1_000_000)}</span>
+                .{digits(khz, 1000)}
+                <span className="text-xl font-semibold text-muted-foreground sm:text-2xl">.{digits(parts.fine, 1)}</span>
+              </> : '—'}
             </span>
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t('mhz')}

@@ -31,7 +31,7 @@
     "digitalVoice": "Voz digital",
     "voice": "Voz",
     "drive": "Potencia RF",
-    "wheel": "Rueda para sintonizar · Clic para escribir",
+    "wheel": "Rueda sobre una cifra · Clic para escribir",
     "passband": "Banda de RF",
     "audioSpectrum": "Audio WebRTC",
     "startAnalyzer": "Inicia el audio para ver el espectro",
