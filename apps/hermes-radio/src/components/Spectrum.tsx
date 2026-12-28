@@ -36,7 +36,7 @@ export interface SpectrumProps {
 export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProps) {
   const t = useTranslations('radio');
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { subscribeBinary } = useWebSocket();
+  const { subscribe, subscribeBinary } = useWebSocket();
 
   useEffect(() => {
     const canvasEl = canvasRef.current;
@@ -64,7 +64,7 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
       height = Math.max(1, Math.round(cssHeight * dpr));
       canvas.width = width;
       canvas.height = height;
-      waterfall = ctx.createImageData(width, height);
+      waterfall = ctx.createImageData(width, Math.max(1, height - Math.round(SPEC_H * dpr)));
       latest = null;
       dirty = true;
     }
@@ -73,7 +73,7 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
       if (!waterfall) return;
       const data = waterfall.data;
       const rowBytes = width * 4;
-      const wfRows = height - Math.round(SPEC_H * dpr);
+      const wfRows = waterfall.height;
       if (wfRows <= 0) return;
 
       // Shift existing rows down one; the new frame fills the top row.
@@ -84,21 +84,23 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
         for (let x = 0; x < width; x++) {
           const bin = Math.min(frame.nbins - 1, Math.floor((x / width) * frame.nbins));
           const db = frame.db[bin] ?? SPECTRUM_MIN_DB;
-          // Grayscale waterfall; theme-neutral and cheap on the Pi.
+          // Dark blue through cyan to amber, one row per received frame.
           const v = Math.round(dBToIntensity(db, SPECTRUM_MIN_DB, SPECTRUM_MAX_DB) * 255);
           const offset = x * 4;
-          data[offset] = v;
-          data[offset + 1] = v;
-          data[offset + 2] = v;
+          data[offset] = Math.max(0, (v - 136) * 3);
+          data[offset + 1] = Math.min(v * 1.45, 445 - v);
+          data[offset + 2] = Math.min(20 + v * 2, 510 - v * 2);
           data[offset + 3] = 255;
         }
       }
-      ctx.putImageData(waterfall, 0, 0);
+      ctx.putImageData(waterfall, 0, height - wfRows);
     }
 
     function drawSpectrumLine() {
-      if (!latest) return;
       const yScale = Math.round(SPEC_H * dpr);
+      ctx.fillStyle = '#081423';
+      ctx.fillRect(0, 0, width, yScale);
+      if (!latest) return;
       ctx.beginPath();
       ctx.moveTo(0, yScale);
       for (let x = 0; x <= width; x++) {
@@ -106,8 +108,8 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
         const db = latest.db[bin] ?? SPECTRUM_MIN_DB;
         ctx.lineTo(x, dBToY(db, SPECTRUM_MIN_DB, SPECTRUM_MAX_DB, yScale));
       }
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#54e1e9';
+      ctx.lineWidth = dpr;
       ctx.stroke();
     }
 
@@ -142,7 +144,10 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
       }
     }
 
+    // Register the decoder first. subscribeBinary only dispatches local frames.
+    // The topic subscription requests the stream and is replayed on reconnect.
     const unsubscribe = subscribeBinary(kind, onFrame);
+    const stopStream = subscribe(kind === 4 ? 'radio.spectrum.tx' : 'radio.spectrum.rx', () => {});
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
@@ -151,12 +156,13 @@ export default function Spectrum({ kind = 3, waterfallRows = 120 }: SpectrumProp
 
     return () => {
       disposed = true;
+      stopStream();
       unsubscribe();
       observer.disconnect();
       cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [kind, waterfallRows, subscribeBinary]);
+  }, [kind, waterfallRows, subscribe, subscribeBinary]);
 
   return (
     <canvas
