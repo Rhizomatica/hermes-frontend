@@ -75,9 +75,34 @@ test.describe('operating screen', () => {
     await page.goto('/');
 
     await expect(page.getByText(/read-only/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Listen', exact: true })).toBeDisabled();
     await expect(page.getByRole('button', { name: /hold to talk/i })).toBeDisabled();
     await expect(page.getByRole('button', { name: /step up/i })).toBeDisabled();
   });
+
+  for (const [role, mic] of [['operator', '0'], ['user', '1'], ['operator', '1']] as const) {
+    test(`Listen respects ${role} and mic preference ${mic} with a denied microphone`, async ({ page }) => {
+      await setup(page, { role, noWebRtc: true });
+      await page.addInitScript((enabled) => {
+        localStorage.setItem('hermes.radio.micEnabled', enabled);
+        navigator.mediaDevices.getUserMedia = async () => {
+          sessionStorage.setItem('micRequested', 'yes');
+          throw new DOMException('Denied', 'NotAllowedError');
+        };
+      }, mic);
+      await page.goto('/');
+      const wantsMic = role === 'operator' && mic === '1';
+      const button = page.getByRole('button', { name: wantsMic ? /listen.*mic/i : /^Listen$/ });
+      await expect(button).toBeEnabled();
+      expect(await page.evaluate(() => sessionStorage.getItem('micRequested'))).toBeNull();
+      await button.click();
+      await expect.poll(async () => (await sentCommands(page)).filter(c => c.cmd === 'rtc.offer')).toEqual([
+        { cmd: 'rtc.offer', args: expect.objectContaining({ rx: true, tx: false }) },
+      ]);
+      expect(await page.evaluate(() => sessionStorage.getItem('micRequested'))).toBe(wantsMic ? 'yes' : null);
+      expect((await sentCommands(page)).some(c => c.cmd === 'radio.ptt')).toBe(false);
+    });
+  }
 
   test('tuning steps send radio.set', async ({ page }) => {
     await setup(page);

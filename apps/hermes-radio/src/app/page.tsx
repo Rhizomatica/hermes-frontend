@@ -254,7 +254,12 @@ export default function RadioPage() {
           {audioPref.mode === 'browser' ? (
             <>
               <audio ref={audioRef} autoPlay playsInline className="hidden" />
-              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+              <AudioControls
+                audio={audio}
+                canListen={!disconnected && (operator || role === 'user')}
+                withMic={operator && audioPref.micEnabled}
+                onOpenSetup={() => router.replace('/connect')}
+              />
             </>
           ) : (
             <div className="flex items-center justify-between gap-2">

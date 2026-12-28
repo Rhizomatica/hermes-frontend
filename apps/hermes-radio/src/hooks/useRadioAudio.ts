@@ -300,13 +300,12 @@ export function useRadioAudio({
     } catch (e) {
       if (request !== generation.current) return;
       const err = e as { message?: string };
-      setTxState('error');
       setError(err.message ?? 'Could not enable the microphone.');
-      micStreamRef.current?.getTracks().forEach((track) => track.stop());
-      micStreamRef.current = null;
-      micTrackRef.current = null;
+      // A refused offer must not leave a sender or TX flag on the next RX offer.
+      stopRx();
+      setTxState('error');
     }
-  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio, startRx]);
+  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio, startRx, stopRx]);
 
   const disableTx = useCallback(() => {
     const pc = pcRef.current;

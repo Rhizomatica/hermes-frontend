@@ -15,7 +15,7 @@ export interface AudioPreference {
   mode: AudioMode;
   /** False until the operator has chosen once. */
   configured: boolean;
-  /** Whether the microphone is enabled (browser mode only). Defaults to on. */
+  /** Whether the operator has enabled the microphone (browser mode only). */
   micEnabled: boolean;
   /** The chosen microphone (input) device id (empty = default). */
   micDeviceId: string;
@@ -45,7 +45,7 @@ export function useAudioPreference(): AudioPreference {
     return {
       mode: (storedMode ?? 'browser') as AudioMode,
       configured: storedMode !== null,
-      micEnabled: readStored(MIC_ENABLED_KEY) !== '0',
+      micEnabled: readStored(MIC_ENABLED_KEY) === '1',
       micDeviceId: readStored(MIC_KEY) ?? '',
       outputDeviceId: readStored(OUTPUT_KEY) ?? '',
     };
