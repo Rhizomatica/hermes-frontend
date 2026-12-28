@@ -63,7 +63,7 @@ export function useStationInfo(): StationInfo {
       const system = (await res.json()) as SystemResponse;
       if (!mountedRef.current) return;
       setInfo({
-        stationName: system?.uucp_name?.trim() || null,
+        stationName: system?.uucp_name?.trim() || system?.hostname?.trim() || null,
         domain: system?.domain?.trim() || null,
         version: system?.versions?.backend?.trim() || null,
         uptime: typeof system?.uptime_s === 'number' ? system.uptime_s : null,
