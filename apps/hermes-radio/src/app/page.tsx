@@ -10,6 +10,7 @@ import { useAle } from '@hermes/ale';
 import AlePanel from '@/components/AlePanel';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
+import { usePanelPreference } from '@/hooks/usePanelPreference';
 import { usePtt } from '@/hooks/usePtt';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
@@ -58,7 +59,7 @@ export default function RadioPage() {
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
   const toolsRef = useRef<HTMLElement>(null);
-  const [rigOpen, setRigOpen] = useState(false);
+  const [rigOpen, toggleRig] = usePanelPreference('rigControls');
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
   const { state: ale } = useAle();
   const operator = role === 'admin' || role === 'operator';
@@ -277,7 +278,7 @@ export default function RadioPage() {
                 className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated aria-expanded:bg-elevated"
                 onClick={() => {
                   if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
-                  setRigOpen(open => !open);
+                  toggleRig();
                 }}>
                 <SlidersHorizontal className="h-4 w-4" aria-hidden />
                 {t('rigControls')} · {state.power == null ? '—' : state.power + '%'}

@@ -174,6 +174,35 @@ test.describe('operating screen', () => {
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
   });
 
+  test('remembers rig controls across reloads without changing the radio', async ({ page }) => {
+    await setup(page, {
+      controls: {
+        RF: { kind: 'level', value: 0.75 },
+        MICGAIN: { kind: 'level', value: 0.3 },
+      },
+    });
+    await page.goto('/');
+
+    const panel = page.getByRole('button', { name: /Rig controls/i });
+    const gain = page.getByRole('slider', { name: /Receive gain/i });
+    const mic = page.getByRole('slider', { name: 'MICGAIN' });
+    await panel.click();
+    await expect(gain).toBeVisible();
+    await page.getByRole('button', { name: /More controls/i }).click();
+    await expect(mic).toBeVisible();
+
+    await page.reload();
+    await expect(panel).toHaveAttribute('aria-expanded', 'true');
+    await expect(gain).toHaveValue('0.75');
+    await expect(mic).toBeVisible();
+    expect((await sentCommands(page)).filter(({ cmd }) => ['rig.set', 'radio.set', 'radio.ptt'].includes(cmd))).toEqual([]);
+
+    await panel.click();
+    await page.reload();
+    await expect(panel).toHaveAttribute('aria-expanded', 'false');
+    await expect(gain).toBeHidden();
+  });
+
   test('setting a rig control sends rig.set', async ({ page }) => {
     await setup(page, {
       controls: {
