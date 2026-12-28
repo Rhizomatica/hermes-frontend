@@ -18,6 +18,16 @@ describe('createAleCommands', () => {
     vi.unstubAllGlobals();
   });
 
+  it('keeps call actions bound to the displayed call across a disconnect', async () => {
+    const send = vi.fn().mockRejectedValue(new HermesCommandError('not_connected', 'offline', '1'));
+    const commands = createAleCommands(send);
+    for (const name of ['accept', 'reject', 'terminate'] as const) {
+      await expect(commands[name]('42')).rejects.toMatchObject({ code: 'not_connected' });
+      expect(send).toHaveBeenLastCalledWith('ale.' + name, { call_id: '42' });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('maps each command to the right hermes.v1 command and args', async () => {
     const send = vi.fn().mockResolvedValue(replyState());
     const commands = createAleCommands(send);

@@ -515,6 +515,8 @@ export type AleEventKind =
  * `channel_heard_at` as `null` when empty.
  */
 export interface AleState {
+  /** Stable identity on daemons with station calls. Older builds omit this. */
+  call?: { id: string; peer: string; phase: string; service: string } | null;
   /** ALE is built in and `ale:enable_ale` is on. */
   running: boolean;
   mode: AleMode;

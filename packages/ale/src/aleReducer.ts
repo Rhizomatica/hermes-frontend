@@ -48,7 +48,7 @@ export function aleReducer(store: AleStore, action: AleAction): AleStore {
       // sequence at 1 on (re)start and, when its history is empty, sends no
       // snapshot event, so the ring must be cleared here rather than left to
       // the snapshot replay.
-      return { ...store, events: [] };
+      return { ...store, state: null, stateSeq: null, events: [] };
     default:
       return store;
   }
@@ -99,8 +99,11 @@ function applyEvent(store: AleStore, event: WsTopicEvent): AleStore {
 
 function appendEvent(store: AleStore, event: WsTopicEvent): AleStore {
   if (!isRecord(event.data)) return store;
-  const aleEvent = event.data as AleEvent;
-  if (typeof aleEvent.id !== 'number') return store;
+  const data = event.data as Partial<AleEvent>;
+  if (typeof data.id !== 'number' || typeof data.at !== 'string' || typeof data.kind !== 'string') {
+    return store;
+  }
+  const aleEvent: AleEvent = { ...data, id: data.id, at: data.at, kind: data.kind };
 
   if (store.events.some((existing) => existing.id === aleEvent.id)) {
     return store;

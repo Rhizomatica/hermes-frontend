@@ -66,7 +66,10 @@ async function run(
     const data = await send(ws, args);
     return data as AleState;
   } catch (error) {
-    if (error instanceof HermesCommandError && error.code === 'not_connected') {
+    // The legacy REST proxy cannot carry a call ID. Never retry a guarded
+    // action against whichever call happens to be current after reconnect.
+    const guarded = args && typeof args === 'object' && 'call_id' in args;
+    if (!guarded && error instanceof HermesCommandError && error.code === 'not_connected') {
       return restFallback(rest, args, base);
     }
     if (error instanceof HermesCommandError) {
@@ -102,9 +105,9 @@ export interface AleCommands {
   start(mode: 'listen' | 'scan'): Promise<AleState>;
   stop(): Promise<AleState>;
   call(args: AleCallArgs): Promise<AleState>;
-  accept(): Promise<AleState>;
-  reject(): Promise<AleState>;
-  terminate(): Promise<AleState>;
+  accept(id?: string): Promise<AleState>;
+  reject(id?: string): Promise<AleState>;
+  terminate(id?: string): Promise<AleState>;
   sound(args?: AleSoundArgs): Promise<AleState>;
 }
 
@@ -119,9 +122,9 @@ export function createAleCommands(send: AleSend, base: string = DEFAULT_BASE): A
     start: (mode) => run(send, 'start', { mode }, base),
     stop: () => run(send, 'stop', {}, base),
     call: (args) => run(send, 'call', args, base),
-    accept: () => run(send, 'accept', {}, base),
-    reject: () => run(send, 'reject', {}, base),
-    terminate: () => run(send, 'terminate', {}, base),
+    accept: (id) => run(send, 'accept', id ? { call_id: id } : {}, base),
+    reject: (id) => run(send, 'reject', id ? { call_id: id } : {}, base),
+    terminate: (id) => run(send, 'terminate', id ? { call_id: id } : {}, base),
     sound: (args) => run(send, 'sound', args ?? {}, base),
   };
 }
