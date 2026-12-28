@@ -48,7 +48,7 @@ function Choice({ title, hint, icon, active, onClick }: ChoiceProps) {
  * The operator chooses how they hear and speak: browser audio over WebRTC, or
  * the station headset (control-only). Browser mode also enables the microphone
  * (a one-time permission grant) and picks the input/output devices here. The
- * operating page re-establishes the mic from this choice without a prompt.
+ * operating page uses that choice when the operator starts WebRTC.
  */
 export default function ConnectPage() {
   const t = useTranslations('radio');
@@ -79,6 +79,8 @@ export default function ConnectPage() {
       </PageShell>
     );
   }
+
+  const operator = user.role === 'operator' || user.role === 'admin';
 
   function choose(next: AudioMode) {
     setMode(next);
@@ -141,57 +143,59 @@ export default function ConnectPage() {
 
         {mode === 'browser' && (
           <>
-            <Surface className="space-y-4">
-              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <Mic className="h-4 w-4" aria-hidden="true" />
-                {t('microphone')}
-              </h2>
+            {operator && (
+              <Surface className="space-y-4">
+                <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                  {t('microphone')}
+                </h2>
 
-              {micEnabled ? (
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-                    <Mic className="h-4 w-4" aria-hidden="true" />
-                    {t('micEnabled')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMicEnabled(false)}
-                    className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
-                    style={{ minHeight: '44px' }}
-                  >
-                    {t('disableMic')}
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    disabled={granting}
-                    onClick={() => void grantMic()}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
-                    style={{ minHeight: '44px' }}
-                  >
-                    <Mic className="h-4 w-4" aria-hidden="true" />
-                    {granting ? t('micRequesting') : t('enableMic')}
-                  </button>
-                  {grantError && (
-                    <p role="alert" className="text-sm text-error">
-                      {t('audioMicError')}
-                    </p>
-                  )}
-                </div>
-              )}
+                {micEnabled ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+                      <Mic className="h-4 w-4" aria-hidden="true" />
+                      {t('micEnabled')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMicEnabled(false)}
+                      className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+                      style={{ minHeight: '44px' }}
+                    >
+                      {t('disableMic')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={granting}
+                      onClick={() => void grantMic()}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:bg-elevated disabled:text-disabled"
+                      style={{ minHeight: '44px' }}
+                    >
+                      <Mic className="h-4 w-4" aria-hidden="true" />
+                      {granting ? t('micRequesting') : t('enableMic')}
+                    </button>
+                    {grantError && (
+                      <p role="alert" className="text-sm text-error">
+                        {t('audioMicError')}
+                      </p>
+                    )}
+                  </div>
+                )}
 
-              {micEnabled && (
-                <AudioDevicePicker
-                  key={`input-${devicesVersion}`}
-                  kind="audioinput"
-                  label={t('micDevice')}
-                  value={micDeviceId}
-                  onChange={setMicDeviceId}
-                />
-              )}
-            </Surface>
+                {micEnabled && (
+                  <AudioDevicePicker
+                    key={`input-${devicesVersion}`}
+                    kind="audioinput"
+                    label={t('micDevice')}
+                    value={micDeviceId}
+                    onChange={setMicDeviceId}
+                  />
+                )}
+              </Surface>
+            )}
 
             <Surface>
               <AudioDevicePicker

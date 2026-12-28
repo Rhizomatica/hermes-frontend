@@ -292,6 +292,36 @@ describe('useRadioAudio', () => {
     expect(result.current.txState).toBe('idle');
   });
 
+  it('falls back to receive-only when the microphone is denied', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: vi.fn().mockRejectedValue(new Error('NotAllowedError')) },
+      configurable: true,
+    });
+    const { result, send } = setup();
+
+    await act(async () => {
+      await result.current.enableTx();
+    });
+
+    expect(send).toHaveBeenLastCalledWith('rtc.offer', { sdp: 'offer-sdp', rx: true, tx: false });
+    expect(result.current.rxState).toBe('listening');
+    expect(result.current.txState).toBe('idle');
+  });
+
+  it('drops a refused TX peer before trying receive-only audio', async () => {
+    const stream = makeStream();
+    const mic = stubUserMedia(stream);
+    const { result, send } = setup();
+    send.mockRejectedValueOnce(Object.assign(new Error('TX refused'), { code: 'forbidden' }));
+    await act(async () => { await result.current.enableTx(); });
+    expect(stream.getAudioTracks()[0].stop).toHaveBeenCalled();
+    expect(lastPeer().closed).toBe(true);
+    mic.mockRejectedValueOnce(new Error('NotAllowedError'));
+    await act(async () => { await result.current.enableTx(); });
+    expect(send).toHaveBeenLastCalledWith('rtc.offer', { sdp: 'offer-sdp', rx: true, tx: false });
+    expect(result.current.rxState).toBe('listening');
+  });
+
   it('tears down without rtc.close when the socket drops', async () => {
     stubUserMedia(makeStream());
     const { result, rerender, send } = setup();

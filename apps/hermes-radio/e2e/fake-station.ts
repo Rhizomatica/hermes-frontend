@@ -22,7 +22,7 @@ export interface FakeRigControl {
 
 export interface FakeStationOptions {
   /** Role reported in `hello`. Defaults to `operator`. */
-  role?: 'operator' | 'readonly';
+  role?: 'operator' | 'user' | 'readonly';
   /** Initial `radio.state` snapshot (merged over a minimal default). */
   state?: Record<string, unknown>;
   /** Controls the fake rig reports, keyed by Hamlib token name. */

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { readStored, writeStored } from '../lib/preferences';
 
 /** How the operator hears and speaks. `headset` is control-only over the wire. */
 export type AudioMode = 'browser' | 'headset';
@@ -24,23 +25,6 @@ export interface AudioPreference {
   setMicEnabled: (enabled: boolean) => void;
   setMicDeviceId: (deviceId: string) => void;
   setOutputDeviceId: (deviceId: string) => void;
-}
-
-function readStored(key: string): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStored(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Storage may be unavailable (private mode); the in-memory value stands.
-  }
 }
 
 function readMode(): AudioMode | null {

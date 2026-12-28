@@ -87,6 +87,7 @@
     "refresh": "Atualizar",
     "audio": "Áudio",
     "listen": "Escutar",
+    "listenWithMic": "Escutar + microfone",
     "disconnectWebRTC": "Desconectar WebRTC",
     "rxAndMic": "Recepção e microfone",
     "rxOnly": "Somente recepção",

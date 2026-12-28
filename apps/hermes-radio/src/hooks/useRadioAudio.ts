@@ -244,21 +244,35 @@ export function useRadioAudio({
     setTxState('requesting');
     const request = generation.current;
 
+    const constraints: MediaStreamConstraints = {
+      audio: {
+        channelCount: 1,
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
+      },
+    };
+
+    let stream: MediaStream;
     try {
-      const constraints: MediaStreamConstraints = {
-        audio: {
-          channelCount: 1,
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-          ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
-        },
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      if (request !== generation.current) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch {
+      // Microphone unavailable (permission denied or no device): still open
+      // receive audio so the operator can listen without transmitting.
+      if (request === generation.current) {
+        setTxState('idle');
+        await startRx();
       }
+      return;
+    }
+
+    if (request !== generation.current) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+
+    try {
       const track = stream.getAudioTracks()[0];
       if (!track) throw new Error('No microphone track.');
 
@@ -286,13 +300,12 @@ export function useRadioAudio({
     } catch (e) {
       if (request !== generation.current) return;
       const err = e as { message?: string };
-      setTxState('error');
       setError(err.message ?? 'Could not enable the microphone.');
-      micStreamRef.current?.getTracks().forEach((track) => track.stop());
-      micStreamRef.current = null;
-      micTrackRef.current = null;
+      // A refused offer must not leave a sender or TX flag on the next RX offer.
+      stopRx();
+      setTxState('error');
     }
-  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio]);
+  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio, startRx, stopRx]);
 
   const disableTx = useCallback(() => {
     const pc = pcRef.current;
