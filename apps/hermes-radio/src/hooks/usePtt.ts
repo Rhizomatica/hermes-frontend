@@ -38,6 +38,13 @@ interface UsePttOptions {
 
 const RATE_LIMIT_COOLDOWN_S = 10;
 
+// Direct DOM control keeps the audio change in the input event itself.
+function muteSpeaker(speaker?: HTMLAudioElement | null) {
+  if (!speaker || speaker.muted) return null;
+  speaker.muted = true;
+  return speaker;
+}
+
 /**
  * usePtt — hold-to-talk state machine with every release path from the
  * contract plan (§6.3): pointer/capture handled by the button, plus window
@@ -95,11 +102,7 @@ export function usePtt({
 
       // Silence queued speaker audio in the input handler. The microphone
       // still waits for the daemon to acknowledge ownership of PTT.
-      const speaker = rxAudioRef?.current;
-      if (speaker && !speaker.muted) {
-        speaker.muted = true;
-        mutedByPtt.current = speaker;
-      }
+      mutedByPtt.current = muteSpeaker(rxAudioRef?.current);
       pendingRef.current = true;
       intentRef.current = true;
       setError(null);
