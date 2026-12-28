@@ -43,6 +43,12 @@ describe('radioReducer', () => {
     expect(next.seq).toBe(6);
   });
 
+  it('forgets dial and drive until a new snapshot on reconnect', () => {
+    const next = radioReducer(withState(), { type: 'disconnect' });
+    expect(next.state).toBeNull();
+    expect(next.seq).toBeNull();
+  });
+
   it('ignores malformed payloads', () => {
     const store = withState();
     for (const data of [null, undefined, 'nope', 42, [1, 2, 3]]) {

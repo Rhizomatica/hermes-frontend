@@ -27,6 +27,7 @@ export interface UseRadioAudioOptions {
 export interface UseRadioAudioResult {
   /** False when the browser has no WebRTC (shows the `not_supported` state). */
   supported: boolean;
+  connected: boolean;
   rxState: RxState;
   txState: TxState;
   /** `play()` was rejected and needs a second explicit tap (iOS). */
@@ -62,11 +63,13 @@ export function useRadioAudio({
   audioRef,
   micDeviceId,
 }: UseRadioAudioOptions): UseRadioAudioResult {
+  const [connected, setConnected] = useState(false);
   const [rxState, setRxState] = useState<RxState>('idle');
   const [txState, setTxState] = useState<TxState>('idle');
   const [unlockFailed, setUnlockFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const generation = useRef(0);
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const micTrackRef = useRef<MediaStreamTrack | null>(null);
@@ -78,7 +81,9 @@ export function useRadioAudio({
 
   const teardown = useCallback(() => {
     const pc = pcRef.current;
+    generation.current++;
     pcRef.current = null;
+    setConnected(false);
     rxActiveRef.current = false;
     txActiveRef.current = false;
 
@@ -112,10 +117,21 @@ export function useRadioAudio({
   const ensurePeerConnection = useCallback(() => {
     if (pcRef.current) return pcRef.current;
     const pc = new RTCPeerConnection();
+    sentCloseRef.current = false;
     pc.addEventListener('track', onTrack);
+    pc.addEventListener('connectionstatechange', () => {
+      if (pcRef.current !== pc) return;
+      setConnected(pc.connectionState === 'connected');
+      if (pc.connectionState === 'failed') {
+        teardown();
+        setRxState('error');
+        setTxState('idle');
+        setError('WebRTC connection failed.');
+      }
+    });
     pcRef.current = pc;
     return pc;
-  }, [onTrack]);
+  }, [onTrack, teardown]);
 
   const waitForIceComplete = useCallback((pc: RTCPeerConnection) => {
     if (pc.iceGatheringState === 'complete') return Promise.resolve();
@@ -218,6 +234,7 @@ export function useRadioAudio({
     if (txState === 'requesting' || txState === 'ready') return;
     setError(null);
     setTxState('requesting');
+    const request = generation.current;
 
     try {
       const constraints: MediaStreamConstraints = {
@@ -230,6 +247,10 @@ export function useRadioAudio({
         },
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (request !== generation.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       const track = stream.getAudioTracks()[0];
       if (!track) throw new Error('No microphone track.');
 
@@ -249,8 +270,12 @@ export function useRadioAudio({
       txActiveRef.current = true;
 
       await negotiate(true, true);
+      if (request !== generation.current) return;
       setTxState('ready');
+      setRxState('listening');
+      await playAudio();
     } catch (e) {
+      if (request !== generation.current) return;
       const err = e as { message?: string };
       setTxState('error');
       setError(err.message ?? 'Could not enable the microphone.');
@@ -258,7 +283,7 @@ export function useRadioAudio({
       micStreamRef.current = null;
       micTrackRef.current = null;
     }
-  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId]);
+  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio]);
 
   const disableTx = useCallback(() => {
     const pc = pcRef.current;
@@ -309,6 +334,7 @@ export function useRadioAudio({
 
   return {
     supported,
+    connected,
     rxState,
     txState,
     unlockFailed,

@@ -10,7 +10,7 @@ interface PttButtonProps {
   /** The lifted `usePtt` state, owned by the page so audio can follow PTT. */
   ptt: UsePttResult;
   mode: Mode;
-  onToggleMode: () => void;
+  onToggleMode?: () => void;
 }
 
 /**
@@ -48,7 +48,7 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
           aria-pressed={ptt.keyed}
           disabled={!ptt.canTransmit && !ptt.keyed}
           onPointerDown={(event) => {
-            if (mode !== 'hold') return;
+            if (mode !== 'hold' || event.button !== 0 || !event.isPrimary) return;
             event.currentTarget.setPointerCapture?.(event.pointerId);
             void ptt.press('hold');
           }}
@@ -78,7 +78,7 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
           {ptt.keyed ? t('stop') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
         </button>
 
-        <button
+        {onToggleMode && <button
           type="button"
           onClick={() => {
             if (ptt.keyed) ptt.release();
@@ -94,7 +94,7 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
         >
           <Pin className="h-4 w-4" aria-hidden="true" />
           {t('latch')}
-        </button>
+        </button>}
       </div>
 
       {ptt.cooldown > 0 && (

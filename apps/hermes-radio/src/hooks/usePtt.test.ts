@@ -27,6 +27,7 @@ function setup(overrides: Partial<Props> = {}) {
 
   return {
     send,
+    unmount: hook.unmount,
     result: hook.result,
     rerender: (patch: Partial<Props>) => hook.rerender({ ...initial, ...patch }),
   };
@@ -108,6 +109,13 @@ describe('usePtt', () => {
     });
 
     expect(result.current.keyed).toBe(false);
+    expect(send).toHaveBeenLastCalledWith('radio.ptt', { on: false });
+  });
+
+  it('releases when the radio page unmounts', async () => {
+    const { result, send, unmount } = setup();
+    await act(async () => { await result.current.press(); });
+    unmount();
     expect(send).toHaveBeenLastCalledWith('radio.ptt', { on: false });
   });
 

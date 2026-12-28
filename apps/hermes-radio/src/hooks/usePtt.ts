@@ -61,6 +61,7 @@ export function usePtt({
   // True from press() until release(): if the reply lands after the operator
   // let go, we must unkey immediately instead of staying in TX.
   const intentRef = useRef(false);
+  const pendingRef = useRef(false);
 
   useEffect(() => {
     keyedRef.current = keyed;
@@ -82,8 +83,9 @@ export function usePtt({
 
   const press = useCallback(
     async (mode: PttMode = 'hold') => {
-      if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current) return;
+      if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current || pendingRef.current) return;
 
+      pendingRef.current = true;
       intentRef.current = true;
       setError(null);
 
@@ -109,6 +111,8 @@ export function usePtt({
         const code = err.code ?? 'unknown';
         setError({ code, message: err.message ?? 'Could not key the transmitter.' });
         if (code === 'rate_limited') setCooldown(RATE_LIMIT_COOLDOWN_S);
+      } finally {
+        pendingRef.current = false;
       }
     },
     [cooldown, enabled, send],
@@ -138,15 +142,13 @@ export function usePtt({
     if (!keyed || tx) return;
     const timer = setTimeout(() => {
       setError({ code: 'tx_not_confirmed', message: 'The station did not key.' });
-      release({ send: false });
+      release();
     }, txConfirmMs);
     return () => clearTimeout(timer);
   }, [keyed, tx, release, txConfirmMs]);
 
   // Every non-pointer release path.
   useEffect(() => {
-    if (!keyed) return;
-
     const onBlur = () => release();
     const onHidden = () => {
       if (document.visibilityState === 'hidden') release();
@@ -165,7 +167,10 @@ export function usePtt({
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [keyed, release]);
+  }, [release]);
+
+  // A client-side navigation can unmount the page without closing the shared socket.
+  useEffect(() => () => release(), [release]);
 
   // Socket loss: stop local TX but do not send an unkey over a dead socket.
   useEffect(() => {

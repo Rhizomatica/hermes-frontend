@@ -34,7 +34,7 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
         <button
           type="button"
           onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
-          disabled={audio.rxState === 'starting'}
+          disabled={audio.rxState === 'starting' || audio.txState === 'requesting'}
           aria-pressed={listening}
           className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
             listening

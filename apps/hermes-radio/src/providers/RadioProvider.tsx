@@ -53,7 +53,10 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   }, [subscribe, store.resyncToken]);
 
   useEffect(() => {
-    if (connectionState !== 'connected') return;
+    if (connectionState !== 'connected') {
+      dispatch({ type: 'disconnect' });
+      return;
+    }
     let cancelled = false;
 
     async function load() {
