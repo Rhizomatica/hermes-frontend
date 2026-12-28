@@ -7,7 +7,6 @@ import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 interface AudioControlsProps {
   /** The `useRadioAudio` result owned by the page. */
   audio: UseRadioAudioResult;
-  allowMic: boolean;
   /** Open the audio setup screen (`/connect`). */
   onOpenSetup: () => void;
 }
@@ -16,7 +15,7 @@ interface AudioControlsProps {
  * AudioControls — a compact receive control for the operating page's bottom
  * bar. Disconnect closes the peer and releases the microphone too.
  */
-export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioControlsProps) {
+export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps) {
   const t = useTranslations('radio');
   const listening = audio.rxState === 'listening';
 
@@ -33,8 +32,8 @@ export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioCon
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
-          disabled={audio.rxState === 'starting' || audio.txState === 'requesting'}
+          onClick={() => (listening ? audio.stopRx() : void audio.enableTx())}
+          disabled={audio.rxState === 'starting'}
           className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold transition-colors ${
             listening
               ? 'border border-border bg-elevated text-foreground hover:border-primary'
@@ -60,17 +59,6 @@ export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioCon
           )}
         </button>
 
-        {allowMic && (audio.txState === 'ready' ? (
-          <span role="status" className="flex-1 text-center text-xs font-semibold">
-            {audio.connected ? t('micEnabled') : t('stateConnecting')}
-          </span>
-        ) : (
-          <button type="button" disabled={audio.txState === 'requesting' || audio.rxState === 'starting'}
-            onClick={() => void audio.enableTx()}
-            className="min-h-11 flex-1 rounded-lg border border-border px-2 text-sm font-semibold text-primary">
-            {audio.txState === 'requesting' ? t('micRequesting') : t('enableMic')}
-          </button>
-        ))}
         <button
           type="button"
           onClick={onOpenSetup}

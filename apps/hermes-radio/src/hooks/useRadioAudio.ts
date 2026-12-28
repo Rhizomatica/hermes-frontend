@@ -244,21 +244,35 @@ export function useRadioAudio({
     setTxState('requesting');
     const request = generation.current;
 
+    const constraints: MediaStreamConstraints = {
+      audio: {
+        channelCount: 1,
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
+      },
+    };
+
+    let stream: MediaStream;
     try {
-      const constraints: MediaStreamConstraints = {
-        audio: {
-          channelCount: 1,
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-          ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
-        },
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      if (request !== generation.current) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch {
+      // Microphone unavailable (permission denied or no device): still open
+      // receive audio so the operator can listen without transmitting.
+      if (request === generation.current) {
+        setTxState('idle');
+        await startRx();
       }
+      return;
+    }
+
+    if (request !== generation.current) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+
+    try {
       const track = stream.getAudioTracks()[0];
       if (!track) throw new Error('No microphone track.');
 
@@ -292,7 +306,7 @@ export function useRadioAudio({
       micStreamRef.current = null;
       micTrackRef.current = null;
     }
-  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio]);
+  }, [configureOpus, ensurePeerConnection, negotiate, txState, micDeviceId, playAudio, startRx]);
 
   const disableTx = useCallback(() => {
     const pc = pcRef.current;

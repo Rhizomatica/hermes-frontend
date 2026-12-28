@@ -21,11 +21,11 @@ afterEach(() => {
 });
 
 describe('useAudioPreference', () => {
-  it('defaults to unconfigured with browser mode', () => {
+  it('defaults to unconfigured with browser mode and mic enabled', () => {
     const { result } = renderHook(() => useAudioPreference());
     expect(result.current.mode).toBe('browser');
     expect(result.current.configured).toBe(false);
-    expect(result.current.micEnabled).toBe(false);
+    expect(result.current.micEnabled).toBe(true);
     expect(result.current.micDeviceId).toBe('');
     expect(result.current.outputDeviceId).toBe('');
   });

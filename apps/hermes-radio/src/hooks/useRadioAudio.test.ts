@@ -292,6 +292,22 @@ describe('useRadioAudio', () => {
     expect(result.current.txState).toBe('idle');
   });
 
+  it('falls back to receive-only when the microphone is denied', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: vi.fn().mockRejectedValue(new Error('NotAllowedError')) },
+      configurable: true,
+    });
+    const { result, send } = setup();
+
+    await act(async () => {
+      await result.current.enableTx();
+    });
+
+    expect(send).toHaveBeenLastCalledWith('rtc.offer', { sdp: 'offer-sdp', rx: true, tx: false });
+    expect(result.current.rxState).toBe('listening');
+    expect(result.current.txState).toBe('idle');
+  });
+
   it('tears down without rtc.close when the socket drops', async () => {
     stubUserMedia(makeStream());
     const { result, rerender, send } = setup();

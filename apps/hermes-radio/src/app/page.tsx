@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useAle } from '@hermes/ale';
@@ -26,6 +26,7 @@ import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
 import DriveControl from '@/components/DriveControl';
 import RigControlsPanel from '@/components/RigControlsPanel';
+import Collapsible from '@/components/Collapsible';
 
 const CONNECTION_LABELS = {
   connecting: 'stateConnecting',
@@ -88,7 +89,7 @@ export default function RadioPage() {
     audioRef,
     micDeviceId: audioPref.micDeviceId,
   });
-  const { supported, txState, enableTx } = audio;
+  const { txState } = audio;
 
   // The station may be keyed by another operator or a modem. Only this
   // client's acknowledged PTT can supply local microphone audio.
@@ -117,19 +118,6 @@ export default function RadioPage() {
 
   // Route to login when the station ends the session (1008).
   useStationSession();
-
-  // Arm the microphone when the operator enabled it during setup. Runs once
-  // per session (not on reconnect), so audio is never auto-renewed after a
-  // socket drop — the operator re-enables explicitly then.
-  const autoTxAttemptedRef = useRef(false);
-  useEffect(() => {
-    if (autoTxAttemptedRef.current) return;
-    if (!operator || audioPref.mode !== 'browser' || !audioPref.micEnabled) return;
-    if (connectionState !== 'connected' || !supported) return;
-    if (txState !== 'idle') return;
-    autoTxAttemptedRef.current = true;
-    void enableTx();
-  }, [operator, audioPref.mode, audioPref.micEnabled, connectionState, supported, txState, enableTx]);
 
   // Apply the output device chosen during setup to the live audio element.
   useEffect(() => {
@@ -246,44 +234,11 @@ export default function RadioPage() {
               TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
               {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}
             </div>}
-            {audioPref.mode === 'browser' ? (
-              <>
-                <audio ref={audioRef} autoPlay playsInline className="hidden" />
-                <AudioControls audio={audio} allowMic={operator && !disconnected} onOpenSetup={() => router.replace('/connect')} />
-              </>
-            ) : (
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {t('audioHeadsetHint')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => router.replace('/connect')}
-                  className="flex shrink-0 items-center justify-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
-                  style={{ minHeight: '44px' }}
-                >
-                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                  {t('audioChange')}
-                </button>
-              </div>
-            )}
-
             {state && <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold">
               <span>{t('profile')} {state.active_profile} · {(tune.frequency ?? state.frequency_hz) / 1000} kHz {state.mode}</span>
               <VoiceSelector state={state} disabled={disabled || ptt.keyed}
                 onSelect={digital_voice => void run(() =>
                   send('radio.set', { profile: state.active_profile, digital_voice }))} />
-              <button type="button" aria-controls="rig-panel" aria-expanded={rigOpen}
-                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated aria-expanded:bg-elevated"
-                onClick={() => {
-                  if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
-                  toggleRig();
-                }}>
-                <SlidersHorizontal className="h-4 w-4" aria-hidden />
-                {t('rigControls')} · {state.power == null ? '—' : state.power + '%'}
-                <ChevronDown className={`h-4 w-4 ${rigOpen ? 'rotate-180' : ''}`} aria-hidden />
-              </button>
             </div>}
             <PttButton
               ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
@@ -295,12 +250,49 @@ export default function RadioPage() {
         </div>
         <aside ref={toolsRef} className="radio-tools min-h-0 min-w-0 space-y-2 overflow-y-auto overscroll-contain">
           <AlePanel locked={!state || !!state.protection || ptt.keyed} />
-          <div id="rig-panel" hidden={!rigOpen} className="space-y-2 rounded-xl border border-border bg-elevated p-2">
-            {state?.power != null && <DriveControl key={state.active_profile + '-' + state.power}
-              power={state.power} disabled={disabled || ptt.keyed}
-              onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
-            <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled || ptt.keyed} />
-          </div>
+
+          {audioPref.mode === 'browser' ? (
+            <>
+              <audio ref={audioRef} autoPlay playsInline className="hidden" />
+              <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Headset className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t('audioHeadsetHint')}
+              </div>
+              <button
+                type="button"
+                onClick={() => router.replace('/connect')}
+                className="flex shrink-0 items-center justify-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+                style={{ minHeight: '44px' }}
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                {t('audioChange')}
+              </button>
+            </div>
+          )}
+
+          {state && (
+            <Collapsible
+              label={t('rigControls')}
+              icon={<SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden />}
+              title={t('rigControls')}
+              summary={state.power == null ? '—' : `${state.power}%`}
+              open={rigOpen}
+              onToggle={() => {
+                if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
+                toggleRig();
+              }}
+              bodyId="rig-panel"
+            >
+              {state.power != null && <DriveControl key={state.active_profile + '-' + state.power}
+                power={state.power} disabled={disabled || ptt.keyed}
+                onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
+              <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled || ptt.keyed} />
+            </Collapsible>
+          )}
           <StatusStrip
             state={state}
             onResetProtection={
