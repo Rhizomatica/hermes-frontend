@@ -140,7 +140,7 @@ test.describe('operating screen', () => {
     await expect(page.getByRole('button', { name: /hold to talk/i })).toBeVisible();
   });
 
-  test('PTT failure shows the another-operator message', async ({ page }) => {
+  test('PTT refusal clears without another press', async ({ page }) => {
     await setup(page, { pttError: 'no_ptt' }, 'headset');
     await page.goto('/');
 
@@ -152,7 +152,10 @@ test.describe('operating screen', () => {
     await page.mouse.down();
     await page.mouse.up();
 
-    await expect(page.getByText(/another operator is transmitting/i)).toBeVisible();
+    const notice = page.getByText(/PTT was unavailable/i);
+    await expect(notice).toBeVisible();
+    await expect(notice).toBeHidden();
+    expect((await sentCommands(page)).filter(c => c.cmd === 'radio.ptt')).toHaveLength(1);
     // The button is not keyed.
     await expect(page.getByRole('button', { name: /hold to talk/i })).toBeVisible();
   });

@@ -79,7 +79,7 @@
     "pttLatch": "Tap to talk",
     "stop": "Stop TX",
     "latch": "Latch",
-    "pttBusy": "Another operator is transmitting.",
+    "pttBusy": "PTT was unavailable for this attempt.",
     "pttRateLimited": "Rate limited. Try again in {seconds}s.",
     "pttNotKeyed": "The station accepted the command but did not key.",
     "notConnected": "The station link is not connected.",

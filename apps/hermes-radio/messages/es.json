@@ -79,7 +79,7 @@
     "pttLatch": "Tocar para hablar",
     "stop": "Detener TX",
     "latch": "Fijar",
-    "pttBusy": "Otro operador está transmitiendo.",
+    "pttBusy": "El PTT no estaba disponible en este intento.",
     "pttRateLimited": "Limitado por frecuencia. Intente de nuevo en {seconds}s.",
     "pttNotKeyed": "La estación aceptó el comando pero no transmitió.",
     "notConnected": "El enlace con la estación no está conectado.",
