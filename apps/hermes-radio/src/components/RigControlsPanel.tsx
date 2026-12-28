@@ -1,42 +1,34 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useWebSocket, type WebSocketState } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner } from '@hermes/ui';
-import { useRigControls } from '@/hooks/useRigControls';
+import type { UseRigControlsResult } from '@/hooks/useRigControls';
 import ControlsSheet from './ControlsSheet';
 
 export interface RigControlsPanelProps {
-  /** `sendCommand` from `useRadio`, used for `rig.get`/`rig.set`/`rig.watch`. */
-  send: (cmd: string, args?: unknown) => Promise<unknown>;
-  connectionState: WebSocketState;
-  /** The operator's role from `hello`; `readonly` cannot probe or set. */
-  role: string | null;
+  /** The lifted `useRigControls` result owned by the page. */
+  rig: UseRigControlsResult;
   /** Disable the widgets (readonly, disconnected, or no radio state yet). */
   disabled?: boolean;
 }
 
+/** Controls promoted to the always-visible levels strip. */
+const PROMOTED = new Set(['RFPOWER', 'AF', 'RF']);
+
 /**
- * RigControlsPanel — the operating page's rig-control section. Discovers the
- * rig's controls over the existing daemon surface and renders the
- * ControlsSheet (core controls first, the rest behind "More controls").
- * Renders nothing when the rig exposes no controls or while idle.
+ * RigControlsPanel — the operating page's secondary rig-control section. Renders
+ * the ControlsSheet (core controls first, the rest behind "More controls") for
+ * everything except RFPOWER (drive), AF (station volume) and RF (receive gain),
+ * which live in the levels strip. Renders nothing when the rig exposes no
+ * remaining controls or while idle.
  *
  * @example
- * <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled} />
+ * <RigControlsPanel rig={rig} disabled={disabled} />
  */
-export default function RigControlsPanel({
-  send,
-  connectionState,
-  role,
-  disabled = false,
-}: RigControlsPanelProps) {
+export default function RigControlsPanel({ rig, disabled = false }: RigControlsPanelProps) {
   const t = useTranslations('radio');
-  const { subscribe } = useWebSocket();
-  const enabled = connectionState === 'connected' && role !== 'readonly';
-  const rig = useRigControls({ send, subscribe, connectionState, enabled });
 
-  const controls = rig.controls.filter(control => control.name !== 'RFPOWER');
+  const controls = rig.controls.filter((control) => !PROMOTED.has(control.name));
   if (!rig.loading && rig.error === null && controls.length === 0) return null;
 
   return (

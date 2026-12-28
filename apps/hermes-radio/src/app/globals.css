@@ -13,14 +13,15 @@
    controls need to scroll when ALE or the rig settings expand. */
 .radio-console {
   max-width: 1480px;
-  grid-template-areas: 'dial' 'tools' 'talk';
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'dial' 'levels' 'tools' 'talk';
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding-block: 8px;
 }
 
 .radio-scroll { grid-area: dial; }
+.radio-levels { grid-area: levels; }
 .radio-tools { grid-area: tools; }
 .radio-footer { grid-area: talk; --ptt-height: 58px; }
 .radio-vfo { flex-shrink: 0; padding: 8px 12px; }
@@ -44,9 +45,9 @@
 
 @media (min-width: 960px) {
   .radio-console {
-    grid-template-areas: 'dial tools' 'talk tools';
+    grid-template-areas: 'dial tools' 'levels tools' 'talk tools';
     grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 440px);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     column-gap: 16px;
   }
 
@@ -80,7 +81,7 @@
   .radio-console {
     padding: 5px 8px;
     gap: 6px;
-    grid-template-rows: minmax(0, auto) minmax(90px, 1fr) auto;
+    grid-template-rows: minmax(0, auto) auto minmax(90px, 1fr) auto;
   }
   .radio-spectra { flex-basis: clamp(136px, 22dvh, 220px); }
   .radio-spectra figcaption { padding-inline: 5px; font-size: 11px; }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
+import { AppNavbar, useAppUrl, useAuthGuard, useWebSocket } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useAle } from '@hermes/ale';
 import AlePanel from '@/components/AlePanel';
@@ -15,6 +15,7 @@ import { usePtt } from '@/hooks/usePtt';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
+import { useRigControls } from '@/hooks/useRigControls';
 import { useStationSession } from '@/hooks/useStationSession';
 import StatusStrip from '@/components/StatusStrip';
 import Spectrum from '@/components/Spectrum';
@@ -24,8 +25,7 @@ import BandModeBar from '@/components/BandModeBar';
 import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
-import BrowserVolume from '@/components/BrowserVolume';
-import DriveControl from '@/components/DriveControl';
+import LevelsStrip from '@/components/LevelsStrip';
 import RigControlsPanel from '@/components/RigControlsPanel';
 import Collapsible from '@/components/Collapsible';
 
@@ -91,6 +91,18 @@ export default function RadioPage() {
     micDeviceId: audioPref.micDeviceId,
   });
   const { txState } = audio;
+
+  // Rig controls are discovered once here so the always-visible levels strip
+  // can promote AF/RF beside the secondary controls in the collapsible panel.
+  const { subscribe } = useWebSocket();
+  const rig = useRigControls({
+    send,
+    subscribe,
+    connectionState,
+    enabled: operator && connectionState === 'connected',
+  });
+  const afControl = rig.controls.find((control) => control.name === 'AF');
+  const rfControl = rig.controls.find((control) => control.name === 'RF');
 
   // The station may be keyed by another operator or a modem. Only this
   // client's acknowledged PTT can supply local microphone audio.
@@ -235,6 +247,18 @@ export default function RadioPage() {
           </div>
         </div>
 
+        <LevelsStrip
+          power={state?.power ?? null}
+          af={afControl}
+          rf={rfControl}
+          browserVolume={audioPref.volume}
+          onSetPower={(power) => run(() => send('radio.set', { profile: state?.active_profile, power }))}
+          onSetLevel={rig.set}
+          onCommitLevel={rig.commit}
+          onSetBrowserVolume={audioPref.setVolume}
+          disabled={disabled || ptt.keyed}
+        />
+
         <div className="radio-footer min-w-0">
           <div className="space-y-1">
             {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
@@ -267,10 +291,6 @@ export default function RadioPage() {
                 withMic={operator && audioPref.micEnabled}
                 onOpenSetup={() => router.replace('/connect')}
               />
-              <BrowserVolume
-                volume={audioPref.volume}
-                onChange={audioPref.setVolume}
-              />
             </>
           ) : (
             <div className="flex items-center justify-between gap-2">
@@ -295,7 +315,6 @@ export default function RadioPage() {
               label={t('rigControls')}
               icon={<SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden />}
               title={t('rigControls')}
-              summary={state.power == null ? '—' : `${state.power}%`}
               open={rigOpen}
               onToggle={() => {
                 if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
@@ -303,10 +322,7 @@ export default function RadioPage() {
               }}
               bodyId="rig-panel"
             >
-              {state.power != null && <DriveControl key={state.active_profile + '-' + state.power}
-                power={state.power} disabled={disabled || ptt.keyed}
-                onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
-              <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled || ptt.keyed} />
+              <RigControlsPanel rig={rig} disabled={disabled || ptt.keyed} />
             </Collapsible>
           )}
           <StatusStrip
