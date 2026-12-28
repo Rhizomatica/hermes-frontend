@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { SlidersHorizontal } from 'lucide-react';
 import { useWebSocket, type WebSocketState } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner } from '@hermes/ui';
 import { useRigControls } from '@/hooks/useRigControls';
@@ -42,10 +41,6 @@ export default function RigControlsPanel({
 
   return (
     <section aria-label={t('rigControls')} className="space-y-2">
-      <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        {t('rigControls')}
-      </h2>
       {rig.error && <ErrorBanner message={rig.error} />}
       {rig.loading && (
         <div className="flex justify-center py-2">

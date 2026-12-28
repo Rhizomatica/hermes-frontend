@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Headphones, SlidersHorizontal, VolumeX } from 'lucide-react';
+import { Headphones, SlidersHorizontal, Unplug } from 'lucide-react';
 import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 
 interface AudioControlsProps {
@@ -14,8 +14,7 @@ interface AudioControlsProps {
 
 /**
  * AudioControls — a compact receive control for the operating page's bottom
- * bar. "Listen" starts/stops RX (and unlocks playback); the sliders button
- * opens audio setup. No card chrome — it lives beside PTT.
+ * bar. Disconnect closes the peer and releases the microphone too.
  */
 export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioControlsProps) {
   const t = useTranslations('radio');
@@ -36,20 +35,29 @@ export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioCon
           type="button"
           onClick={() => (listening ? audio.stopRx() : void audio.startRx())}
           disabled={audio.rxState === 'starting' || audio.txState === 'requesting'}
-          aria-pressed={listening}
-          className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold transition-colors ${
             listening
-              ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
+              ? 'border border-border bg-elevated text-foreground hover:border-primary'
               : 'border border-border text-foreground hover:bg-elevated'
           } disabled:opacity-50`}
           style={{ minHeight: '44px' }}
         >
           {listening ? (
-            <VolumeX className="h-4 w-4" aria-hidden="true" />
+            <>
+              <Unplug className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="leading-tight">
+                {t('disconnectWebRTC')}
+                <span className="block text-xs font-normal">
+                  {audio.txState === 'ready' ? t('rxAndMic') : t('rxOnly')}
+                </span>
+              </span>
+            </>
           ) : (
-            <Headphones className="h-4 w-4" aria-hidden="true" />
+            <>
+              <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('listen')}
+            </>
           )}
-          {listening ? t('stopAudio') : t('listen')}
         </button>
 
         {allowMic && (audio.txState === 'ready' ? (

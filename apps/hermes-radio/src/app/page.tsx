@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Headset, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useAle } from '@hermes/ale';
@@ -59,7 +59,6 @@ export default function RadioPage() {
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
   const [rigOpen, setRigOpen] = useState(false);
-  const operatingArea = useRef<HTMLDivElement>(null);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
   const { state: ale } = useAle();
   const operator = role === 'admin' || role === 'operator';
@@ -196,7 +195,7 @@ export default function RadioPage() {
 
       <PageContainer paddingY="sm" className="radio-console flex min-h-0 flex-1 flex-col gap-3">
         {/* Tuning and status scroll; PTT stays pinned in the thumb zone. */}
-        <div ref={operatingArea} className="radio-scroll min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <div className="radio-scroll min-h-0 flex-1 space-y-3 overflow-y-auto">
           {readonly && (
             <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
               {t('readOnly')}
@@ -216,12 +215,6 @@ export default function RadioPage() {
           {actionError && <ErrorBanner message={actionError} />}
           {tune.error && <ErrorBanner message={tune.error} />}
 
-          <div id="rig-panel" hidden={!rigOpen} className="space-y-2">
-            {state?.power != null && <DriveControl key={state.active_profile + '-' + state.power}
-              power={state.power} disabled={disabled || ptt.keyed}
-              onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
-            <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled} />
-          </div>
           <AlePanel locked={!state || !!state.protection || ptt.keyed} />
           <VfoDial
             frequency={tune.frequency}
@@ -310,15 +303,19 @@ export default function RadioPage() {
                 onSelect={digital_voice => void run(() =>
                   send('radio.set', { profile: state.active_profile, digital_voice }))} />
               <button type="button" aria-controls="rig-panel" aria-expanded={rigOpen}
-                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated"
-                onClick={() => {
-                  setRigOpen(!rigOpen);
-                  operatingArea.current?.scrollTo(0, 0);
-                }}>
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-primary hover:bg-elevated aria-expanded:bg-elevated"
+                onClick={() => setRigOpen(open => !open)}>
                 <SlidersHorizontal className="h-4 w-4" aria-hidden />
                 {t('rigControls')} · {state.power == null ? '—' : state.power + '%'}
+                <ChevronDown className={`h-4 w-4 ${rigOpen ? 'rotate-180' : ''}`} aria-hidden />
               </button>
             </div>}
+            <div id="rig-panel" hidden={!rigOpen} className="max-h-[min(34dvh,22rem)] space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-border bg-elevated p-2">
+              {state?.power != null && <DriveControl key={state.active_profile + '-' + state.power}
+                power={state.power} disabled={disabled || ptt.keyed}
+                onSet={power => run(() => send('radio.set', { profile: state.active_profile, power }))} />}
+              <RigControlsPanel send={send} connectionState={connectionState} role={role} disabled={disabled || ptt.keyed} />
+            </div>
             <PttButton
               ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
               mode={pttMode}
