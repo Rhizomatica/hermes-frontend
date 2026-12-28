@@ -24,9 +24,7 @@
     "sound": "Sound",
     "log": "Recent activity",
     "empty": "No events yet",
-    "confirm": "{action} may transmit RF. Continue?",
-    "bench": "Dummy load · PTT requires profile 0, 6978 kHz LSB, SSB and 1–5% drive.",
-    "tune": "Tune to 6978 kHz LSB"
+    "confirm": "{action} may transmit RF. Continue?"
   },
   "radio": {
     "title": "HERMES Radio",

@@ -8,7 +8,6 @@ import { AppNavbar, useAppUrl, useAuthGuard } from '@hermes/shared-auth';
 import { ErrorBanner, LoadingSpinner, PageContainer, PageShell } from '@hermes/ui';
 import { useAle } from '@hermes/ale';
 import AlePanel from '@/components/AlePanel';
-import { bench, benchReady } from '@/bench';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
 import { usePtt } from '@/hooks/usePtt';
@@ -59,17 +58,15 @@ export default function RadioPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
   const { state: ale } = useAle();
-  const ta = useTranslations('ale');
   const operator = role === 'admin' || role === 'operator';
   const controls = operator && connectionState === 'connected' && state != null;
-  const pttEnabled = controls && !state.protection && (!bench || benchReady(state)) &&
+  const pttEnabled = controls && !state.protection &&
     ale?.owner !== 'ale' && ale?.handoff !== 'data' && !ale?.call_waiting;
   const ptt = usePtt({
     send,
     tx: state?.tx ?? false,
     connectionState,
     enabled: pttEnabled,
-    watchdogMs: bench ? 10000 : undefined,
   });
 
   const audioPref = useAudioPreference();
@@ -214,15 +211,7 @@ export default function RadioPage() {
           {actionError && <ErrorBanner message={actionError} />}
           {tune.error && <ErrorBanner message={tune.error} />}
 
-          <AlePanel locked={bench || !state || !!state.protection || ptt.keyed} />
-          {bench && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs">
-            {ta('bench')}
-            {state?.active_profile === 0 && state.frequency_hz !== 6978000 && <button type="button"
-              disabled={disabled} className="min-h-11 rounded-lg border border-border px-3 font-semibold"
-              onClick={() => run(() => send('radio.set', { frequency_hz: 6978000, mode: 'LSB' }))}>
-              {ta('tune')}
-            </button>}
-          </div>}
+          <AlePanel locked={!state || !!state.protection || ptt.keyed} />
           <VfoDial
             frequency={tune.frequency}
             mode={state?.mode ?? null}
@@ -288,7 +277,7 @@ export default function RadioPage() {
             {audioPref.mode === 'browser' ? (
               <>
                 <audio ref={audioRef} autoPlay playsInline className="hidden" />
-                <AudioControls audio={audio} onOpenSetup={() => router.replace('/connect')} />
+                <AudioControls audio={audio} allowMic={operator && !disconnected} onOpenSetup={() => router.replace('/connect')} />
               </>
             ) : (
               <div className="flex items-center justify-between gap-2">
@@ -308,10 +297,14 @@ export default function RadioPage() {
               </div>
             )}
 
+            {state && <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold">
+              <span>{t('profile')} {state.active_profile} · {state.frequency_hz / 1000} kHz {state.mode}</span>
+              <span>{t('power')} {state.power == null ? '—' : state.power + '%'}</span>
+            </div>}
             <PttButton
               ptt={{ ...ptt, canTransmit: ptt.canTransmit && canTalk }}
               mode={pttMode}
-              onToggleMode={bench ? undefined : () => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
+              onToggleMode={() => setPttMode((m) => (m === 'hold' ? 'latch' : 'hold'))}
             />
           </div>
         </div>

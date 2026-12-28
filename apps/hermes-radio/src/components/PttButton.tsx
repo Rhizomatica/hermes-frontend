@@ -10,7 +10,7 @@ interface PttButtonProps {
   /** The lifted `usePtt` state, owned by the page so audio can follow PTT. */
   ptt: UsePttResult;
   mode: Mode;
-  onToggleMode?: () => void;
+  onToggleMode: () => void;
 }
 
 /**
@@ -75,10 +75,10 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
           style={{ minHeight: '88px' }}
         >
           <Mic className="h-6 w-6" aria-hidden="true" />
-          {ptt.keyed ? t('stop') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
+          PTT · {ptt.keyed ? t('stop') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
         </button>
 
-        {onToggleMode && <button
+        <button
           type="button"
           onClick={() => {
             if (ptt.keyed) ptt.release();
@@ -94,7 +94,7 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
         >
           <Pin className="h-4 w-4" aria-hidden="true" />
           {t('latch')}
-        </button>}
+        </button>
       </div>
 
       {ptt.cooldown > 0 && (

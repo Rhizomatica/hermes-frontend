@@ -22,17 +22,7 @@ depending on station settings. **Return to monitor** releases the radio.
 Incoming calls open the panel. When the station provides a call ID the
 answer, reject and end actions are bound to that ID.
 
-## Local dummy-load preview
-
-For the specific low-drive sBitx bench, build with
-`NEXT_PUBLIC_RADIO_BENCH=true npm run build -w hermes-radio`. This client
-setting is applied at build time. It locks ALE actions, disables latched
-PTT, and limits hold-to-talk to 10 seconds on profile 0, 6978 kHz LSB,
-analog voice, and 1–5% drive. During TX it releases on missing forward
-power or SWR, forward power at or above 10 W, or SWR at or above 2.
-The preset button only sets frequency and mode. No automatic tuning occurs.
-
-The preview guard only acts on this browser's PTT. Telemetry and commands
-can be delayed. Keep independent station protection in place and verify
-the dummy load before use. The normal build leaves the station in charge
-of its operating limits.
+PTT is available across radio profiles. The status line above PTT shows
+the active profile, dial, mode and drive. In browser mode use **Enable
+microphone** on the operating page to connect or reconnect the microphone.
+The station controls permissions, radio protection and ALE ownership.

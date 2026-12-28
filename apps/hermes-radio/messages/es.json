@@ -24,9 +24,7 @@
     "sound": "Sondear",
     "log": "Actividad reciente",
     "empty": "Sin eventos",
-    "confirm": "{action} puede transmitir RF. ¿Continuar?",
-    "bench": "Carga artificial · PTT requiere perfil 0, 6978 kHz LSB, SSB y potencia del 1–5%.",
-    "tune": "Sintonizar 6978 kHz LSB"
+    "confirm": "{action} puede transmitir RF. ¿Continuar?"
   },
   "radio": {
     "title": "HERMES Radio",

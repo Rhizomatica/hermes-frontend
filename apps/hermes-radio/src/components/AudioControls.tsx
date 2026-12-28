@@ -7,6 +7,7 @@ import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 interface AudioControlsProps {
   /** The `useRadioAudio` result owned by the page. */
   audio: UseRadioAudioResult;
+  allowMic: boolean;
   /** Open the audio setup screen (`/connect`). */
   onOpenSetup: () => void;
 }
@@ -16,7 +17,7 @@ interface AudioControlsProps {
  * bar. "Listen" starts/stops RX (and unlocks playback); the sliders button
  * opens audio setup. No card chrome — it lives beside PTT.
  */
-export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps) {
+export default function AudioControls({ audio, allowMic, onOpenSetup }: AudioControlsProps) {
   const t = useTranslations('radio');
   const listening = audio.rxState === 'listening';
 
@@ -51,6 +52,17 @@ export default function AudioControls({ audio, onOpenSetup }: AudioControlsProps
           {listening ? t('stopAudio') : t('listen')}
         </button>
 
+        {allowMic && (audio.txState === 'ready' ? (
+          <span role="status" className="flex-1 text-center text-xs font-semibold">
+            {audio.connected ? t('micEnabled') : t('stateConnecting')}
+          </span>
+        ) : (
+          <button type="button" disabled={audio.txState === 'requesting' || audio.rxState === 'starting'}
+            onClick={() => void audio.enableTx()}
+            className="min-h-11 flex-1 rounded-lg border border-border px-2 text-sm font-semibold text-primary">
+            {audio.txState === 'requesting' ? t('micRequesting') : t('enableMic')}
+          </button>
+        ))}
         <button
           type="button"
           onClick={onOpenSetup}
