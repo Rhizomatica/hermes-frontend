@@ -1,6 +1,6 @@
 # ADR-010: Shared ALE Module
 
-**Status**: Proposed
+**Status**: Accepted
 **Date**: 2026-12-18
 **Deciders**: Frontend
 
@@ -45,9 +45,15 @@ throughout, never hidden behind a 2G-only model.
 - **Live state and events** come over the existing shared WebSocket
   (`useWebSocket().subscribe('ale.state' | 'ale.events')`), so any app can
   subscribe without new plumbing.
-- **Commands** are REST (`POST /ale/…`, `operator` role), issued from the
-  browser to a same-origin `/api/ale/*` route that proxies to the daemon — the
-  existing invariant that the browser never calls the daemon REST directly.
+- **Commands** go over the WebSocket command channel (`sendCommand('ale.*')`)
+  as the primary path, falling back to the same-origin `/api/ale/*` REST proxy
+  when the socket is not connected. All seven ALE operations (`ale.start`,
+  `ale.stop`, `ale.call`, `ale.accept`, `ale.reject`, `ale.terminate`,
+  `ale.sound`) are in the daemon's `hello.commands`, and `accept`/`reject`
+  take no arguments — so the ≈2.5–3.7 s RINGING window is answered on the
+  lowest-latency path. (Revised from the original "REST for commands" decision,
+  which assumed WS ALE commands were unverified; they are now confirmed in
+  `api-ws.yaml`.)
 
 ### Shared proxy routes (common code)
 
@@ -95,7 +101,7 @@ No app "owns" ALE; the handler and the `@hermes/api` helpers it calls are common
 | --- | --- |
 | **ALE built only into `hermes-radio`** | Violates the "entire application" requirement; the cross-app RINGING prompt needs ALE state everywhere. |
 | **Types + provider all in `@hermes/shared-auth`** | `shared-auth` is infrastructure (auth/ws/locale), not radio features; ALE would bloat it and couple it to the daemon's ALE schema. |
-| **ALE commands over WebSocket only** | The daemon's authoritative surface is REST for commands + WS topics for state/events; REST is the documented path (WS ALE commands unverified). |
+| **ALE commands over WebSocket only** | ~~The daemon's authoritative surface is REST for commands + WS topics for state/events; REST is the documented path (WS ALE commands unverified).~~ Verified: the daemon exposes all seven `ale.*` commands over `hermes.v1`, so WS is now the primary command path (REST proxy kept as fallback). |
 | **One authoritative app owns the proxy routes** | Forces cross-origin calls between co-deployed apps; a single shared handler mounted per app is DRY without CORS concerns. |
 | **Per-endpoint route files duplicated in each app** | Duplicates 9 handlers per app; a shared catch-all handler avoids it. |
 

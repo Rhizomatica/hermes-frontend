@@ -449,3 +449,177 @@ export interface RigWatchArgs {
   /** Read interval in ms; min 250, default 1000. */
   interval_ms?: number;
 }
+
+// ---------------------------------------------------------------------------
+// ALE (Automatic Link Establishment)
+// ---------------------------------------------------------------------------
+
+/**
+ * Which ALE generation is in play: 2G (PC-ALE, MIL-STD-188-141B Appendix A)
+ * or 4G (WALE, MIL-STD-188-141D Appendix G).
+ */
+export type AleGeneration = '2g' | '4g';
+
+/** A 4G (WALE) call/sounding waveform. Only valid for 4G; a 2G call sends 422. */
+export type AleWaveform = 'deep' | 'fast';
+
+/** ALE's operating mode (`AleState.mode`). */
+export type AleMode = 'monitor' | 'listen' | 'scan';
+
+/**
+ * ALE's link-layer state (`AleState.state`).
+ *
+ * The 2G (PC-ALE) states are `OFF`, `IDLE`, `SCANNING`, `CALLING`,
+ * `HANDSHAKE`, `LINKED`, `SOUNDING` and `ERROR`. While a 4G (WALE) call, link
+ * or sounding holds the channel (`generation` `4g`), the WALE states
+ * `CAPTURED`, `LBT`, `WAITING`, `RINGING`, `CONFIRMING`, `ANSWERING` and
+ * `TERMINATING` appear, plus the shared `IDLE`, `CALLING`, `LINKED` and
+ * `SOUNDING`. `OFF` is reported in monitor mode.
+ */
+export type AleStateValue =
+  | 'OFF'
+  | 'IDLE'
+  | 'SCANNING'
+  | 'CALLING'
+  | 'HANDSHAKE'
+  | 'LINKED'
+  | 'SOUNDING'
+  | 'ERROR'
+  | 'CAPTURED'
+  | 'LBT'
+  | 'WAITING'
+  | 'RINGING'
+  | 'CONFIRMING'
+  | 'ANSWERING'
+  | 'TERMINATING';
+
+/** What an ALE event records (`AleEvent.kind`). */
+export type AleEventKind =
+  | 'word'
+  | 'state'
+  | 'call'
+  | 'linked'
+  | 'terminated'
+  | 'amd'
+  | 'channel'
+  | 'sounding'
+  | 'wale_pdu';
+
+/**
+ * ALE's live state, as returned by `GET /api/v2/ale` and carried by the
+ * `ale.state` WebSocket topic (daemon `AleState` in api-rest.yaml).
+ *
+ * `running`, `mode` and `state` are always present; without ALE (not built, or
+ * `ale:enable_ale` off) the daemon reports `running: false`, `mode: monitor`
+ * and `state: OFF`. The daemon always sends every field, with `peer` and
+ * `channel_heard_at` as `null` when empty.
+ */
+export interface AleState {
+  /** ALE is built in and `ale:enable_ale` is on. */
+  running: boolean;
+  mode: AleMode;
+  /** The link layer's state; `OFF` in monitor mode. */
+  state: AleStateValue;
+  /**
+   * True while an incoming call waits for `accept`/`reject`. Carried for both
+   * generations: a 2G call shows `state: HANDSHAKE` (the 4G-only `RINGING`
+   * never appears), so use this rather than `state` to detect a waiting call.
+   */
+  call_waiting?: boolean;
+  /** This station's ALE address (≤15 chars). */
+  self?: string;
+  /** The address called, calling or linked (≤15 chars). */
+  peer?: string | null;
+  frequency_hz?: number;
+  sideband?: 'USB' | 'LSB';
+  transmitting?: boolean;
+  link_seconds?: number;
+  /** The last word heard: unanimous votes of the 2/3 majority voter (0–48). */
+  votes?: number;
+  /** The number of channels in the channel list. */
+  channels?: number;
+  /** Who may tune and key: anyone, ALE alone, or anyone on ALE's channel. */
+  owner?: 'none' | 'ale' | 'ale_channel';
+  /** What the link was handed to: nothing (or no link), voice, or Mercury. */
+  handoff?: 'none' | 'voice' | 'data';
+  auto_respond?: boolean;
+  /** When others were last heard using the channel. */
+  channel_heard_at?: string | null;
+  /** RX audio the receivers fell behind on. */
+  samples_dropped?: number;
+  /** Whose state this is: 2G, or 4G while a 4G call/link/sounding holds the channel. */
+  generation?: AleGeneration;
+  /** `ale:generation`: the calls/soundings this station places when they do not say. */
+  calls_generation?: AleGeneration;
+}
+
+/**
+ * A single ALE event, as returned by `GET /api/v2/ale/events` and carried by
+ * the `ale.events` WebSocket topic (daemon `AleEvent` in api-rest.yaml).
+ *
+ * Addresses and AMD text came over the air and are untrusted: render as plain
+ * text. A 4G AMD shows `~` for each character lost to a PDU that failed its
+ * check.
+ */
+export interface AleEvent {
+  id: number;
+  /** ISO 8601 UTC timestamp. */
+  at: string;
+  kind: AleEventKind;
+  /** An address; a word's 3 characters. */
+  peer?: string | null;
+  /** AMD text, the new state, why a link ended, or a sounding's TIS/TWAS. */
+  text?: string | null;
+  frequency_hz?: number | null;
+  /** A word's receiver. */
+  receiver?: 'stock' | 'combining' | null;
+  /** Words the combining receiver summed. */
+  combined?: number | null;
+  preamble?: 'DATA' | 'THRU' | 'TO' | 'TWAS' | 'FROM' | 'TIS' | 'CMD' | 'REP' | null;
+  /** A word's or a sounding's unanimous votes (0–48). */
+  unanimous?: number | null;
+  generation?: AleGeneration;
+}
+
+/** Body of `POST /api/v2/ale/start` (daemon `AleStartArgs`). */
+export interface AleStartArgs {
+  mode: 'listen' | 'scan';
+}
+
+/**
+ * Body of `POST /api/v2/ale/call` (daemon `AleCallArgs`).
+ *
+ * `to` is required and must match the ALE address pattern
+ * (`^[A-Z0-9@?]+$`, ≤15 chars). `amd` uses the expanded set (`0x20–0x5F`,
+ * uppercase, ≤90; a space is a valid character and is kept) — validate with
+ * `normalizeAmd` from `@hermes/api`. `waveform` is 4G-only; a 2G call with it
+ * sends 422.
+ */
+export interface AleCallArgs {
+  to: string;
+  amd?: string;
+  handoff?: 'data' | 'voice';
+  voice_mode?: 'ssb' | 'rade';
+  generation?: AleGeneration;
+  waveform?: AleWaveform;
+}
+
+/**
+ * Body of `POST /api/v2/ale/sound` (daemon `AleSoundArgs`).
+ *
+ * `waveform` is 4G-only; a 2G sounding with it sends 422.
+ */
+export interface AleSoundArgs {
+  /** A TWAS sounding: here, but not taking calls. Default false. */
+  twas?: boolean;
+  generation?: AleGeneration;
+  waveform?: AleWaveform;
+}
+
+/** Pagination query for `GET /api/v2/ale/events`. */
+export interface AleEventsQuery {
+  /** Page size; daemon default 50, max 200. */
+  limit?: number;
+  /** The `next_cursor` of the previous page. */
+  cursor?: string;
+}
