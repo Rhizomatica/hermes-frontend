@@ -103,6 +103,8 @@
     "audioMicError": "No se pudo acceder al micrófono.",
     "audioStart": "Comenzar a operar",
     "rigControls": "Controles de la radio",
+    "rigAF": "AF · Altavoz / auriculares de la radio",
+    "rigRF": "RF · Ganancia de recepción",
     "rigLevels": "Niveles",
     "rigFuncs": "Funciones",
     "rigParms": "Parámetros",

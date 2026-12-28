@@ -103,6 +103,8 @@
     "audioMicError": "Could not access the microphone.",
     "audioStart": "Start operating",
     "rigControls": "Rig controls",
+    "rigAF": "AF · Radio speaker / headphones",
+    "rigRF": "RF · Receive gain",
     "rigLevels": "Levels",
     "rigFuncs": "Functions",
     "rigParms": "Parameters",
