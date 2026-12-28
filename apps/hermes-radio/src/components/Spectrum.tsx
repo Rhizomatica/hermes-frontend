@@ -56,8 +56,9 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     const rowHeight = Math.max(1, Math.round(dpr));
     const resize = () => {
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      canvas.height = traceHeight + axisHeight + waterfallRows * rowHeight;
-      history = ctx.createImageData(canvas.width, waterfallRows * rowHeight);
+      const rows = Math.max(1, canvas.clientHeight - TRACE - AXIS);
+      canvas.height = traceHeight + axisHeight + rows * rowHeight;
+      history = ctx.createImageData(canvas.width, rows * rowHeight);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);

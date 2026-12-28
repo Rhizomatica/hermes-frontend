@@ -74,6 +74,7 @@
     "profileOption": "Profile {index} · {frequency} · {mode}",
     "noProfiles": "No profiles available",
     "ptt": "Push to talk",
+    "micOff": "Mic off",
     "pttHold": "Hold to talk",
     "pttLatch": "Tap to talk",
     "stop": "Stop TX",

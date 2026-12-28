@@ -10,6 +10,7 @@ interface PttButtonProps {
   /** The lifted `usePtt` state, owned by the page so audio can follow PTT. */
   ptt: UsePttResult;
   mode: Mode;
+  micOff?: boolean;
   onToggleMode: () => void;
 }
 
@@ -21,7 +22,7 @@ interface PttButtonProps {
  * (down/up/cancel/leave/lost capture). The global Escape release is handled by
  * `useHotkeys`.
  */
-export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
+export default function PttButton({ ptt, mode, micOff, onToggleMode }: PttButtonProps) {
   const t = useTranslations('radio');
 
   function message(error: PttError): string {
@@ -67,15 +68,17 @@ export default function PttButton({ ptt, mode, onToggleMode }: PttButtonProps) {
           onClick={() => {
             if (mode === 'latch') ptt.toggleLatch();
           }}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-lg font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-lg font-black uppercase tracking-wide shadow-sm transition-colors ${
             ptt.keyed
               ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-              : 'bg-primary hover:bg-primary-hover disabled:bg-elevated disabled:text-disabled'
+              : micOff
+                ? 'border-2 border-primary bg-brand-soft text-primary'
+                : 'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-elevated disabled:text-disabled'
           }`}
           style={{ minHeight: 'var(--ptt-height, 88px)' }}
         >
           <Mic className="h-6 w-6" aria-hidden="true" />
-          PTT · {ptt.keyed ? t('stop') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
+          PTT · {ptt.keyed ? t('stop') : micOff ? t('micOff') : mode === 'latch' ? t('pttLatch') : t('pttHold')}
         </button>
 
         <button

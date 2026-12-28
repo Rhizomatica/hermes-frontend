@@ -74,6 +74,7 @@
     "profileOption": "Perfil {index} · {frequency} · {mode}",
     "noProfiles": "Nenhum perfil disponível",
     "ptt": "Transmitir",
+    "micOff": "Microfone desligado",
     "pttHold": "Segure para falar",
     "pttLatch": "Toque para falar",
     "stop": "Parar TX",

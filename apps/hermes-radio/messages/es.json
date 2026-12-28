@@ -74,6 +74,7 @@
     "profileOption": "Perfil {index} · {frequency} · {mode}",
     "noProfiles": "No hay perfiles disponibles",
     "ptt": "Pulsar para hablar",
+    "micOff": "Micrófono apagado",
     "pttHold": "Mantener para hablar",
     "pttLatch": "Tocar para hablar",
     "stop": "Detener TX",
