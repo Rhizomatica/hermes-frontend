@@ -79,7 +79,7 @@
     "pttLatch": "Toque para falar",
     "stop": "Parar TX",
     "latch": "Trava",
-    "pttBusy": "Outro operador está transmitindo.",
+    "pttBusy": "O PTT estava indisponível nesta tentativa.",
     "pttRateLimited": "Limitado por taxa. Tente novamente em {seconds}s.",
     "pttNotKeyed": "A estação aceitou o comando, mas não entrou em transmissão.",
     "notConnected": "O link com a estação não está conectado.",

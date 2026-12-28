@@ -37,6 +37,7 @@ interface UsePttOptions {
 }
 
 const RATE_LIMIT_COOLDOWN_S = 10;
+const PTT_NOTICE_MS = 3_000;
 
 // Direct DOM control keeps the audio change in the input event itself.
 function muteSpeaker(speaker?: HTMLAudioElement | null) {
@@ -141,6 +142,26 @@ export function usePtt({
     if (keyedRef.current) release();
     else void press('latch');
   }, [press, release]);
+
+  // A refusal describes one press, not ongoing ownership of the transmitter.
+  // The station may already be in RX when the reply arrives.
+  const notice = error?.code === 'busy' || error?.code === 'no_ptt' ? error : null;
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => {
+      setError((current) => (current === notice ? null : current));
+    }, PTT_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const previousTx = useRef(tx);
+  useEffect(() => {
+    const returnedToRx = previousTx.current && !tx;
+    previousTx.current = tx;
+    if (notice && (returnedToRx || connectionState !== 'connected')) {
+      queueMicrotask(() => setError((current) => (current === notice ? null : current)));
+    }
+  }, [notice, tx, connectionState]);
 
   // Rate-limit cooldown: never retry automatically, just block until it ends.
   useEffect(() => {
