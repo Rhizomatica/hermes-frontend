@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { usePtt } from './usePtt';
 
 interface Props {
+  rxAudioRef?: { current: HTMLAudioElement };
   send: (cmd: string, args?: unknown) => Promise<unknown>;
   tx: boolean;
   connectionState: 'connecting' | 'connected' | 'disconnected' | 'reconnecting';
@@ -38,6 +39,31 @@ afterEach(() => {
 });
 
 describe('usePtt', () => {
+  it('mutes the speaker synchronously, before the network reply, and restores it on refusal', async () => {
+    const speaker = document.createElement('audio');
+    const send = vi.fn(async () => {
+      expect(speaker.muted).toBe(true);
+      throw new Error('busy');
+    });
+    const { result } = setup({ send, rxAudioRef: { current: speaker } });
+    await act(async () => { await result.current.press(); });
+    expect(send).toHaveBeenCalledOnce();
+    expect(result.current.error?.message).toBe('busy');
+    expect(speaker.muted).toBe(false);
+  });
+
+  it('keeps the speaker muted until release and preserves an existing mute', async () => {
+    const speaker = document.createElement('audio');
+    const { result } = setup({ rxAudioRef: { current: speaker } });
+    for (const muted of [false, true]) {
+      speaker.muted = muted;
+      await act(async () => { await result.current.press(); });
+      expect(speaker.muted).toBe(true);
+      act(() => result.current.release());
+      expect(speaker.muted).toBe(muted);
+    }
+  });
+
   it('keys on press and unkeys on release', async () => {
     const { result, send } = setup();
 

@@ -62,7 +62,9 @@ export default function RadioPage() {
   const controls = operator && connectionState === 'connected' && state != null;
   const pttEnabled = controls && !state.protection &&
     ale?.owner !== 'ale' && ale?.handoff !== 'data' && !ale?.call_waiting;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const ptt = usePtt({
+    rxAudioRef: audioRef,
     send,
     tx: state?.tx ?? false,
     connectionState,
@@ -70,7 +72,6 @@ export default function RadioPage() {
   });
 
   const audioPref = useAudioPreference();
-  const audioRef = useRef<HTMLAudioElement>(null);
   const audio = useRadioAudio({
     send,
     connectionState,

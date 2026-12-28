@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { WebSocketState } from '@hermes/shared-auth';
 
 export interface PttError {
@@ -24,6 +24,7 @@ export interface UsePttResult {
 }
 
 interface UsePttOptions {
+  rxAudioRef?: RefObject<HTMLAudioElement | null>;
   send: (cmd: string, args?: unknown) => Promise<unknown>;
   /** `radio.state.tx`, the daemon's confirmation. */
   tx: boolean;
@@ -45,6 +46,7 @@ const RATE_LIMIT_COOLDOWN_S = 10;
  * It never retries `rate_limited` and never re-keys after a reconnect.
  */
 export function usePtt({
+  rxAudioRef,
   send,
   tx,
   connectionState,
@@ -62,6 +64,11 @@ export function usePtt({
   // let go, we must unkey immediately instead of staying in TX.
   const intentRef = useRef(false);
   const pendingRef = useRef(false);
+  const mutedByPtt = useRef<HTMLAudioElement | null>(null);
+  const restoreRx = useCallback(() => {
+    if (mutedByPtt.current) mutedByPtt.current.muted = false;
+    mutedByPtt.current = null;
+  }, []);
 
   useEffect(() => {
     keyedRef.current = keyed;
@@ -70,6 +77,7 @@ export function usePtt({
   const release = useCallback(
     (options?: { send?: boolean }) => {
       intentRef.current = false;
+      restoreRx();
       setLatched(false);
       if (!keyedRef.current) return;
       keyedRef.current = false;
@@ -78,13 +86,20 @@ export function usePtt({
         void send('radio.ptt', { on: false }).catch(() => {});
       }
     },
-    [send],
+    [send, restoreRx],
   );
 
   const press = useCallback(
     async (mode: PttMode = 'hold') => {
       if (!enabled || cooldown > 0 || keyedRef.current || intentRef.current || pendingRef.current) return;
 
+      // Silence queued speaker audio in the input handler. The microphone
+      // still waits for the daemon to acknowledge ownership of PTT.
+      const speaker = rxAudioRef?.current;
+      if (speaker && !speaker.muted) {
+        speaker.muted = true;
+        mutedByPtt.current = speaker;
+      }
       pendingRef.current = true;
       intentRef.current = true;
       setError(null);
@@ -102,6 +117,7 @@ export function usePtt({
         setKeyed(true);
         setLatched(mode === 'latch');
       } catch (e) {
+        restoreRx();
         intentRef.current = false;
         keyedRef.current = false;
         setKeyed(false);
@@ -115,7 +131,7 @@ export function usePtt({
         pendingRef.current = false;
       }
     },
-    [cooldown, enabled, send],
+    [cooldown, enabled, send, rxAudioRef, restoreRx],
   );
 
   const toggleLatch = useCallback(() => {
@@ -174,7 +190,7 @@ export function usePtt({
 
   // Socket loss: stop local TX but do not send an unkey over a dead socket.
   useEffect(() => {
-    if (keyed && connectionState !== 'connected') {
+    if (connectionState !== 'connected' && (keyed || pendingRef.current)) {
       queueMicrotask(() => release({ send: false }));
     }
   }, [connectionState, keyed, release]);
