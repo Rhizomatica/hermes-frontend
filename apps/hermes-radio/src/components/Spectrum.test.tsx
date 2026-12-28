@@ -42,3 +42,36 @@ it('requests the station stream as well as registering the local decoder', () =>
   expect(stop).toHaveBeenCalledTimes(2);
   expect(detach).toHaveBeenCalledTimes(2);
 });
+
+it('scrolls on the audio time grid with dim holds and empty rows on packet loss', () => {
+  let tick!: FrameRequestCallback;
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { tick = fn; return 1; });
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.spyOn(performance, 'now').mockReturnValue(10);
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+  const rows: number[][] = [];
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: ({ data }: ImageData) => rows.push(Array.from(data.filter((_, i) => i % 4 === 3))),
+    fillRect: vi.fn(), fillText: vi.fn(), beginPath: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), clearRect: vi.fn(),
+  } as unknown as CanvasRenderingContext2D);
+  subscribe.mockReturnValue(vi.fn());
+  subscribeBinary.mockReturnValue(vi.fn());
+  const { unmount } = render(<Spectrum />);
+  const handler = subscribeBinary.mock.calls[subscribeBinary.mock.calls.length - 1][1];
+  const payload = new ArrayBuffer(14);
+  const view = new DataView(payload);
+  view.setUint16(0, 1, true);
+  view.setFloat32(6, 12, true);
+  handler({ sampleRate: 48000, payload });
+  tick(16);
+  tick(33);
+  tick(50);
+  tick(350);
+  expect(rows).toHaveLength(3);
+  expect(rows[0][0]).toBe(255);
+  expect(rows[1].slice(0, 2)).toEqual([175, 255]);
+  expect(rows[2].slice(0, 8)).toEqual([0, 0, 0, 0, 0, 0, 175, 255]);
+  unmount();
+});
