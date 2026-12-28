@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useWebSocket } from '@hermes/shared-auth';
 import {
-  binToFrequency, dBToIntensity, dBToY, parseSpectrumPayload, passbandFrame, spectrumTop,
+  binToFrequency, dBToIntensity, dBToY, parseSpectrumPayload, passbandFrame, spectrumTop, txAudioFrame,
   type SpectrumFrame,
 } from '@/lib/spectrum';
 
@@ -30,7 +30,13 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
   const [suspended, setSuspended] = useState(false);
   const { subscribe, subscribeBinary } = useWebSocket();
   const isAudio = audio !== undefined;
-  const label = isAudio ? t('audioSpectrum') : t('passband');
+  const tx = kind === 4;
+  const audioAxis = isAudio || tx;
+  const label = tx
+    ? (isAudio ? t('txMic') : t('txInput'))
+    : (isAudio ? t('audioSpectrum') : t('passband'));
+  const peakLabel = useRef<HTMLSpanElement>(null);
+  const waiting = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -42,6 +48,8 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     let step = NaN;
     let history: ImageData;
     let previousDraw = 0;
+    let lastPeak = 0;
+    let peak = 0;
     const dpr = window.devicePixelRatio || 1;
     const traceHeight = Math.round(TRACE * dpr);
     const axisHeight = Math.round(AXIS * dpr);
@@ -78,10 +86,10 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
         ctx.fillStyle = '#bcd6e9';
         ctx.textAlign = i === 0 ? 'left' : i === intervals ? 'right' : 'center';
         const hz = binToFrequency(f * (nbins - 1), frame);
-        ctx.fillText(isAudio ? String(Math.round(hz)) : (hz / 1000).toFixed(2), x,
+        ctx.fillText(audioAxis ? String(Math.round(hz)) : (hz / 1000).toFixed(2), x,
           traceHeight + 14 * dpr);
       }
-      ctx.strokeStyle = '#5bf3ef';
+      ctx.strokeStyle = tx ? '#ffb454' : '#5bf3ef';
       ctx.lineWidth = dpr;
       ctx.beginPath();
       for (let i = 0; i < nbins; i++) {
@@ -112,7 +120,8 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       // does not start a stream on the daemon.
       const detach = subscribeBinary(kind, frame => {
         const parsed = parseSpectrumPayload(frame.payload);
-        if (parsed) latest = passbandFrame(parsed, frame.sampleRate, nativeRate, lsb);
+        if (parsed) latest = tx ? txAudioFrame(parsed, lsb)
+          : passbandFrame(parsed, frame.sampleRate, nativeRate, lsb);
       });
       const unsubscribe = subscribe(kind === 4 ? 'radio.spectrum.tx' : 'radio.spectrum.rx', () => {});
       stop = () => { unsubscribe(); detach(); };
@@ -125,11 +134,16 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       analyzer.smoothingTimeConstant = 0.45;
       source.connect(analyzer); // No connection to destination: no duplicate playback.
       const bins = new Float32Array(analyzer.frequencyBinCount);
+      const samples = tx ? new Float32Array(analyzer.fftSize) : null;
       const binHz = ac.sampleRate / analyzer.fftSize;
       const db = bins.subarray(0, Math.floor(4000 / binHz) + 1);
       const frame = { startHz: 0, binHz, db, nbins: db.length };
       readAudio = () => {
         analyzer.getFloatFrequencyData(bins);
+        if (samples) {
+          analyzer.getFloatTimeDomainData(samples);
+          for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+        }
         return frame;
       };
       ac.onstatechange = () => setSuspended(ac.state === 'suspended');
@@ -147,7 +161,20 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       raf = requestAnimationFrame(tick);
       if (now - previousDraw < STEP_MS) return;
       const frame = readAudio?.() ?? latest;
+      if (waiting.current) {
+        if (frame) waiting.current.hidden = true;
+        else if (now - previousDraw > 750 && waiting.current.hidden) {
+          waiting.current.hidden = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          start = NaN;
+        }
+      }
       if (!frame) return;
+      if (peakLabel.current && now - lastPeak >= 200) {
+        peakLabel.current.textContent = peak > 0 ? Math.round(20 * Math.log10(peak)) + ' dBFS' : '−∞ dBFS';
+        lastPeak = now;
+        peak = 0;
+      }
       latest = null;
       previousDraw = now;
       draw(frame);
@@ -158,17 +185,22 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
       observer.disconnect();
       stop();
     };
-  }, [kind, waterfallRows, lsb, nativeRate, audio, isAudio, subscribe, subscribeBinary]);
+  }, [kind, waterfallRows, lsb, nativeRate, audio, isAudio, tx, audioAxis, subscribe, subscribeBinary]);
 
   return (
     <figure className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-[#081423]">
-      <figcaption className="flex items-center justify-between px-3 py-1 text-xs font-semibold text-slate-200">
-        {label}<span className="font-mono text-cyan-300">{isAudio ? 'Hz' : 'kHz'}</span>
+      <figcaption className={`flex items-center justify-between px-3 py-1 text-xs font-semibold ${tx ? 'text-amber-300' : 'text-slate-200'}`}>
+        {label}
+        {tx && isAudio && audio && <span ref={peakLabel} className="font-mono" />}
+        <span className={tx ? 'font-mono' : 'font-mono text-cyan-300'}>{audioAxis ? 'Hz' : 'kHz'}</span>
       </figcaption>
       <canvas ref={canvasRef} role="img" aria-label={label} className="block w-full"
         style={{ height: TRACE + AXIS + waterfallRows }} />
+      {tx && !isAudio && <div ref={waiting} className="absolute inset-x-0 top-1/2 text-center text-xs text-slate-300">
+        {t('waitingTx')}
+      </div>}
       {isAudio && (!audio || suspended) && <div className="absolute inset-0 grid place-items-center px-4 text-center text-xs text-slate-300">
-        {!audio ? t('startAnalyzer') : <button type="button" className="underline"
+        {!audio ? (tx ? t('noTxMic') : t('startAnalyzer')) : <button type="button" className="underline"
           onClick={() => void context.current?.resume()}>{t('resumeAnalyzer')}</button>}
       </div>}
     </figure>

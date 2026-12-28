@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Spectrum from './Spectrum';
 
@@ -32,8 +32,12 @@ it('requests the station stream as well as registering the local decoder', () =>
   rerender(<Spectrum kind={4} />);
   expect(stop).toHaveBeenCalledTimes(1);
   expect(detach).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('img', { name: 'txInput' })).toBeTruthy();
   expect(subscribeBinary).toHaveBeenCalledWith(4, expect.any(Function));
   expect(subscribe).toHaveBeenCalledWith('radio.spectrum.tx', expect.any(Function));
+  rerender(<Spectrum kind={4} audio={null} />);
+  expect(screen.getByText('noTxMic')).toBeTruthy();
+  expect(subscribe).toHaveBeenCalledTimes(2);
   unmount();
   expect(stop).toHaveBeenCalledTimes(2);
   expect(detach).toHaveBeenCalledTimes(2);

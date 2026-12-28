@@ -5,7 +5,7 @@ import {
   dBToIntensity,
   dBToY,
   parseSpectrumPayload,
-  passbandFrame, spectrumTop,
+  passbandFrame, spectrumTop, txAudioFrame,
   SPECTRUM_MAX_DB,
   SPECTRUM_MIN_DB,
 } from './spectrum';
@@ -115,4 +115,11 @@ describe('passband scaling', () => {
     expect(spectrumTop(new Float32Array([-70, 4, 18]), null)).toBe(22);
     expect(spectrumTop(new Float32Array([-Infinity, -120]), null)).toBe(-55);
   });
+});
+
+it('compares TX input with mic audio in Hz even on LSB', () => {
+  const frame = { startHz: 6975000, nbins: 3, binHz: 25, db: new Float32Array([3, 2, 1]) };
+  expect(txAudioFrame(frame, true)).toEqual({ ...frame, startHz: 0, db: new Float32Array([1, 2, 3]) });
+  expect(txAudioFrame(frame, false)).toEqual({ ...frame, startHz: 0 });
+  expect(frame.db[0]).toBe(3);
 });

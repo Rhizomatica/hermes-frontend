@@ -43,6 +43,13 @@ The audio waterfall independently analyzes the received WebRTC track, in
 Hz. Each display tracks its own peak over a 42 dB range. These are relative
 levels. The RF view covers only the tuned passband.
 
+During PTT the displays switch to TX audio in Hz. The station side
+uses `radio.spectrum.tx`, the audio tapped by radiod, with LSB reversal
+undone. The other side shows this browser's microphone before Opus
+encoding and its sample peak in dBFS, only while this client holds PTT.
+Neither is a measurement of radiated RF. The station tap can be absent
+for a local hardware microphone or modem that bypasses the audio bridge.
+
 Use the frame's sample rate by default. On older sBitx deployments where
 the FFT taps the native 96 kHz speaker path but the frame advertises a
 different ring rate, build with `NEXT_PUBLIC_SBITX_SPECTRUM_RATE=96000`.

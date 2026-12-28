@@ -99,3 +99,9 @@ export function spectrumTop(db: Float32Array, previous: number | null): number {
   if (previous == null || target > previous) return target;
   return Math.max(target, previous - 0.3);
 }
+
+/** The TX tap carries transmitter input audio. Undo the station's LSB
+ * display reversal to compare it with the microphone on an audio Hz axis. */
+export function txAudioFrame(frame: SpectrumFrame, lsb: boolean): SpectrumFrame {
+  return { ...frame, startHz: 0, db: lsb ? frame.db.slice().reverse() : frame.db };
+}

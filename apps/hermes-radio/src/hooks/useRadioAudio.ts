@@ -29,6 +29,8 @@ export interface UseRadioAudioResult {
   supported: boolean;
   connected: boolean;
   receivedStream: MediaStream | null;
+  /** Local mic for analysis only while this client holds PTT. */
+  transmittingStream: MediaStream | null;
   rxState: RxState;
   txState: TxState;
   /** `play()` was rejected and needs a second explicit tap (iOS). */
@@ -65,6 +67,7 @@ export function useRadioAudio({
   micDeviceId,
 }: UseRadioAudioOptions): UseRadioAudioResult {
   const [receivedStream, setReceivedStream] = useState<MediaStream | null>(null);
+  const [microphone, setMicrophone] = useState<MediaStream | null>(null);
   const [connected, setConnected] = useState(false);
   const [rxState, setRxState] = useState<RxState>('idle');
   const [txState, setTxState] = useState<TxState>('idle');
@@ -87,6 +90,7 @@ export function useRadioAudio({
     pcRef.current = null;
     setConnected(false);
     setReceivedStream(null);
+    setMicrophone(null);
     rxActiveRef.current = false;
     txActiveRef.current = false;
 
@@ -275,6 +279,7 @@ export function useRadioAudio({
 
       await negotiate(true, true);
       if (request !== generation.current) return;
+      setMicrophone(stream);
       setTxState('ready');
       setRxState('listening');
       await playAudio();
@@ -303,6 +308,7 @@ export function useRadioAudio({
     micStreamRef.current?.getTracks().forEach((track) => track.stop());
     micStreamRef.current = null;
     micTrackRef.current = null;
+    setMicrophone(null);
     setTxState('idle');
   }, [negotiate]);
 
@@ -339,6 +345,7 @@ export function useRadioAudio({
   return {
     supported,
     receivedStream,
+    transmittingStream: keyed && txState === 'ready' ? microphone : null,
     connected,
     rxState,
     txState,

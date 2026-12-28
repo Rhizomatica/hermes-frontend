@@ -84,6 +84,9 @@ export default function RadioPage() {
   });
   const { supported, txState, enableTx } = audio;
 
+  // The station may be keyed by another operator or a modem. Only this
+  // client's acknowledged PTT can supply local microphone audio.
+  const spectrumKind = ptt.keyed || state?.tx ? 4 : 3;
   const canTalk = pttEnabled && (audioPref.mode === 'headset' || (txState === 'ready' && audio.connected));
   const { release } = ptt;
   useEffect(() => {
@@ -227,9 +230,10 @@ export default function RadioPage() {
           />
 
           <div className="grid gap-2 md:grid-cols-2">
-            <Spectrum kind={3} lsb={state?.mode === 'LSB'}
+            <Spectrum key={`radio-${spectrumKind}`} kind={spectrumKind} lsb={state?.mode === 'LSB'}
               nativeRate={state?.backend === 'sbitx' ? Number(process.env.NEXT_PUBLIC_SBITX_SPECTRUM_RATE) || 0 : 0} />
-            <Spectrum audio={audio.receivedStream} />
+            <Spectrum key={`audio-${spectrumKind}`} kind={spectrumKind}
+              audio={spectrumKind === 4 ? audio.transmittingStream : audio.receivedStream} />
           </div>
 
           <StatusStrip

@@ -267,11 +267,14 @@ describe('useRadioAudio', () => {
     });
     const track = stream.getAudioTracks()[0];
 
+    expect(result.current.transmittingStream).toBeNull();
     rerender({ keyed: true });
     expect(track.enabled).toBe(true);
+    expect(result.current.transmittingStream).toBe(stream);
 
     rerender({ keyed: false });
     expect(track.enabled).toBe(false);
+    expect(result.current.transmittingStream).toBeNull();
   });
 
   it('stops a late microphone grant after a disconnect', async () => {
