@@ -95,6 +95,40 @@ describe('usePtt', () => {
     });
   });
 
+  it.each(['busy', 'no_ptt'])('expires the %s notice without retrying PTT', async (code) => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockRejectedValue({ code });
+    const { result, rerender } = setup({ send });
+    await act(async () => { await result.current.press(); });
+    expect(result.current.error?.code).toBe(code);
+    act(() => vi.advanceTimersByTime(1_000));
+    rerender({ tx: true });
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(result.current.error).toBeNull();
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('clears a busy notice as soon as the station returns to RX', async () => {
+    const send = vi.fn().mockRejectedValue({ code: 'busy' });
+    const { result, rerender } = setup({ send, tx: true });
+    await act(async () => { await result.current.press(); });
+    expect(result.current.error?.code).toBe('busy');
+    rerender({ tx: false });
+    await act(async () => {});
+    expect(result.current.error).toBeNull();
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('does not let a previous busy notice clear a newer failure', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockRejectedValueOnce({ code: 'busy' }).mockRejectedValueOnce({ code: 'unknown' });
+    const { result } = setup({ send });
+    await act(async () => { await result.current.press(); });
+    await act(async () => { await result.current.press(); });
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(result.current.error?.code).toBe('unknown');
+  });
+
   it('does not retry rate_limited and starts a cooldown', async () => {
     const send = vi
       .fn<(cmd: string, args?: unknown) => Promise<unknown>>()
