@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
   transpilePackages: [
     '@hermes/api',
+    '@hermes/ale',
     '@hermes/shared-auth',
     '@hermes/ui',
     '@hermes/tailwind-config',

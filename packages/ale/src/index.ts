@@ -25,7 +25,7 @@ export {
   ALE_LOST_CHAR,
   normalizeAmd,
   renderAmd,
-} from '@hermes/api';
+} from '@hermes/api/ale';
 export type {
   AleGeneration,
   AleWaveform,
@@ -38,5 +38,5 @@ export type {
   AleCallArgs,
   AleSoundArgs,
   AleEventsQuery,
-  NormalizeAmdResult,
 } from '@hermes/api';
+export type { NormalizeAmdResult } from '@hermes/api/ale';
