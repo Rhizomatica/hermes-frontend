@@ -46,24 +46,33 @@ function rangeFor(info: RigControlInfo): RigControlRange | null {
   return { float, min: info.min, max: info.max, step };
 }
 
+// The wire protocol addresses controls by name alone. An ambiguous name
+// could write a level when the operator clicked a function (IC-7100 NB).
+function uniqueControls(infos: readonly RigControlInfo[]) {
+  const counts = new Map<string, number>();
+  for (const { name } of infos) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return infos.filter(({ name }) => counts.get(name) === 1);
+}
+
 /**
  * Build the control model from a `rig.controls` reply, in the daemon's order
  * (levels, then functions, then parameters, each by name). Values start null
  * and are filled in by {@link applyRigValues} once the rig is read.
  */
 export function controlsFromCapabilities(infos: readonly RigControlInfo[]): RigControl[] {
-  return infos.map((info) => ({
+  return uniqueControls(infos).map((info) => ({
     name: info.name,
     kind: info.kind,
     range: rangeFor(info),
-    settable: info.set,
+    // AGC modes are discrete and may have gaps in the advertised range.
+    settable: info.set && info.name !== 'AGC',
     value: null,
   }));
 }
 
 /** The readable control names, in capability order, for `rig.get`/`rig.watch`. */
 export function readableNames(infos: readonly RigControlInfo[]): string[] {
-  return infos.filter((info) => info.get).map((info) => info.name);
+  return uniqueControls(infos).filter((info) => info.get).map((info) => info.name);
 }
 
 /**
@@ -74,7 +83,11 @@ export function applyRigValues(controls: readonly RigControl[], values: RigValue
   if (!values) return [...controls];
   return controls.map((control) => {
     const read = readRigValue(values, control.name);
-    return read ? { ...control, value: read.value } : control;
+    return read?.kind === control.kind && (control.kind === 'func'
+      ? typeof read.value === 'boolean'
+      : Number.isFinite(read.value))
+      ? { ...control, value: read.value }
+      : control;
   });
 }
 

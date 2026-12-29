@@ -48,6 +48,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
   }
 
   function valueOf(control: RigControl) {
+    if (control.value === null) return '—';
     if (control.kind === 'func') return control.value === true ? t('rigOn') : t('rigOff');
     return formatRigNumber(control.value, control.range);
   }
@@ -61,7 +62,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
             {levels.map((control) => (
               <div key={control.name} className="rounded-xl border border-border bg-card p-4">
                 <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
+                {control.settable && control.value !== null ? (
                   <LevelControl
                     control={control}
                     disabled={disabled}
@@ -87,7 +88,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
                 className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
               >
                 <span className="text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
+                {control.settable && control.value !== null ? (
                   <FuncControl control={control} disabled={disabled} onSet={(value) => onSet(control.name, value)} />
                 ) : (
                   <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
@@ -105,7 +106,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
             {parms.map((control) => (
               <div key={control.name} className="rounded-xl border border-border bg-card p-4">
                 <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
+                {control.settable && control.value !== null ? (
                   <ParmControl
                     control={control}
                     disabled={disabled}

@@ -60,3 +60,14 @@ describe('RigControlsPanel', () => {
     expect(container.querySelector('section')).toBeNull();
   });
 });
+
+it('does not present an unread switch as Off or allow stepping past a limit', () => {
+  mount(rigWith([
+    { name: 'VOX', kind: 'func', value: null, range: null, settable: true },
+    { ...level('ATT', 3), range: { float: false, min: 0, max: 3, step: 1 } },
+  ]));
+  expect(screen.queryByRole('switch')).toBeNull();
+  expect(screen.getByText('—')).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'ATT +' }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'ATT −' }) as HTMLButtonElement).disabled).toBe(false);
+});

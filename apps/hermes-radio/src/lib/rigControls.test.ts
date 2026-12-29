@@ -174,3 +174,13 @@ describe('formatRigNumber', () => {
     expect(formatRigNumber(Number.NaN, null)).toBe('—');
   });
 });
+
+it('omits ambiguous controls from reads and writes and keeps sparse AGC read-only', () => {
+  const infos = [
+    info({ name: 'NB' }),
+    info({ name: 'NB', kind: 'func', type: 'bool' }),
+    info({ name: 'AGC', type: 'int', min: 0, max: 5, step: 1 }),
+  ];
+  expect(readableNames(infos)).toEqual(['AGC']);
+  expect(controlsFromCapabilities(infos)).toMatchObject([{ name: 'AGC', settable: false }]);
+});

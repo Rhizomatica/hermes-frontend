@@ -23,7 +23,7 @@ export interface LevelControlProps {
 export default function LevelControl({ control, label = control.name, disabled = false, onSet, onCommit }: LevelControlProps) {
   const value = typeof control.value === 'number' ? control.value : null;
   const range = control.range;
-  const interactive = !disabled && control.settable;
+  const interactive = !disabled && control.settable && value !== null;
 
   if (range?.float) {
     return (
@@ -54,7 +54,7 @@ export default function LevelControl({ control, label = control.name, disabled =
       <button
         type="button"
         aria-label={`${label} −`}
-        disabled={!interactive}
+        disabled={!interactive || (range !== null && value - step < range.min)}
         onClick={() => {
           onSet((value ?? 0) - step);
           onCommit();
@@ -70,7 +70,7 @@ export default function LevelControl({ control, label = control.name, disabled =
       <button
         type="button"
         aria-label={`${label} +`}
-        disabled={!interactive}
+        disabled={!interactive || (range !== null && value + step > range.max)}
         onClick={() => {
           onSet((value ?? 0) + step);
           onCommit();
