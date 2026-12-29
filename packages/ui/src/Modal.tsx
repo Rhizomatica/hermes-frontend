@@ -7,7 +7,7 @@ type ModalSize = "md" | "lg";
 
 const SIZE_CLASS: Record<ModalSize, string> = {
   md: "max-w-lg",
-  lg: "max-w-2xl",
+  lg: "max-w-4xl",
 };
 
 interface ModalProps {

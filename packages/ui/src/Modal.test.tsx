@@ -74,7 +74,7 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    expect(container.querySelector('dialog')?.className).toContain('max-w-2xl');
+    expect(container.querySelector('dialog')?.className).toContain('max-w-4xl');
   });
 
   it('closes on a backdrop click but not on a panel click', () => {
