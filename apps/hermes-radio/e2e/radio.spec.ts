@@ -158,6 +158,7 @@ test.describe('operating screen', () => {
     await page.mouse.down();
 
     await expect(page.getByRole('button', { name: /stop tx/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Rig controls/i })).toBeDisabled();
     const ptt = (await sentCommands(page)).find((c) => c.cmd === 'radio.ptt');
     expect(ptt?.args).toEqual({ on: true });
 
@@ -213,6 +214,18 @@ test.describe('operating screen', () => {
     // Secondary controls are organised in the rig controls modal.
     await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
+  });
+
+  test('reads enabled VOX beyond the live watch limit', async ({ page }) => {
+    const levels = Object.fromEntries(Array.from({ length: 34 }, (_, index) =>
+      ['LEVEL' + index, { kind: 'level' as const, value: 0.3 }]));
+    await setup(page, { controls: { ...levels, VOX: { kind: 'func', value: true } } });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    await expect(page.getByRole('switch', { name: 'VOX' })).toBeChecked();
+    const watch = (await sentCommands(page)).find(c => c.cmd === 'rig.watch');
+    expect(watch?.args?.names).toHaveLength(32);
+    expect(watch?.args?.names).not.toContain('VOX');
   });
 
   test('remembers rig controls across reloads without changing the radio', async ({ page }) => {

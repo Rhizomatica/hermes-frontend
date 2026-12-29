@@ -132,6 +132,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     static CLOSING = 2;
     static CLOSED = 3;
     readyState = FakeWebSocket.CONNECTING;
+    private watched: string[] = [];
     binaryType = 'blob';
     onopen: ((e: unknown) => void) | null = null;
     onmessage: ((e: { data: string }) => void) | null = null;
@@ -193,7 +194,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
             broadcast('radio.state', { ...state }, true);
           } else if (topic === 'radio.rig') {
             this.reply(frame.id, true, {});
-            broadcast('radio.rig', rigValues(), true);
+            broadcast('radio.rig', rigValues(this.watched), true);
           }
         }
         return;
@@ -263,6 +264,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           return;
         }
         case 'rig.watch': {
+          this.watched = (args.names as string[] | undefined) ?? [];
           this.reply(id, true, { names: args.names, interval_ms: args.interval_ms ?? 1000 });
           return;
         }

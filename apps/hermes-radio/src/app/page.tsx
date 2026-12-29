@@ -322,6 +322,7 @@ export default function RadioPage() {
             <>
               <button
                 type="button"
+                disabled={ptt.keyed}
                 onClick={() => setRigOpen(true)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-elevated"
                 style={{ minHeight: '44px' }}
@@ -332,7 +333,7 @@ export default function RadioPage() {
               <RigControlsModal
                 rig={rig}
                 disabled={disabled || ptt.keyed}
-                open={rigOpen}
+                open={rigOpen && !ptt.keyed}
                 onClose={() => setRigOpen(false)}
               />
             </>
