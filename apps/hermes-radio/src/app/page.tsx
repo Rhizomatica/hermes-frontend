@@ -122,7 +122,7 @@ export default function RadioPage() {
     onPttRelease: () => ptt.release(),
     pttArmed: canTalk && pttMode === 'hold',
     keyed: ptt.keyed,
-    enabled: controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
+    enabled: !rigOpen && controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
   });
 
   const router = useRouter();

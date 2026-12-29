@@ -185,6 +185,20 @@ test.describe('operating screen', () => {
     await expect(page.getByRole('button', { name: /hold to talk/i })).toBeVisible();
   });
 
+  test('the rig dialog blocks global tuning and hold-to-talk shortcuts', async ({ page }) => {
+    await setup(page, { controls: { NB: { kind: 'func', value: true } } }, 'headset');
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: /hold to talk/i })).toBeEnabled();
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('heading', { name: /Rig controls/i }).click();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Space');
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(300); // Include the tune debounce.
+    expect((await sentCommands(page)).filter(({ cmd }) => ['radio.set', 'radio.ptt'].includes(cmd))).toEqual([]);
+  });
+
   test('discovers and renders rig controls', async ({ page }) => {
     await setup(page, {
       controls: {
