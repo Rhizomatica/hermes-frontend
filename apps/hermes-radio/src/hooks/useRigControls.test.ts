@@ -205,15 +205,19 @@ describe('useRigControls', () => {
     expect(nb?.value).toBe(true);
   });
 
-  it('replaces confirmed with a snapshot event', async () => {
+  it('merges a snapshot event without dropping other buckets', async () => {
     const { result, fireRigEvent } = setup();
     await waitFor(() => expect(result.current.loading).toBe(false));
 
+    // Even a snapshot (whose watch read can arrive empty) must not wipe the
+    // values rig.get already fetched: it merges, keeping the other buckets.
     fireRigEvent({ levels: { AF: 0.9 } }, true);
 
+    const af = result.current.controls.find((c) => c.name === 'AF');
     const nb = result.current.controls.find((c) => c.name === 'NB');
+    expect(af?.value).toBe(0.9);
     expect(nb).toBeDefined();
-    expect(nb?.value).toBeNull();
+    expect(nb?.value).toBe(true);
   });
 
   it('keeps a newer pending value when an earlier set reply lands', async () => {

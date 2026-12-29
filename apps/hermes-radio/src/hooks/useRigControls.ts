@@ -201,10 +201,13 @@ export function useRigControls({
 
       unsubscribe = subscribe('radio.rig', (event) => {
         if (!isRigValues(event.data)) return;
-        const data = event.data as RigValues;
-        // Snapshots replace the watched state; partial events carry only the
-        // changed buckets and must be merged so they don't drop the others.
-        setConfirmed((prev) => (event.snapshot ? data : mergeRigValues(prev, data)));
+        // Always merge. A snapshot is the watch's whole state, but it can
+        // arrive empty — the watch's first CAT read is still in flight right
+        // after `rig.get` populated the values — so replacing would wipe
+        // them. Merging keeps the known values and later diff events update
+        // them; the control list itself comes from `rig.controls`, so stale
+        // value buckets can never resurrect a removed control.
+        setConfirmed((prev) => mergeRigValues(prev, event.data as RigValues));
       });
     }
 
