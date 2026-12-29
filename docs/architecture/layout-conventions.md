@@ -13,14 +13,14 @@ Use `PageContainer` instead of hand-written `mx-auto max-w-*` wrappers.
 | --- | --- | --- |
 | `immersive` | — | GPS: full-bleed map, no max width |
 | `app` (default) | `max-w-app` (1480px) | Every app page (shell, radio, chat) and the navbar |
-| `wide` | `max-w-5xl` | Narrow content pages (profile, users, radio setup) |
+| `wide` | `max-w-5xl` | Narrow content pages (profile, radio setup) |
 | `content` | `max-w-3xl` | Reserved for a deliberately narrow page |
 | `form` | `max-w-2xl` | Reserved for a deliberately narrow form |
 | `auth` | `max-w-sm` | Login |
 
 `PageContainer` and `AppHeader`/`AppNavbar` default to `app`, so a new page
 matches the shell without passing a width. GPS passes `immersive`; narrow
-sub-pages (profile, users, radio setup) pass `wide`. The `app` value is defined
+sub-pages (profile, radio setup) pass `wide`. The `app` value is defined
 once in `packages/tailwind-config/base.ts` (`theme.extend.maxWidth.app`).
 
 Padding: `px-4` everywhere except immersive. Vertical: `py-8` by default; chat

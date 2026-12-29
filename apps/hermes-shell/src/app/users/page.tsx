@@ -32,13 +32,12 @@ export default function UsersPage() {
     <PageShell>
       <AppNavbar
         variant="app"
-        width="wide"
         backHref="/"
         backLabel={tc('backToHermes')}
         title={t('title')}
       />
 
-      <PageContainer width="wide">
+      <PageContainer>
         {user.role === 'admin' ? (
           <UsersPanel currentUser={user} />
         ) : (
