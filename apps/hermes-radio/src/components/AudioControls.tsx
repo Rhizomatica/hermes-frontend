@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Headphones, SlidersHorizontal, Unplug } from 'lucide-react';
+import { Headphones, Mic, SlidersHorizontal, Unplug } from 'lucide-react';
 import type { UseRadioAudioResult } from '@/hooks/useRadioAudio';
 
 interface AudioControlsProps {
@@ -44,11 +44,11 @@ export default function AudioControls({ audio, canListen, withMic, onOpenSetup }
           onClick={toggleAudio}
           disabled={!listening && (!canListen || starting)}
           aria-busy={starting}
-          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold transition-colors ${
+          className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold shadow-sm transition-colors ${
             listening
-              ? 'border border-border bg-elevated text-foreground hover:border-primary'
-              : 'border border-border text-foreground hover:bg-elevated'
-          } disabled:opacity-50`}
+              ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              : 'bg-primary text-primary-foreground hover:bg-primary-hover'
+          } disabled:bg-elevated disabled:text-disabled disabled:shadow-none`}
           style={{ minHeight: '44px' }}
         >
           {listening ? (
@@ -64,6 +64,7 @@ export default function AudioControls({ audio, canListen, withMic, onOpenSetup }
           ) : (
             <>
               <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {withMic && <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />}
               {starting ? t('stateConnecting') : withMic ? t('listenWithMic') : t('listen')}
             </>
           )}

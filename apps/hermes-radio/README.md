@@ -34,7 +34,7 @@ The arrows and the wheel outside the digits use the selected step.
 Click the readout for direct entry. Open **Rig controls** beside the drive
 percentage above PTT to change drive. **Set** applies it to the displayed
 profile. The browser silences its speaker on PTT press before waiting for
-the station to grant microphone transmission. Disconnect WebRTC releases
+the station to grant microphone transmission. Stop listening releases
 the browser microphone and receive audio. The Voice selector changes the
 active profile between SSB and the configured digital voice codec.
 
