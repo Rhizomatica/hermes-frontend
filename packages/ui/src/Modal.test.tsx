@@ -66,4 +66,31 @@ describe('Modal', () => {
 
     expect(container.querySelector('button[aria-label="Fechar"]')).not.toBeNull();
   });
+
+  it('uses the wide variant when size="lg"', () => {
+    const { container } = render(
+      <Modal open title="T" size="lg" onClose={() => {}}>
+        <p>x</p>
+      </Modal>,
+    );
+
+    expect(container.querySelector('dialog')?.className).toContain('max-w-2xl');
+  });
+
+  it('closes on a backdrop click but not on a panel click', () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <Modal open title="T" onClose={onClose}>
+        <p>content</p>
+      </Modal>,
+    );
+    const dialog = container.querySelector('dialog')!;
+    const content = container.querySelector('p')!;
+
+    fireEvent.click(content);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(dialog);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
