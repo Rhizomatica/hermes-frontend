@@ -1,8 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { SlidersHorizontal } from 'lucide-react';
-import { Surface } from '@hermes/ui';
 import { formatRigNumber, type RigControl } from '@/lib/rigControls';
 import FuncControl from './controls/FuncControl';
 import LevelControl from './controls/LevelControl';
@@ -15,90 +15,21 @@ export interface ControlsSheetProps {
   onCommit: (name: string) => void;
 }
 
-interface ControlGroupProps {
-  label: 'rigLevels' | 'rigFuncs' | 'rigParms';
-  controls: RigControl[];
-  disabled: boolean;
-  onSet: (name: string, value: number | boolean) => void;
-  onCommit: (name: string) => void;
-}
-
-/** A single kind group: a labelled card listing its controls. */
-function ControlGroup({ label, controls, disabled, onSet, onCommit }: ControlGroupProps) {
-  const t = useTranslations('radio');
-
-  function displayName(name: string) {
-    if (name === 'AF') return t('rigAF');
-    if (name === 'RF') return t('rigRF');
-    return name;
-  }
-
-  function renderWidget(control: RigControl) {
-    if (!control.settable) {
-      return (
-        <span className="font-mono text-sm tabular-nums text-muted-foreground">
-          {control.kind === 'func'
-            ? control.value === true
-              ? t('rigOn')
-              : t('rigOff')
-            : formatRigNumber(control.value, control.range)}
-        </span>
-      );
-    }
-    switch (control.kind) {
-      case 'func':
-        return (
-          <FuncControl
-            control={control}
-            disabled={disabled}
-            onSet={(value) => onSet(control.name, value)}
-          />
-        );
-      case 'parm':
-        return (
-          <ParmControl
-            control={control}
-            disabled={disabled}
-            onSet={(value) => onSet(control.name, value)}
-            onCommit={() => onCommit(control.name)}
-          />
-        );
-      default:
-        return (
-          <LevelControl
-            label={displayName(control.name)}
-            control={control}
-            disabled={disabled}
-            onSet={(value) => onSet(control.name, value)}
-            onCommit={() => onCommit(control.name)}
-          />
-        );
-    }
-  }
-
+/** A small, uppercase section heading above a control group. */
+function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <Surface aria-label={t(label)}>
-      <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        {t(label)}
-      </div>
-      <ul role="list" className="space-y-2">
-        {controls.map((control) => (
-          <li key={control.name} className="flex min-h-[44px] items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-foreground">{displayName(control.name)}</span>
-            {renderWidget(control)}
-          </li>
-        ))}
-      </ul>
-    </Surface>
+    <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+      {children}
+    </div>
   );
 }
 
 /**
- * ControlsSheet — the rig's controls grouped by kind, built from the
- * `rig.controls` capability list in `useRigControls`. Levels and functions sit
- * side by side; parameters follow full-width. Read-only controls render as
- * values, and absent controls are absent.
+ * ControlsSheet — the rig's controls organised by input type, built from the
+ * `rig.controls` capability list. Levels (sliders/steppers) and parameters get
+ * a spacious two-column grid of cards; functions (switches) a compact grid.
+ * Read-only controls render as values, and absent controls are absent.
  *
  * @example
  * <ControlsSheet controls={controls} onSet={set} onCommit={commit} />
@@ -110,19 +41,84 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
   const funcs = controls.filter((c) => c.kind === 'func');
   const parms = controls.filter((c) => c.kind === 'parm');
 
+  function nameOf(name: string) {
+    if (name === 'AF') return t('rigAF');
+    if (name === 'RF') return t('rigRF');
+    return name;
+  }
+
+  function valueOf(control: RigControl) {
+    if (control.kind === 'func') return control.value === true ? t('rigOn') : t('rigOff');
+    return formatRigNumber(control.value, control.range);
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {levels.length > 0 && (
-          <ControlGroup label="rigLevels" controls={levels} disabled={disabled} onSet={onSet} onCommit={onCommit} />
-        )}
-        {funcs.length > 0 && (
-          <ControlGroup label="rigFuncs" controls={funcs} disabled={disabled} onSet={onSet} onCommit={onCommit} />
-        )}
-      </div>
+    <div className="space-y-6">
+      {levels.length > 0 && (
+        <section aria-label={t('rigLevels')}>
+          <SectionLabel>{t('rigLevels')}</SectionLabel>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {levels.map((control) => (
+              <div key={control.name} className="rounded-xl border border-border bg-card p-4">
+                <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
+                {control.settable ? (
+                  <LevelControl
+                    control={control}
+                    disabled={disabled}
+                    onSet={(value) => onSet(control.name, value)}
+                    onCommit={() => onCommit(control.name)}
+                  />
+                ) : (
+                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {funcs.length > 0 && (
+        <section aria-label={t('rigFuncs')}>
+          <SectionLabel>{t('rigFuncs')}</SectionLabel>
+          <ul role="list" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {funcs.map((control) => (
+              <li
+                key={control.name}
+                className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
+              >
+                <span className="text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
+                {control.settable ? (
+                  <FuncControl control={control} disabled={disabled} onSet={(value) => onSet(control.name, value)} />
+                ) : (
+                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {parms.length > 0 && (
-        <ControlGroup label="rigParms" controls={parms} disabled={disabled} onSet={onSet} onCommit={onCommit} />
+        <section aria-label={t('rigParms')}>
+          <SectionLabel>{t('rigParms')}</SectionLabel>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {parms.map((control) => (
+              <div key={control.name} className="rounded-xl border border-border bg-card p-4">
+                <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
+                {control.settable ? (
+                  <ParmControl
+                    control={control}
+                    disabled={disabled}
+                    onSet={(value) => onSet(control.name, value)}
+                    onCommit={() => onCommit(control.name)}
+                  />
+                ) : (
+                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
