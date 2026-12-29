@@ -206,7 +206,7 @@ export default function RadioPage() {
         }
       />
 
-      <PageContainer width="immersive" paddingY="sm" className="radio-console grid min-h-0 flex-1">
+      <PageContainer width="app" paddingY="sm" className="radio-console grid min-h-0 flex-1">
         <div className="radio-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
           {readonly && (
             <p className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">

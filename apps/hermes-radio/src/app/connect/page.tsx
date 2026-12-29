@@ -116,12 +116,13 @@ export default function ConnectPage() {
     <PageShell className="h-screen min-h-0 overflow-hidden">
       <AppNavbar
         variant="app"
+        width="wide"
         backHref={shellUrl}
         backLabel={tc('backToHermes')}
         title={t('audioSetupTitle')}
       />
 
-      <PageContainer paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+      <PageContainer width="wide" paddingY="sm" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
         <p className="text-sm text-muted-foreground">{t('audioSetupHint')}</p>
 
         <Surface className="space-y-3">

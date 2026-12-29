@@ -12,13 +12,16 @@ Use `PageContainer` instead of hand-written `mx-auto max-w-*` wrappers.
 | `width` | Class | Use |
 | --- | --- | --- |
 | `immersive` | — | GPS: full-bleed map, no max width |
-| `wide` (default) | `max-w-5xl` | Every content page (shell, radio, chat, profile, users) |
+| `app` (default) | `max-w-app` (1480px) | Every app page (shell, radio, chat) and the navbar |
+| `wide` | `max-w-5xl` | Narrow content pages (profile, users, radio setup) |
 | `content` | `max-w-3xl` | Reserved for a deliberately narrow page |
 | `form` | `max-w-2xl` | Reserved for a deliberately narrow form |
 | `auth` | `max-w-sm` | Login |
 
-`PageContainer` and `AppHeader`/`AppNavbar` default to `wide`, so a new page
-matches the shell without passing a width. Only GPS passes `immersive`.
+`PageContainer` and `AppHeader`/`AppNavbar` default to `app`, so a new page
+matches the shell without passing a width. GPS passes `immersive`; narrow
+sub-pages (profile, users, radio setup) pass `wide`. The `app` value is defined
+once in `packages/tailwind-config/base.ts` (`theme.extend.maxWidth.app`).
 
 Padding: `px-4` everywhere except immersive. Vertical: `py-8` by default; chat
 uses `paddingY="none"` because its list scrolls under the navbar. Do not add
@@ -60,8 +63,9 @@ Spacing pattern:
   actions only, never the back link.
 
 The navbar is sticky, `bg-background/85 backdrop-blur-md`, `border-b`, and uses
-the same `PageContainer` width as the page. Both default to `wide`; GPS passes
-`immersive`. Keep navbar and content widths in sync.
+the same `PageContainer` width as the page. Both default to `app`; GPS passes
+`immersive`, and narrow sub-pages pass `wide`. Keep navbar and content widths in
+sync.
 
 ## Surfaces and links
 

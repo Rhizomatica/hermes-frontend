@@ -12,7 +12,6 @@
 /* The dial, scopes and transmit controls stay in view. Only the station
    controls need to scroll when ALE or the rig settings expand. */
 .radio-console {
-  max-width: 1480px;
   grid-template-areas: 'dial' 'tools' 'talk';
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);

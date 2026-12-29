@@ -8,7 +8,7 @@ interface AppHeaderProps {
    * page (optional back link + title).
    */
   variant?: 'brand' | 'app';
-  /** Defaults to `wide` for brand and `content` for app. */
+  /** Defaults to `app` (the standard full-interface width). */
   width?: PageWidth;
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -44,7 +44,7 @@ export default function AppHeader({
   status,
   actions,
 }: AppHeaderProps) {
-  const containerWidth = width ?? 'wide';
+  const containerWidth = width ?? 'app';
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">

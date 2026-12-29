@@ -103,6 +103,15 @@ const baseConfig: Omit<Config, 'content'> = {
       },
 
       // ------------------------------------------------------------------
+      // Width scale — one container width for every app page.
+      // `app` is the standard full-interface width (dashboards, the radio
+      // console). GPS stays `immersive` (no max width) for a full-bleed map.
+      // ------------------------------------------------------------------
+      maxWidth: {
+        app: '1480px',
+      },
+
+      // ------------------------------------------------------------------
       // Spacing tokens
       // Touch target minimum: 44px (WCAG 2.2 AAA)
       // Touch-friendly tap area: 48px (Apple HIG recommended)

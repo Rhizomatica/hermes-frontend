@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 
 /** One width scale for every page. */
-export type PageWidth = 'immersive' | 'wide' | 'content' | 'form' | 'auth';
+export type PageWidth = 'immersive' | 'app' | 'wide' | 'content' | 'form' | 'auth';
 export type PagePaddingY = 'none' | 'sm' | 'md' | 'lg';
 
 const WIDTH_CLASS: Record<PageWidth, string> = {
   immersive: '',
+  app: 'max-w-app',
   wide: 'max-w-5xl',
   content: 'max-w-3xl',
   form: 'max-w-2xl',
@@ -31,12 +32,16 @@ interface PageContainerProps {
 /**
  * PageContainer — the single source of page width and horizontal padding.
  *
+ * Defaults to `app` (the standard full-interface width, 1480px). Narrow
+ * content pages (profile, users, radio setup) pass `width="wide"`; GPS passes
+ * `width="immersive"` for a full-bleed map.
+ *
  * @example
  * <PageContainer width="content">…</PageContainer>
  * <PageContainer width="immersive" paddingY="none" paddingX={false}>…</PageContainer>
  */
 export default function PageContainer({
-  width = 'wide',
+  width = 'app',
   paddingY = 'lg',
   paddingX = true,
   className = '',
