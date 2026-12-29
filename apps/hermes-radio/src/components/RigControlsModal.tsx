@@ -27,7 +27,7 @@ export default function RigControlsModal({ rig, disabled = false, open, onClose 
   const tc = useTranslations('common');
 
   return (
-    <Modal open={open} title={t('rigControls')} closeLabel={tc('close')} onClose={onClose}>
+    <Modal open={open} title={t('rigControls')} closeLabel={tc('close')} size="lg" onClose={onClose}>
       <RigControlsPanel rig={rig} disabled={disabled} />
     </Modal>
   );
