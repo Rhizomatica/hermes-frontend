@@ -129,6 +129,7 @@
     "themeToggle": "Toggle theme",
     "localeToggle": "Change language",
     "logout": "Sign out",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "close": "Close"
   }
 }
