@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: [],
+    setupFiles: ['./vitest.setup.ts'],
     // Playwright E2E specs live under each app's e2e/ directory and are run by
     // Playwright's own runner, so exclude them from Vitest's test discovery.
     exclude: [...configDefaults.exclude, '**/e2e/**'],
@@ -37,7 +37,6 @@ export default defineConfig({
       '@/lib/rigControls': resolve(__dirname, 'apps/hermes-radio/src/lib/rigControls'),
       '@/lib/spectrum': resolve(__dirname, 'apps/hermes-radio/src/lib/spectrum'),
       '@/lib/radioFormat': resolve(__dirname, 'apps/hermes-radio/src/lib/radioFormat'),
-      '@/hooks/usePanelPreference': resolve(__dirname, 'apps/hermes-radio/src/hooks/usePanelPreference'),
       // Shared workspace-package aliases.
       '@hermes/api': resolve(__dirname, 'packages/api/src'),
       '@hermes/ale': resolve(__dirname, 'packages/ale/src'),
