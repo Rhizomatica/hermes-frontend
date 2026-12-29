@@ -109,6 +109,23 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     return values;
   }
 
+  // The capability list for `rig.controls`: levels, then functions, then
+  // parameters, each with a plausible range. Derived from the test's controls.
+  function rigCapabilities(): Array<Record<string, unknown>> {
+    const order: Record<RigControlKind, number> = { level: 0, func: 1, parm: 2 };
+    return Object.entries(controls)
+      .sort(([, a], [, b]) => order[a.kind] - order[b.kind])
+      .map(([name, control]) => {
+        if (control.kind === 'func') {
+          return { name, kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null };
+        }
+        if (control.kind === 'parm') {
+          return { name, kind: 'parm', type: 'int', get: true, set: true, min: 0, max: 100, step: 1 };
+        }
+        return { name, kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01 };
+      });
+  }
+
   class FakeWebSocket implements FakeSocket {
     static CONNECTING = 0;
     static OPEN = 1;
@@ -141,6 +158,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           'radio.select_profile',
           'radio.ptt',
           'radio.reset_protection',
+          'rig.controls',
           'rig.get',
           'rig.set',
           'rig.watch',
@@ -214,6 +232,10 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           state.protection = false;
           this.reply(id, true, {});
           broadcast('radio.state', { protection: false });
+          return;
+        }
+        case 'rig.controls': {
+          this.reply(id, true, { controls: rigCapabilities() });
           return;
         }
         case 'rig.get': {

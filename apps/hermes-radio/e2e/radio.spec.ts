@@ -194,8 +194,10 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
-    await page.getByRole('button', { name: /Rig controls/i }).click();
+    // Promoted AF renders in the always-visible levels strip.
     await expect(page.getByRole('slider', { name: 'AF' })).toBeVisible();
+    // Secondary controls are organised in the rig controls modal.
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
   });
 
@@ -208,24 +210,18 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
-    const panel = page.getByRole('button', { name: /Rig controls/i });
-    const gain = page.getByRole('slider', { name: /Receive gain/i });
+    // Promoted RF renders in the always-visible strip; MICGAIN lives in the modal.
+    const gain = page.getByRole('slider', { name: 'RF' });
+    await expect(gain).toHaveValue('0.75');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     const mic = page.getByRole('slider', { name: 'MICGAIN' });
-    await panel.click();
-    await expect(gain).toBeVisible();
-    await page.getByRole('button', { name: /More controls/i }).click();
     await expect(mic).toBeVisible();
 
     await page.reload();
-    await expect(panel).toHaveAttribute('aria-expanded', 'true');
     await expect(gain).toHaveValue('0.75');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(mic).toBeVisible();
     expect((await sentCommands(page)).filter(({ cmd }) => ['rig.set', 'radio.set', 'radio.ptt'].includes(cmd))).toEqual([]);
-
-    await panel.click();
-    await page.reload();
-    await expect(panel).toHaveAttribute('aria-expanded', 'false');
-    await expect(gain).toBeHidden();
   });
 
   test('setting a rig control sends rig.set', async ({ page }) => {
