@@ -450,6 +450,34 @@ export interface RigWatchArgs {
   interval_ms?: number;
 }
 
+/** A rig control's value type as reported by `rig.controls`. */
+export type RigControlType = 'float' | 'int' | 'bool';
+
+/**
+ * One entry of the `rig.controls` reply: a control's capabilities only
+ * (kind, value type, readability/settability and range). The rig is not
+ * read; live values arrive separately via `rig.get` and `radio.rig`.
+ */
+export interface RigControlInfo {
+  name: string;
+  kind: RigControlKind;
+  type: RigControlType;
+  /** `rig.get` and `rig.watch` can read it. */
+  get: boolean;
+  /** `rig.set` can set it. */
+  set: boolean;
+  /** Range the rig gives; null when it gives none, and for a func. */
+  min: number | null;
+  max: number | null;
+  /** Step within the range; 0 means any value in it. */
+  step: number | null;
+}
+
+/** Reply data of `rig.controls`: every control the rig has, by name. */
+export interface RigControls {
+  controls: RigControlInfo[];
+}
+
 // ---------------------------------------------------------------------------
 // ALE (Automatic Link Establishment)
 // ---------------------------------------------------------------------------
