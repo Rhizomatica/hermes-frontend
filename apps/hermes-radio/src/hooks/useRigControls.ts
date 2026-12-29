@@ -7,6 +7,7 @@ import {
   applyRigValues,
   controlsFromCapabilities,
   mergeRigValues,
+  readRigValue,
   readableNames,
   type RigControl,
 } from '@/lib/rigControls';
@@ -15,6 +16,7 @@ import {
 export const RIG_WATCH_MAX = 32;
 /** Coalesce slider/stepper changes to at most one `rig.set` per this window. */
 const SET_COALESCE_MS = 100;
+const OVERFLOW_REFRESH_MS = 15000;
 
 export interface UseRigControlsOptions {
   /** `sendCommand` from `useRadio`, used for `rig.*` commands. */
@@ -50,7 +52,7 @@ function isRigValues(data: unknown): data is RigValues {
  *
  * Discovery is capability-driven: `rig.controls` returns every control the
  * rig has (name, kind, type, get/set, range). The readable names are then
- * read once with `rig.get` and streamed via `rig.watch` over `radio.rig`.
+ * read in batches. The first 32 successful reads are watched on `radio.rig`.
  * `set` is optimistic and coalesced to ≤ 10 `rig.set`s per second, with a
  * final value flushed on `commit`; a failed set reverts to the confirmed
  * value.
@@ -74,6 +76,8 @@ export function useRigControls({
   const pendingRef = useRef<Record<string, number | boolean>>({});
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
+  const generation = useRef(0);
+
   const clearPending = useCallback((name: string) => {
     const next = { ...pendingRef.current };
     delete next[name];
@@ -84,16 +88,19 @@ export function useRigControls({
   const flush = useCallback(
     async (name: string) => {
       timersRef.current.delete(name);
+      const session = generation.current;
       const value = pendingRef.current[name];
       if (value === undefined) return;
       try {
         const reply = (await send('rig.set', { name, value })) as RigValues;
+        if (session !== generation.current) return;
         setConfirmed((prev) => mergeRigValues(prev, reply));
         // Only clear the optimistic override if no newer value was queued while
         // this `rig.set` was in flight; otherwise the newer value still needs
         // to be flushed by its own timer/commit.
         if (pendingRef.current[name] === value) clearPending(name);
       } catch (e) {
+        if (session !== generation.current) return;
         const err = e as { code?: string; message?: string };
         if (pendingRef.current[name] === value) {
           clearPending(name);
@@ -106,7 +113,9 @@ export function useRigControls({
 
   const set = useCallback(
     (name: string, value: number | boolean) => {
-      if (!enabled) return;
+      const control = model.find((c) => c.name === name);
+      if (!enabled || connectionState !== 'connected' || !control?.settable) return;
+      if ((control.kind === 'func') !== (typeof value === 'boolean')) return;
       setError(null);
       pendingRef.current = { ...pendingRef.current, [name]: value };
       setPending(pendingRef.current);
@@ -116,7 +125,7 @@ export function useRigControls({
       const timer = setTimeout(() => void flush(name), SET_COALESCE_MS);
       timersRef.current.set(name, timer);
     },
-    [enabled, flush],
+    [connectionState, enabled, flush, model],
   );
 
   const commit = useCallback(
@@ -138,15 +147,17 @@ export function useRigControls({
   // effect body (mirroring usePtt/useRadioAudio) to avoid a synchronous
   // `setState` on mount.
   useEffect(() => {
-    if (connectionState !== 'connected' || !enabled) {
-      queueMicrotask(() => setLoading(false));
-      return;
-    }
-
     let cancelled = false;
+    const session = generation.current;
+    const timers = timersRef.current;
+    let refresh: ReturnType<typeof setTimeout> | undefined;
     let unsubscribe: (() => void) | null = null;
 
     async function discover() {
+      if (cancelled) return;
+      setModel([]);
+      setConfirmed(null);
+      setPending({});
       setLoading(true);
       setUnsupported(false);
       setError(null);
@@ -176,28 +187,61 @@ export function useRigControls({
         return;
       }
 
-      const names = readableNames(infos).slice(0, RIG_WATCH_MAX);
+      const names = readableNames(infos);
+      let values: RigValues = {};
 
-      // Initial values in one read; the watch streams changes from here on.
-      if (names.length > 0) {
+      // Older daemons fail an entire batch on a single CAT error. Split only
+      // failing batches, and keep unavailable names out of the live watch.
+      async function read(batch: string[]): Promise<RigValues> {
+        if (cancelled || !batch.length) return {};
         try {
-          const values = (await send('rig.get', { names })) as RigValues;
-          if (!cancelled) setConfirmed(values);
+          const result = await send('rig.get', { names: batch });
+          return isRigValues(result) ? result : {};
         } catch {
-          // Values still arrive via radio.rig once the watch is running.
+          if (batch.length < 2 || cancelled) return {};
+          const mid = Math.floor(batch.length / 2);
+          const left = await read(batch.slice(0, mid));
+          return mergeRigValues(left, await read(batch.slice(mid)));
         }
       }
 
+      for (let i = 0; i < names.length && !cancelled; i += RIG_WATCH_MAX) {
+        values = mergeRigValues(values, await read(names.slice(i, i + RIG_WATCH_MAX)));
+      }
+      if (cancelled) return;
+      setConfirmed(values);
       setLoading(false);
 
-      if (names.length > 0) {
+      // Each connection has one watch. Replacing it with the next batch
+      // would silently stop the first one. Refresh overflow separately.
+      const watched = names.filter((name) => readRigValue(values, name)).slice(0, RIG_WATCH_MAX);
+      if (watched.length) {
         try {
-          await send('rig.watch', { names });
+          await send('rig.watch', { names: watched });
         } catch {
-          // The initial read still serves; watch just won't stream updates.
+          watched.length = 0;
         }
       }
       if (cancelled) return;
+      const overflow = names.filter((name) => !watched.includes(name));
+      async function refreshOverflow() {
+        for (let i = 0; i < overflow.length && !cancelled; i += RIG_WATCH_MAX) {
+          const batch = overflow.slice(i, i + RIG_WATCH_MAX);
+          const fresh = await read(batch);
+          if (cancelled) return;
+          setConfirmed((prev) => {
+            const next = mergeRigValues(prev, null);
+            for (const name of batch) {
+              delete next.levels?.[name];
+              delete next.funcs?.[name];
+              delete next.parms?.[name];
+            }
+            return mergeRigValues(next, fresh);
+          });
+        }
+        if (!cancelled) refresh = setTimeout(refreshOverflow, OVERFLOW_REFRESH_MS);
+      }
+      if (overflow.length) refresh = setTimeout(refreshOverflow, OVERFLOW_REFRESH_MS);
 
       unsubscribe = subscribe('radio.rig', (event) => {
         if (!isRigValues(event.data)) return;
@@ -211,22 +255,28 @@ export function useRigControls({
       });
     }
 
-    queueMicrotask(() => void discover());
+    if (connectionState === 'connected' && enabled) {
+      queueMicrotask(() => void discover());
+    } else {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setModel([]);
+        setConfirmed(null);
+        setPending({});
+        setLoading(false);
+      });
+    }
 
     return () => {
       cancelled = true;
+      generation.current = session + 1;
+      pendingRef.current = {};
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      clearTimeout(refresh);
       unsubscribe?.();
     };
   }, [connectionState, enabled, send, subscribe]);
-
-  // Clear pending coalesce timers on unmount.
-  useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach((timer) => clearTimeout(timer));
-      timers.clear();
-    };
-  }, []);
 
   const controls = useMemo(() => {
     return applyRigValues(model, confirmed).map((control) =>

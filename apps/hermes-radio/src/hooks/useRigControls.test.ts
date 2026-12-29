@@ -263,3 +263,39 @@ describe('useRigControls', () => {
     expect(send).toHaveBeenCalledWith('rig.set', { name: 'AF', value: 0.7 });
   });
 });
+
+it('isolates CAT failures, reads beyond 32 and watches only working unambiguous controls', async () => {
+  const extras = Array.from({ length: 34 }, (_, i) => ({ ...CAPABILITIES[0], name: 'L' + i }));
+  const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+    if (cmd === 'rig.controls') return { controls: [
+      ...CAPABILITIES, { ...CAPABILITIES[0], name: 'NB' }, { ...CAPABILITIES[0], name: 'SWR' },
+      ...extras, { ...CAPABILITIES[1], name: 'VOX' },
+    ] };
+    const { names } = args as { names: string[] };
+    if (cmd === 'rig.get') {
+      if (names.includes('SWR')) throw new Error('SWR timeout');
+      const levels = Object.fromEntries(names.filter(n => n !== 'VOX').map(n => [n, 0.4]));
+      return { levels, funcs: names.includes('VOX') ? { VOX: true } : {} };
+    }
+    return {};
+  });
+  const { result } = setup({ send });
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.controls.find(c => c.name === 'VOX')?.value).toBe(true);
+  expect(result.current.controls.find(c => c.name === 'SWR')?.value).toBeNull();
+  expect(result.current.controls.find(c => c.name === 'NB')).toBeUndefined();
+  expect(send).toHaveBeenCalledWith('rig.watch', { names: ['AF', ...extras.slice(0, 31).map(c => c.name)] });
+  for (const [cmd, args] of send.mock.calls) {
+    if (cmd === 'rig.get') expect((args as { names: string[] }).names.length).toBeLessThanOrEqual(32);
+  }
+});
+
+it('cancels delayed writes and forgets confirmed values on disconnect', async () => {
+  const { result, send, rerender } = setup();
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  act(() => result.current.set('AF', 0.8));
+  rerender({ connectionState: 'disconnected' });
+  await waitFor(() => expect(result.current.controls).toEqual([]));
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 120)); });
+  expect(send).not.toHaveBeenCalledWith('rig.set', expect.anything());
+});
