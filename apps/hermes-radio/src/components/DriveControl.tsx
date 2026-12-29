@@ -13,7 +13,7 @@ export default function DriveControl({ power, disabled, onSet }: {
   const [draft, setDraft] = useState(power);
   const [saving, setSaving] = useState(false);
   return (
-    <form className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-3 py-2"
+    <form className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 w-full min-w-44" aria-label={t('drive')} onReset={() => setDraft(power)}
       onSubmit={async event => {
         event.preventDefault();
         if (saving || disabled || draft === power) return;

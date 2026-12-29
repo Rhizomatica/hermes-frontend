@@ -136,7 +136,7 @@ export default function RadioPage() {
   useEffect(() => {
     const element = audioRef.current;
     if (element && audioPref.outputDeviceId && typeof element.setSinkId === 'function') {
-      element.setSinkId(audioPref.outputDeviceId).catch(() => {});
+      element.setSinkId(audioPref.outputDeviceId).catch(() => { });
     }
   }, [audioPref.outputDeviceId]);
 
@@ -190,17 +190,15 @@ export default function RadioPage() {
         title={t('title')}
         status={
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-              connectionState === 'connected'
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${connectionState === 'connected'
                 ? 'bg-success-soft text-success'
                 : 'bg-warning-soft text-warning'
-            }`}
+              }`}
             aria-live="polite"
           >
             <span
-              className={`h-2 w-2 rounded-full ${
-                connectionState === 'connected' ? 'bg-success' : 'bg-warning'
-              }`}
+              className={`h-2 w-2 rounded-full ${connectionState === 'connected' ? 'bg-success' : 'bg-warning'
+                }`}
               aria-hidden="true"
             />
             {t(CONNECTION_LABELS[connectionState])}
@@ -239,10 +237,11 @@ export default function RadioPage() {
             onStepChange={setSelectedStep}
           />
 
-          <BandModeBar
-            mode={state?.mode ?? null}
-            disabled={disabled}
-            onSelect={(mode) => void run(() => send('radio.set', { mode }))}
+          <StatusStrip
+            state={state}
+            onResetProtection={
+              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
+            }
           />
 
           <div className="radio-spectra grid grid-cols-2 gap-2">
@@ -252,18 +251,6 @@ export default function RadioPage() {
               audio={spectrumKind === 4 ? audio.transmittingStream : audio.receivedStream} />
           </div>
         </div>
-
-        <LevelsStrip
-          power={state?.power ?? null}
-          af={afControl}
-          rf={rfControl}
-          browserVolume={audioPref.volume}
-          onSetPower={(power) => run(() => send('radio.set', { profile: state?.active_profile, power }))}
-          onSetLevel={rig.set}
-          onCommitLevel={rig.commit}
-          onSetBrowserVolume={audioPref.setVolume}
-          disabled={disabled || ptt.keyed}
-        />
 
         <div className="radio-footer min-w-0">
           <div className="space-y-1">
@@ -286,7 +273,6 @@ export default function RadioPage() {
           </div>
         </div>
         <aside ref={toolsRef} className="radio-tools min-h-0 min-w-0 space-y-2 overflow-y-auto overscroll-contain">
-          <AlePanel locked={!state || !!state.protection || ptt.keyed} />
 
           {audioPref.mode === 'browser' ? (
             <>
@@ -316,6 +302,24 @@ export default function RadioPage() {
             </div>
           )}
 
+          <BandModeBar
+            mode={state?.mode ?? null}
+            disabled={disabled}
+            onSelect={(mode) => void run(() => send('radio.set', { mode }))}
+          />
+
+          <LevelsStrip
+            power={state?.power ?? null}
+            af={afControl}
+            rf={rfControl}
+            browserVolume={audioPref.volume}
+            onSetPower={(power) => run(() => send('radio.set', { profile: state?.active_profile, power }))}
+            onSetLevel={rig.set}
+            onCommitLevel={rig.commit}
+            onSetBrowserVolume={audioPref.setVolume}
+            disabled={disabled || ptt.keyed}
+          />
+
           {state && (
             <Collapsible
               label={t('rigControls')}
@@ -331,12 +335,6 @@ export default function RadioPage() {
               <RigControlsPanel rig={rig} disabled={disabled || ptt.keyed} />
             </Collapsible>
           )}
-          <StatusStrip
-            state={state}
-            onResetProtection={
-              disabled ? undefined : () => void run(() => send('radio.reset_protection'))
-            }
-          />
 
           <ProfilePicker
             profiles={profiles}
@@ -346,6 +344,8 @@ export default function RadioPage() {
               void run(() => send('radio.select_profile', { profile }))
             }
           />
+
+          <AlePanel locked={!state || !!state.protection || ptt.keyed} />
 
           <div className="flex justify-end">
             <button
