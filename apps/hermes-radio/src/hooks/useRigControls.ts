@@ -1,39 +1,36 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RigValues } from '@hermes/api';
+import type { RigControlInfo, RigValues } from '@hermes/api';
 import type { WebSocketState, WsTopicEvent } from '@hermes/shared-auth';
 import {
-  buildControls,
+  applyRigValues,
+  controlsFromCapabilities,
   mergeRigValues,
-  seedNames,
-  RIG_CONTROL_SEED,
+  readableNames,
   type RigControl,
-  type RigControlSeed,
 } from '@/lib/rigControls';
 
-/** The daemon caps `rig.watch` at 32 names (controls.go `maxNames`). */
+/** Cap on the controls this client watches and reads in one `rig.get`. */
 export const RIG_WATCH_MAX = 32;
 /** Coalesce slider/stepper changes to at most one `rig.set` per this window. */
 const SET_COALESCE_MS = 100;
 
 export interface UseRigControlsOptions {
-  /** `sendCommand` from `useRadio`, used for `rig.get`/`rig.set`/`rig.watch`. */
+  /** `sendCommand` from `useRadio`, used for `rig.*` commands. */
   send: (cmd: string, args?: unknown) => Promise<unknown>;
   /** `subscribe` from `useWebSocket`, used for the `radio.rig` topic. */
   subscribe: (topic: string, handler: (event: WsTopicEvent) => void) => () => void;
   connectionState: WebSocketState;
   /** False for readonly users or before the station link is up. */
   enabled?: boolean;
-  /** Override the candidate vocabulary (tests). */
-  seed?: readonly RigControlSeed[];
 }
 
 export interface UseRigControlsResult {
-  /** Controls present on the rig, core first, with live values. */
+  /** Controls present on the rig, in capability order, with live values. */
   controls: RigControl[];
   loading: boolean;
-  /** True when the rig reported no controls (or discovery found none). */
+  /** True when the rig reported no controls (or the daemon lacks `rig.controls`). */
   unsupported: boolean;
   error: string | null;
   /** Optimistically set a control; the real `rig.set` is coalesced. */
@@ -48,24 +45,23 @@ function isRigValues(data: unknown): data is RigValues {
 }
 
 /**
- * useRigControls — discovers, watches and sets the rig's controls using the
- * daemon surface that exists today (`rig.get`/`rig.set`/`rig.watch` and the
- * `radio.rig` topic).
+ * useRigControls — discovers the rig's controls from `rig.controls`, reads
+ * their initial values, then watches and sets them.
  *
- * The daemon has no `rig.controls` capability command yet, so discovery probes
- * the seed vocabulary one name at a time with `rig.get`; a control the rig
- * does not report stays absent. The discovered union is then `rig.watch`ed
- * (≤ 32 names) and its live values stream in over `radio.rig`. `set` is
- * optimistic and coalesced to ≤ 10 `rig.set`s per second, with a final value
- * flushed on `commit`; a failed set reverts to the confirmed value.
+ * Discovery is capability-driven: `rig.controls` returns every control the
+ * rig has (name, kind, type, get/set, range). The readable names are then
+ * read once with `rig.get` and streamed via `rig.watch` over `radio.rig`.
+ * `set` is optimistic and coalesced to ≤ 10 `rig.set`s per second, with a
+ * final value flushed on `commit`; a failed set reverts to the confirmed
+ * value.
  */
 export function useRigControls({
   send,
   subscribe,
   connectionState,
   enabled = true,
-  seed = RIG_CONTROL_SEED,
 }: UseRigControlsOptions): UseRigControlsResult {
+  const [model, setModel] = useState<RigControl[]>([]);
   const [confirmed, setConfirmed] = useState<RigValues | null>(null);
   const [pending, setPending] = useState<Record<string, number | boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -137,10 +133,9 @@ export function useRigControls({
 
   const clearError = useCallback(() => setError(null), []);
 
-  // Discover the controls, start the watch, then stream live values. The
-  // `radio.rig` subscription is established only after `rig.watch` succeeds so
-  // an empty pre-watch snapshot never wipes the probe results. Deferred out of
-  // the effect body (mirroring usePtt/useRadioAudio) to avoid a synchronous
+  // Discover the controls from `rig.controls`, read initial values, start the
+  // watch, then stream live values over `radio.rig`. Deferred out of the
+  // effect body (mirroring usePtt/useRadioAudio) to avoid a synchronous
   // `setState` on mount.
   useEffect(() => {
     if (connectionState !== 'connected' || !enabled) {
@@ -156,35 +151,51 @@ export function useRigControls({
       setUnsupported(false);
       setError(null);
 
-      const names = seedNames(seed);
-      const results = await Promise.allSettled(
-        names.map((name) => send('rig.get', { names: [name] })),
-      );
+      let infos: RigControlInfo[];
+      try {
+        const reply = (await send('rig.controls', {})) as { controls?: RigControlInfo[] };
+        infos = Array.isArray(reply?.controls) ? reply.controls : [];
+      } catch {
+        // The daemon predates `rig.controls` (or rejected it); nothing to show.
+        if (cancelled) return;
+        setUnsupported(true);
+        setModel([]);
+        setConfirmed(null);
+        setLoading(false);
+        return;
+      }
+
+      const controls = controlsFromCapabilities(infos);
       if (cancelled) return;
+      setModel(controls);
 
-      let values: RigValues | null = null;
-      const found: string[] = [];
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-          values = mergeRigValues(values, result.value as RigValues);
-          found.push(names[index]);
-        }
-      });
-
-      if (found.length === 0) {
+      if (controls.length === 0) {
         setUnsupported(true);
         setConfirmed(null);
         setLoading(false);
         return;
       }
 
-      setConfirmed(values);
+      const names = readableNames(infos).slice(0, RIG_WATCH_MAX);
+
+      // Initial values in one read; the watch streams changes from here on.
+      if (names.length > 0) {
+        try {
+          const values = (await send('rig.get', { names })) as RigValues;
+          if (!cancelled) setConfirmed(values);
+        } catch {
+          // Values still arrive via radio.rig once the watch is running.
+        }
+      }
+
       setLoading(false);
 
-      try {
-        await send('rig.watch', { names: found.slice(0, RIG_WATCH_MAX) });
-      } catch {
-        // The probe snapshot still serves; watch just won't stream updates.
+      if (names.length > 0) {
+        try {
+          await send('rig.watch', { names });
+        } catch {
+          // The initial read still serves; watch just won't stream updates.
+        }
       }
       if (cancelled) return;
 
@@ -203,7 +214,7 @@ export function useRigControls({
       cancelled = true;
       unsubscribe?.();
     };
-  }, [connectionState, enabled, send, subscribe, seed]);
+  }, [connectionState, enabled, send, subscribe]);
 
   // Clear pending coalesce timers on unmount.
   useEffect(() => {
@@ -215,13 +226,12 @@ export function useRigControls({
   }, []);
 
   const controls = useMemo(() => {
-    const base = buildControls(confirmed, seed);
-    return base.map((control) =>
+    return applyRigValues(model, confirmed).map((control) =>
       pending[control.name] !== undefined
         ? { ...control, value: pending[control.name] }
         : control,
     );
-  }, [confirmed, pending, seed]);
+  }, [model, confirmed, pending]);
 
   return { controls, loading, unsupported, error, set, commit, clearError };
 }

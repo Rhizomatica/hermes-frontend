@@ -1,18 +1,18 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { RigValues } from '@hermes/api';
+import type { RigControlInfo, RigValues } from '@hermes/api';
 import type { WsTopicEvent } from '@hermes/shared-auth';
 import { useRigControls } from './useRigControls';
-import type { RigControlSeed } from '@/lib/rigControls';
 
 type SendMock = ReturnType<typeof vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>>;
 type SubscribeHandler = (event: WsTopicEvent) => void;
 
-const seed: readonly RigControlSeed[] = [
-  { name: 'AF', kind: 'level', range: { float: true, min: 0, max: 1, step: 0.01 }, core: true },
-  { name: 'NB', kind: 'func', core: true },
-  { name: 'MISSING', kind: 'level' },
+const CAPABILITIES: RigControlInfo[] = [
+  { name: 'AF', kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01 },
+  { name: 'NB', kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null },
 ];
+
+const INITIAL_VALUES: RigValues = { levels: { AF: 0.5 }, funcs: { NB: true } };
 
 interface SetupOptions {
   connectionState?: 'connected' | 'disconnected';
@@ -23,12 +23,8 @@ interface SetupOptions {
 function defaultSend(): SendMock {
   return vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
     const a = args as { names?: string[]; name?: string; value?: number | boolean };
-    if (cmd === 'rig.get') {
-      const name = a.names?.[0];
-      if (name === 'AF') return { levels: { AF: 0.5 } } satisfies RigValues;
-      if (name === 'NB') return { funcs: { NB: true } } satisfies RigValues;
-      throw new Error('this rig has no such control');
-    }
+    if (cmd === 'rig.controls') return { controls: CAPABILITIES };
+    if (cmd === 'rig.get') return INITIAL_VALUES;
     if (cmd === 'rig.watch') return { names: a.names, interval_ms: 1000 };
     if (cmd === 'rig.set') {
       const value = a.value;
@@ -54,7 +50,6 @@ function setup(options: SetupOptions = {}) {
     subscribe,
     connectionState: options.connectionState ?? 'connected',
     enabled: options.enabled ?? true,
-    seed,
   };
 
   const hook = renderHook((props: typeof initial) => useRigControls(props), {
@@ -75,21 +70,20 @@ function setup(options: SetupOptions = {}) {
 }
 
 describe('useRigControls', () => {
-  it('discovers controls by probing, then watches the found union', async () => {
+  it('discovers controls via rig.controls, reads initial values, then watches', async () => {
     const { result, send } = setup();
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.controls.map((c) => c.name)).toEqual(['AF', 'NB']);
+    expect(send).toHaveBeenCalledWith('rig.controls', {});
+    expect(send).toHaveBeenCalledWith('rig.get', { names: ['AF', 'NB'] });
     expect(send).toHaveBeenCalledWith('rig.watch', { names: ['AF', 'NB'] });
-    expect(send).toHaveBeenCalledWith('rig.get', { names: ['AF'] });
-    expect(send).toHaveBeenCalledWith('rig.get', { names: ['NB'] });
-    expect(send).toHaveBeenCalledWith('rig.get', { names: ['MISSING'] });
   });
 
-  it('reports unsupported when no seed control exists on the rig', async () => {
+  it('reports unsupported when rig.controls is unavailable', async () => {
     const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async () => {
-      throw new Error('no such control');
+      throw new Error('not_supported');
     });
     const { result } = setup({ send });
 
@@ -98,6 +92,19 @@ describe('useRigControls', () => {
     expect(result.current.unsupported).toBe(true);
     expect(result.current.controls).toEqual([]);
     expect(send).not.toHaveBeenCalledWith('rig.watch', expect.anything());
+  });
+
+  it('reports unsupported when the rig has no controls', async () => {
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd) => {
+      if (cmd === 'rig.controls') return { controls: [] };
+      return {};
+    });
+    const { result } = setup({ send });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.unsupported).toBe(true);
+    expect(result.current.controls).toEqual([]);
   });
 
   it('does not discover while disconnected', async () => {
@@ -164,12 +171,8 @@ describe('useRigControls', () => {
     send.mockImplementation(async (cmd, args) => {
       const a = args as { name?: string };
       if (cmd === 'rig.set' && a.name === 'AF') throw new Error('AF: the rig did not answer');
-      if (cmd === 'rig.get') {
-        const name = (args as { names?: string[] }).names?.[0];
-        if (name === 'AF') return { levels: { AF: 0.5 } };
-        if (name === 'NB') return { funcs: { NB: true } };
-        throw new Error('no such control');
-      }
+      if (cmd === 'rig.controls') return { controls: CAPABILITIES };
+      if (cmd === 'rig.get') return INITIAL_VALUES;
       return {};
     });
 
@@ -209,19 +212,16 @@ describe('useRigControls', () => {
     fireRigEvent({ levels: { AF: 0.9 } }, true);
 
     const nb = result.current.controls.find((c) => c.name === 'NB');
-    expect(nb).toBeUndefined();
+    expect(nb).toBeDefined();
+    expect(nb?.value).toBeNull();
   });
 
   it('keeps a newer pending value when an earlier set reply lands', async () => {
     let resolveFirst: ((v: RigValues) => void) | undefined;
     const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
       const a = args as { names?: string[]; name?: string; value?: number | boolean };
-      if (cmd === 'rig.get') {
-        const name = a.names?.[0];
-        if (name === 'AF') return { levels: { AF: 0.5 } } satisfies RigValues;
-        if (name === 'NB') return { funcs: { NB: true } } satisfies RigValues;
-        throw new Error('this rig has no such control');
-      }
+      if (cmd === 'rig.controls') return { controls: CAPABILITIES };
+      if (cmd === 'rig.get') return INITIAL_VALUES;
       if (cmd === 'rig.watch') return { names: a.names, interval_ms: 1000 };
       if (cmd === 'rig.set') {
         if (a.name === 'AF' && a.value === 0.6) {

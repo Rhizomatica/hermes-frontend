@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { readStored, writeStored } from '../lib/preferences';
 
 /** Keep the layout on this browser and station. Always read rig values live. */
-export function usePanelPreference(panel: 'rigControls' | 'moreControls') {
+export function usePanelPreference(panel: 'rigControls') {
   const key = `hermes.radio.${panel}.open`;
   const [open, setOpen] = useState(() => readStored(key) === '1');
 

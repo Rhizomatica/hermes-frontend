@@ -12,7 +12,6 @@ function level(name: string, value: number): RigControl {
     range: { float: true, min: 0, max: 1, step: 0.01 },
     settable: true,
     value,
-    core: true,
   };
 }
 

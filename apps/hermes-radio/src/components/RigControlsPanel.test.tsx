@@ -6,14 +6,13 @@ import type { RigControl } from '@/lib/rigControls';
 import type { UseRigControlsResult } from '@/hooks/useRigControls';
 import RigControlsPanel from './RigControlsPanel';
 
-function level(name: string, value: number, core = false): RigControl {
+function level(name: string, value: number): RigControl {
   return {
     name,
     kind: 'level',
     range: { float: true, min: 0, max: 1, step: 0.01 },
     settable: true,
     value,
-    core,
   };
 }
 
@@ -40,10 +39,10 @@ function mount(rig: UseRigControlsResult) {
 describe('RigControlsPanel', () => {
   it('keeps secondary controls and hides the promoted levels', () => {
     mount(rigWith([
-      level('RFPOWER', 0.3, true),
-      level('AF', 0.4, true),
-      level('RF', 0.5, true),
-      level('MICGAIN', 0.2, true),
+      level('RFPOWER', 0.3),
+      level('AF', 0.4),
+      level('RF', 0.5),
+      level('MICGAIN', 0.2),
     ]));
 
     expect(screen.getByText('MICGAIN')).toBeTruthy();
@@ -54,7 +53,7 @@ describe('RigControlsPanel', () => {
   it('renders nothing when only promoted controls are present', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <RigControlsPanel rig={rigWith([level('AF', 0.4, true), level('RF', 0.5, true)])} />
+        <RigControlsPanel rig={rigWith([level('AF', 0.4), level('RF', 0.5)])} />
       </NextIntlClientProvider>,
     );
 

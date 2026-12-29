@@ -17,10 +17,9 @@ const PROMOTED = new Set(['RFPOWER', 'AF', 'RF']);
 
 /**
  * RigControlsPanel — the operating page's secondary rig-control section. Renders
- * the ControlsSheet (core controls first, the rest behind "More controls") for
- * everything except RFPOWER (drive), AF (station volume) and RF (receive gain),
- * which live in the levels strip. Renders nothing when the rig exposes no
- * remaining controls or while idle.
+ * the ControlsSheet for everything except RFPOWER (drive), AF (station volume)
+ * and RF (receive gain), which live in the levels strip. Renders nothing when
+ * the rig exposes no remaining controls or while idle.
  *
  * @example
  * <RigControlsPanel rig={rig} disabled={disabled} />
