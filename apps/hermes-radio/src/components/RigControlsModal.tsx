@@ -27,13 +27,13 @@ interface RigControlsModalProps {
 export default function RigControlsModal({ rig, disabled = false, open, onClose }: RigControlsModalProps) {
   const t = useTranslations('radio');
   const tc = useTranslations('common');
-  const { readRemaining } = rig;
+  const { loading, readRemaining } = rig;
 
   // The bounded watch only covers the first 32 readable controls; read the
   // long tail on demand each time the dialog opens.
   useEffect(() => {
-    if (open) void readRemaining();
-  }, [open, readRemaining]);
+    if (open && !loading) void readRemaining();
+  }, [open, loading, readRemaining]);
 
   return (
     <Modal open={open} title={t('rigControls')} closeLabel={tc('close')} size="lg" onClose={onClose}>

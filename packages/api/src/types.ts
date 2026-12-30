@@ -426,6 +426,8 @@ export type RigControlKind = 'level' | 'func' | 'parm';
  * its kind — functions carry booleans, levels and parameters numbers.
  */
 export interface RigValues {
+  /** Failed watch reads. Drop cached values until a fresh reading arrives. */
+  unavailable?: string[];
   levels?: Record<string, number>;
   funcs?: Record<string, boolean>;
   parms?: Record<string, number>;

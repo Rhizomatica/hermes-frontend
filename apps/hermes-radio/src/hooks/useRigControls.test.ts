@@ -362,6 +362,66 @@ describe('useRigControls', () => {
     expect(vox?.value).toBe(true);
     expect(rf?.value).toBeNull();
     expect(rf?.unavailable).toBe(true);
+    expect(send).toHaveBeenCalledWith('rig.watch', { names: ['AF', 'VOX'] });
+
+    send.mockResolvedValueOnce({ levels: { RF: 0.6 } });
+    await act(async () => result.current.readRemaining());
+    expect(send).toHaveBeenCalledWith('rig.get', { names: ['RF'] });
+    expect(send).toHaveBeenLastCalledWith('rig.watch', { names: ['AF', 'RF', 'VOX'] });
+    expect(result.current.controls[1].value).toBe(0.6);
+    expect(result.current.controls[1].unavailable).toBeFalsy();
+  });
+
+  it('drops failed watch values and accepts recovery at the same value', async () => {
+    const { result, fireRigEvent } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    fireRigEvent({ unavailable: ['AF'], funcs: { NB: false } });
+    expect(result.current.controls[0]).toMatchObject({ unavailable: true, value: null });
+    expect(result.current.controls[1].value).toBe(false);
+    fireRigEvent({ levels: { AF: 0.5 } });
+    expect(result.current.controls[0].value).toBe(0.5);
+    expect(result.current.controls[0].unavailable).toBeFalsy();
+  });
+
+  it('stops CAT retries and watch setup after disconnect', async () => {
+    let reject!: (err: Error) => void;
+    const send = defaultSend();
+    send.mockResolvedValueOnce({ controls: CAPABILITIES });
+    send.mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }));
+    const { result, rerender } = setup({ send });
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    rerender({ connectionState: 'disconnected' });
+    await waitFor(() => expect(result.current.controls).toEqual([]));
+    await act(async () => reject(new Error('closed')));
+    expect(send.mock.calls.map(([cmd]) => cmd)).toEqual(['rig.controls', 'rig.get']);
+  });
+
+  it('ignores a previous session’s late on-demand read after reconnect', async () => {
+    const controls = Array.from({ length: 33 }, (_, i) => ({ ...CAPABILITIES[0], name: 'L' + i }));
+    let finish!: (values: RigValues) => void;
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+      if (cmd === 'rig.controls') return { controls };
+      if (cmd === 'rig.get') {
+        const { names } = args as { names: string[] };
+        return { levels: Object.fromEntries(names.map((name) => [name, 0.9])) };
+      }
+      return {};
+    });
+    const { result, rerender } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    send.mockImplementationOnce(() => new Promise<RigValues>((resolve) => { finish = resolve; }));
+    const pending = result.current.readRemaining();
+    rerender({ connectionState: 'disconnected' });
+    await waitFor(() => expect(result.current.controls).toEqual([]));
+    rerender({ connectionState: 'connected' });
+    await waitFor(() => expect(result.current.controls[0]?.value).toBe(0.9));
+    await act(async () => result.current.readRemaining());
+    expect(result.current.controls[32].value).toBe(0.9);
+    await act(async () => {
+      finish({ levels: { L32: 0.1 } });
+      await pending;
+    });
+    expect(result.current.controls[32].value).toBe(0.9);
   });
 
   it('clears previous-session values on reconnect', async () => {

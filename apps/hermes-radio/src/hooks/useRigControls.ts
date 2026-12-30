@@ -61,7 +61,8 @@ function isRigValues(data: unknown): data is RigValues {
 async function readControls(
   send: (cmd: string, args?: unknown) => Promise<unknown>,
   names: string[],
-): Promise<{ values: RigValues; failed: string[] }> {
+  current: () => boolean,
+): Promise<{ values: RigValues; failed: string[] } | null> {
   const values: RigValues = { levels: {}, funcs: {}, parms: {} };
   const failed: string[] = [];
   const merge = (incoming: unknown) => {
@@ -72,6 +73,7 @@ async function readControls(
   };
 
   for (let i = 0; i < names.length; i += RIG_WATCH_MAX) {
+    if (!current()) return null;
     const chunk = names.slice(i, i + RIG_WATCH_MAX);
     try {
       merge(await send('rig.get', { names: chunk }));
@@ -79,6 +81,7 @@ async function readControls(
       // Isolate the failing names: read one at a time so the working controls
       // in the chunk keep their values.
       for (const name of chunk) {
+        if (!current()) return null;
         try {
           merge(await send('rig.get', { names: [name] }));
         } catch {
@@ -87,7 +90,7 @@ async function readControls(
       }
     }
   }
-  return { values, failed };
+  return current() ? { values, failed } : null;
 }
 
 /**
@@ -122,13 +125,12 @@ export function useRigControls({
   // same tick sees the value.
   const pendingRef = useRef<Record<string, number | boolean>>({});
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  // Bumped whenever the connection session tears down, so an in-flight
-  // `rig.set` reply from a previous session is discarded instead of
-  // resurrecting a stale value after a disconnect or reconnect.
+  // Ignore replies from reads and writes started in a previous session.
   const generation = useRef(0);
   // The discovered capabilities and the names kept under the bounded watch,
   // captured for `readRemaining`.
   const infosRef = useRef<RigControlInfo[] | null>(null);
+  const readId = useRef(0);
   const watchedRef = useRef<Set<string>>(new Set());
 
   const clearPending = useCallback((name: string) => {
@@ -204,7 +206,12 @@ export function useRigControls({
     const remaining = all.filter((name) => !watched.has(name));
     if (remaining.length === 0) return;
 
-    const { values, failed } = await readControls(send, remaining);
+    const session = generation.current;
+    const id = ++readId.current;
+    const current = () => session === generation.current && id === readId.current;
+    const result = await readControls(send, remaining, current);
+    if (!result || !current()) return;
+    const { values, failed } = result;
     setConfirmed((prev) => dropRigNames(mergeRigValues(prev, values), failed));
     setUnavailable((prev) => {
       const next = new Set(prev);
@@ -214,6 +221,21 @@ export function useRigControls({
       }
       return next;
     });
+
+    // A control may have been unreadable in the previous rig mode. Restore
+    // live updates after a successful retry, keeping the original watch cap.
+    const received = namesInRigValues(values);
+    const names = all.slice(0, RIG_WATCH_MAX).filter(
+      (name) => watched.has(name) || received.has(name),
+    );
+    if (names.length > watched.size) {
+      try {
+        await send('rig.watch', { names });
+        if (current()) watchedRef.current = new Set(names);
+      } catch {
+        // Keep retrying these controls on demand.
+      }
+    }
   }, [send]);
 
   const clearError = useCallback(() => setError(null), []);
@@ -249,6 +271,7 @@ export function useRigControls({
     let unsubscribe: (() => void) | null = null;
 
     async function discover() {
+      if (cancelled) return;
       setLoading(true);
       setUnsupported(false);
       setError(null);
@@ -278,33 +301,33 @@ export function useRigControls({
         return;
       }
 
-      const names = readableNames(infos).slice(0, RIG_WATCH_MAX);
+      const initial = readableNames(infos).slice(0, RIG_WATCH_MAX);
+      const result = await readControls(send, initial, () => !cancelled);
+      if (!result || cancelled) return;
+      const { values, failed } = result;
+      setConfirmed(values);
+      setUnavailable(new Set(failed));
+
+      // Older daemons discard the entire watch update if one CAT read fails.
+      // Retry excluded names on demand when the operator opens the dialog.
+      const names = initial.filter((name) => !failed.includes(name));
       infosRef.current = infos;
       watchedRef.current = new Set(names);
-
-      // Initial values in one chunked read (with per-name isolation); the watch
-      // streams changes from here on.
-      if (names.length > 0) {
-        const { values, failed } = await readControls(send, names);
-        if (!cancelled) {
-          setConfirmed((prev) => dropRigNames(mergeRigValues(prev, values), failed));
-          setUnavailable(new Set(failed));
-        }
-      }
-
       setLoading(false);
 
       if (names.length > 0) {
         try {
           await send('rig.watch', { names });
         } catch {
-          // The initial read still serves; watch just won't stream updates.
+          if (cancelled) return;
+          // Retry on demand when the dialog next opens.
+          watchedRef.current = new Set();
         }
       }
       if (cancelled) return;
 
       unsubscribe = subscribe('radio.rig', (event) => {
-        if (!isRigValues(event.data)) return;
+        if (cancelled || !isRigValues(event.data)) return;
         // Always merge. A snapshot is the watch's whole state, but it can
         // arrive empty — the watch's first CAT read is still in flight right
         // after `rig.get` populated the values — so replacing would wipe
@@ -312,14 +335,15 @@ export function useRigControls({
         // them; the control list itself comes from `rig.controls`, so stale
         // value buckets can never resurrect a removed control.
         const data = event.data as RigValues;
-        setConfirmed((prev) => mergeRigValues(prev, data));
-        // A value that arrives over the watch is no longer unavailable.
-        const names = namesInRigValues(data);
-        if (names.size === 0) return;
+        const failed = Array.isArray(data.unavailable) ? data.unavailable : [];
+        setConfirmed((prev) => dropRigNames(mergeRigValues(prev, data), failed));
+        // Watch events are deltas. Only a fresh value clears a failure.
+        const received = namesInRigValues(data);
         setUnavailable((prev) => {
-          if ([...names].every((name) => !prev.has(name))) return prev;
+          if (!failed.length && !prev.size) return prev;
           const next = new Set(prev);
-          names.forEach((name) => next.delete(name));
+          received.forEach((name) => next.delete(name));
+          failed.forEach((name) => next.add(name));
           return next;
         });
       });
@@ -330,6 +354,7 @@ export function useRigControls({
     return () => {
       cancelled = true;
       generation.current += 1;
+      infosRef.current = null;
       unsubscribe?.();
     };
   }, [connectionState, enabled, send, subscribe]);
