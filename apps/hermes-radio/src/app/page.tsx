@@ -122,7 +122,15 @@ export default function RadioPage() {
     onPttRelease: () => ptt.release(),
     pttArmed: canTalk && pttMode === 'hold',
     keyed: ptt.keyed,
-    enabled: controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
+    // The rig-controls modal is a dialog outside the editable-target check, so
+    // gate new tuning/PTT presses while it is open. Escape/keyup release are
+    // handled before this flag, so an in-progress or latched TX stays stoppable.
+    enabled:
+      controls &&
+      !state.tx &&
+      !ale?.call_waiting &&
+      (!ale?.owner || ale.owner === 'none') &&
+      !rigOpen,
   });
 
   const router = useRouter();

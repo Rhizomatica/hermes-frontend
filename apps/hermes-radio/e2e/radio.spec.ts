@@ -244,4 +244,27 @@ test.describe('operating screen', () => {
     const set = (await sentCommands(page)).find((c) => c.cmd === 'rig.set');
     expect(set?.args).toEqual({ name: 'NB', value: true });
   });
+
+  test('rig controls modal swallows operating hotkeys', async ({ page }) => {
+    await setup(page, {
+      controls: {
+        AF: { kind: 'level', value: 0.5 },
+        NB: { kind: 'func', value: false },
+      },
+    }, 'headset');
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    const heading = page.getByRole('heading', { name: 'Rig controls' });
+    await expect(heading).toBeVisible();
+    // Click the non-focusable heading so focus lands on the dialog (not a
+    // button/input); the window hotkeys must still not key or tune the radio.
+    await heading.click();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Space');
+
+    const commands = await sentCommands(page);
+    expect(commands.some((c) => c.cmd === 'radio.set')).toBe(false);
+    expect(commands.some((c) => c.cmd === 'radio.ptt')).toBe(false);
+  });
 });
