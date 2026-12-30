@@ -202,6 +202,31 @@ test.describe('operating screen', () => {
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
   });
 
+  test('isolates failed CAT reads and loads VOX beyond the live watch', async ({ page }) => {
+    const levels = Object.fromEntries(
+      Array.from({ length: 28 }, (_, i) => ['L' + i, { kind: 'level', value: 0.3 }]),
+    );
+    await setup(page, {
+      controls: {
+        AF: { kind: 'level', value: 0.5 },
+        APF: { kind: 'level', value: 0 },
+        IF: { kind: 'level', value: 0 },
+        RF: { kind: 'level', value: 0.9 },
+        ...levels,
+        VOX: { kind: 'func', value: true },
+      },
+      failedReads: ['APF', 'IF'],
+    });
+    await page.goto('/');
+    await expect(page.getByRole('slider', { name: 'RF', exact: true })).toHaveValue('0.9');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    await expect(page.getByRole('switch', { name: 'VOX' })).toBeChecked();
+    const commands = await sentCommands(page);
+    const watched = commands.find((c) => c.cmd === 'rig.watch')?.args.names;
+    expect(watched).toEqual(['AF', 'RF', ...Object.keys(levels)]);
+    expect(commands.some((c) => c.cmd === 'rig.set')).toBe(false);
+  });
+
   test('remembers rig controls across reloads without changing the radio', async ({ page }) => {
     await setup(page, {
       controls: {

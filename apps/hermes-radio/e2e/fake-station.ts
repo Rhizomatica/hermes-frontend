@@ -27,6 +27,8 @@ export interface FakeStationOptions {
   state?: Record<string, unknown>;
   /** Controls the fake rig reports, keyed by Hamlib token name. */
   controls?: Record<string, FakeRigControl>;
+  /** Advertised names that refuse CAT reads in the current mode. */
+  failedReads?: string[];
   /** Reply to `rtc.offer` with `not_supported` (no WebRTC build). */
   noWebRtc?: boolean;
   /** Reply to `radio.ptt` with this error code (e.g. `no_ptt`, `busy`). */
@@ -68,6 +70,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     ...(options.state ?? {}),
   };
   const controls: Record<string, FakeRigControl> = { ...(options.controls ?? {}) };
+  let watched: string[] = [];
   let seq = 1;
 
   const station: FakeStation = {
@@ -193,7 +196,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
             broadcast('radio.state', { ...state }, true);
           } else if (topic === 'radio.rig') {
             this.reply(frame.id, true, {});
-            broadcast('radio.rig', rigValues(), true);
+            broadcast('radio.rig', rigValues(watched), true);
           }
         }
         return;
@@ -241,6 +244,10 @@ export function installFakeStation(options: FakeStationOptions = {}) {
         case 'rig.get': {
           const names = (args.names as string[] | undefined) ?? [];
           for (const name of names) {
+            if (options.failedReads?.includes(name)) {
+              this.replyError(id, 'rig_timeout', name + ': CAT read failed');
+              return;
+            }
             if (!controls[name]) {
               this.replyError(id, 'not_supported', `${name}: this rig has no such control`);
               return;
@@ -263,6 +270,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           return;
         }
         case 'rig.watch': {
+          watched = args.names as string[];
           this.reply(id, true, { names: args.names, interval_ms: args.interval_ms ?? 1000 });
           return;
         }
