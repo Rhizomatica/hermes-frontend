@@ -159,7 +159,12 @@ export function useRigControls({
 
   const set = useCallback(
     (name: string, value: number | boolean) => {
-      if (!enabled) return;
+      const control = model.find((c) => c.name === name);
+      // Only write to a control the daemon reported as settable, only while
+      // connected, and only with a value of the right shape (a function takes
+      // a boolean, a level or parameter a number).
+      if (!enabled || connectionState !== 'connected' || !control?.settable) return;
+      if ((control.kind === 'func') !== (typeof value === 'boolean')) return;
       setError(null);
       pendingRef.current = { ...pendingRef.current, [name]: value };
       setPending(pendingRef.current);
@@ -169,7 +174,7 @@ export function useRigControls({
       const timer = setTimeout(() => void flush(name), SET_COALESCE_MS);
       timersRef.current.set(name, timer);
     },
-    [enabled, flush],
+    [connectionState, enabled, flush, model],
   );
 
   const commit = useCallback(

@@ -191,6 +191,33 @@ describe('useRigControls', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('ignores set for a non-settable control', async () => {
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd) => {
+      if (cmd === 'rig.controls') return { controls: [{ ...CAPABILITIES[1], name: 'TUNER', set: false }] };
+      if (cmd === 'rig.get') return INITIAL_VALUES;
+      if (cmd === 'rig.watch') return {};
+      return {};
+    });
+    const { result } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    act(() => result.current.set('TUNER', true));
+
+    expect(send).not.toHaveBeenCalledWith('rig.set', expect.anything());
+  });
+
+  it('ignores set with a mismatched value type', async () => {
+    const { result, send } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    act(() => {
+      result.current.set('AF', true); // level expects a number
+      result.current.set('NB', 1); // func expects a boolean
+    });
+
+    expect(send).not.toHaveBeenCalledWith('rig.set', expect.anything());
+  });
+
   it('merges partial radio.rig events without dropping other buckets', async () => {
     const { result, fireRigEvent } = setup();
     await waitFor(() => expect(result.current.loading).toBe(false));
