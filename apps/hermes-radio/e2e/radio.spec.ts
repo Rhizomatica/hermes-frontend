@@ -158,6 +158,7 @@ test.describe('operating screen', () => {
     await page.mouse.down();
 
     await expect(page.getByRole('button', { name: /stop tx/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Rig controls/i })).toBeDisabled();
     const ptt = (await sentCommands(page)).find((c) => c.cmd === 'radio.ptt');
     expect(ptt?.args).toEqual({ on: true });
 
