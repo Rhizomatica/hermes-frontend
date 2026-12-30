@@ -3,8 +3,10 @@ import type { RigControlInfo, RigValues } from '@hermes/api';
 import {
   applyRigValues,
   controlsFromCapabilities,
+  dropRigNames,
   formatRigNumber,
   mergeRigValues,
+  namesInRigValues,
   readableNames,
   readRigValue,
 } from './rigControls';
@@ -69,6 +71,35 @@ describe('mergeRigValues', () => {
   });
 });
 
+describe('namesInRigValues', () => {
+  it('collects names from all three buckets', () => {
+    expect(
+      namesInRigValues({ levels: { AF: 0.5 }, funcs: { NB: true }, parms: { ANN: 1 } }),
+    ).toEqual(new Set(['AF', 'NB', 'ANN']));
+  });
+
+  it('returns an empty set for a null payload', () => {
+    expect(namesInRigValues(null)).toEqual(new Set());
+    expect(namesInRigValues(undefined)).toEqual(new Set());
+  });
+});
+
+describe('dropRigNames', () => {
+  it('removes names from every bucket', () => {
+    const values = { levels: { AF: 0.5, RF: 0.3 }, funcs: { NB: true }, parms: { ANN: 1 } };
+    expect(dropRigNames(values, ['AF', 'NB'])).toEqual({
+      levels: { RF: 0.3 },
+      funcs: {},
+      parms: { ANN: 1 },
+    });
+  });
+
+  it('returns the input unchanged when no names are dropped', () => {
+    const values = { levels: { AF: 0.5 } };
+    expect(dropRigNames(values, [])).toBe(values);
+  });
+});
+
 describe('controlsFromCapabilities', () => {
   it('maps a capability to a control with a null value', () => {
     const [control] = controlsFromCapabilities([
@@ -78,9 +109,38 @@ describe('controlsFromCapabilities', () => {
       name: 'AF',
       kind: 'level',
       range: { float: true, min: 0, max: 1, step: 0.01 },
+      choices: null,
       settable: true,
+      conflicting: false,
       value: null,
     });
+  });
+
+  it('carries a fixed-choice control\'s choices through', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'AGC', kind: 'level', type: 'int', min: 0, max: 5, step: 1, choices: [0, 2, 3, 5] }),
+    ]);
+    expect(control.choices).toEqual([0, 2, 3, 5]);
+  });
+
+  it('disables a name reported under more than one kind', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NR', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+    ]);
+    const level = controls.find((c) => c.kind === 'level');
+    const func = controls.find((c) => c.kind === 'func');
+    expect(level?.conflicting).toBe(true);
+    expect(level?.settable).toBe(false);
+    expect(func?.conflicting).toBe(true);
+    expect(func?.settable).toBe(false);
+  });
+
+  it('leaves a discrete control read-only while the daemon withholds its choices', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'AGC', kind: 'level', type: 'int', min: 0, max: 5, step: 1 }),
+    ]);
+    expect(control.settable).toBe(false);
   });
 
   it('gives a function no range and carries its settability', () => {
@@ -134,6 +194,14 @@ describe('readableNames', () => {
     ];
     expect(readableNames(infos)).toEqual(['AF', 'RF']);
   });
+
+  it('deduplicates a name reported under more than one kind', () => {
+    const infos = [
+      info({ name: 'NR', kind: 'level', get: true }),
+      info({ name: 'NR', kind: 'func', type: 'bool', get: true }),
+    ];
+    expect(readableNames(infos)).toEqual(['NR']);
+  });
 });
 
 describe('applyRigValues', () => {
@@ -152,6 +220,15 @@ describe('applyRigValues', () => {
     const applied = applyRigValues(controls, null);
     expect(applied).toEqual(controls);
     expect(applied).not.toBe(controls);
+  });
+
+  it('leaves conflicting (multi-kind) names untouched', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NR', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+    ]);
+    const applied = applyRigValues(controls, { levels: { NR: 0.6 }, funcs: { NR: true } });
+    expect(applied.every((c) => c.value === null)).toBe(true);
   });
 });
 

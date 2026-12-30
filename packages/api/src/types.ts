@@ -471,6 +471,9 @@ export interface RigControlInfo {
   max: number | null;
   /** Step within the range; 0 means any value in it. */
   step: number | null;
+  /** Valid discrete values. When present the control is a fixed-choice
+   * selector rather than a free-range slider/stepper. */
+  choices?: number[] | null;
 }
 
 /** Reply data of `rig.controls`: every control the rig has, by name. */
