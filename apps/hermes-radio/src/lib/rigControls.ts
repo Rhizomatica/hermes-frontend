@@ -175,6 +175,13 @@ export function dropRigNames(values: RigValues | null, names: readonly string[])
   return { levels: filter(values.levels), funcs: filter(values.funcs), parms: filter(values.parms) };
 }
 
+/** Clamp a value into the control's advertised range. */
+export function clampToRange(value: number, range: RigControl['range']): number {
+  if (range && range.min != null && value < range.min) return range.min;
+  if (range && range.max != null && value > range.max) return range.max;
+  return value;
+}
+
 /**
  * Format a level/parameter value for display: floats keep up to two decimals
  * (trailing zeros trimmed), integers are rounded. Returns an em dash for a

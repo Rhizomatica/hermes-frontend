@@ -48,28 +48,23 @@ export default function LevelsStrip({
       {power != null && (
         <DriveControl power={power} disabled={disabled} onSet={onSetPower} />
       )}
-      {af && (
-        <div className="flex min-w-44 flex-1 flex-col justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2">
-          <span className="text-sm font-bold">{t('rigAF')}</span>
-          <LevelControl
-            control={af}
-            disabled={disabled}
-            onSet={(value) => onSetLevel('AF', value)}
-            onCommit={() => onCommitLevel('AF')}
-          />
+      {[af, rf].map((control) => control && (
+        <div key={control.name} className="flex min-w-44 flex-1 flex-col justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2">
+          <span className="text-sm font-bold">{t(control.name === 'AF' ? 'rigAF' : 'rigRF')}</span>
+          {control.unavailable || control.value === null ? (
+            <span className="text-sm text-muted-foreground">
+              {control.unavailable ? t('rigUnavailable') : '—'}
+            </span>
+          ) : (
+            <LevelControl
+              control={control}
+              disabled={disabled}
+              onSet={(value) => onSetLevel(control.name, value)}
+              onCommit={() => onCommitLevel(control.name)}
+            />
+          )}
         </div>
-      )}
-      {rf && (
-        <div className="flex min-w-44 flex-1 flex-col justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2">
-          <span className="text-sm font-bold">{t('rigRF')}</span>
-          <LevelControl
-            control={rf}
-            disabled={disabled}
-            onSet={(value) => onSetLevel('RF', value)}
-            onCommit={() => onCommitLevel('RF')}
-          />
-        </div>
-      )}
+      ))}
       <BrowserVolume volume={browserVolume} disabled={disabled} onChange={onSetBrowserVolume} />
     </section>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import { formatRigNumber, type RigControl } from '@/lib/rigControls';
+import { clampToRange, formatRigNumber, type RigControl } from '@/lib/rigControls';
 
 export interface LevelControlProps {
   control: RigControl;
@@ -10,13 +10,6 @@ export interface LevelControlProps {
   onSet: (value: number) => void;
   /** Flush a pending value (slider release / stepper press). */
   onCommit: () => void;
-}
-
-/** Clamp a value into the control's advertised range. */
-function clampToRange(value: number, range: RigControl['range']): number {
-  if (range && range.min != null && value < range.min) return range.min;
-  if (range && range.max != null && value > range.max) return range.max;
-  return value;
 }
 
 /**

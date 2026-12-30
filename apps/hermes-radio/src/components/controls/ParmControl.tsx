@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import { formatRigNumber, type RigControl } from '@/lib/rigControls';
+import { clampToRange, formatRigNumber, type RigControl } from '@/lib/rigControls';
 
 export interface ParmControlProps {
   control: RigControl;
@@ -33,7 +33,7 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
         aria-label={`${control.name} −`}
         disabled={!interactive || atMin}
         onClick={() => {
-          onSet((value ?? 0) - step);
+          onSet(clampToRange((value ?? 0) - step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"
@@ -49,7 +49,7 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
         aria-label={`${control.name} +`}
         disabled={!interactive || atMax}
         onClick={() => {
-          onSet((value ?? 0) + step);
+          onSet(clampToRange((value ?? 0) + step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../messages/en.json';
@@ -50,6 +50,23 @@ describe('RigControlsPanel', () => {
     expect(screen.queryByText('AF · Radio speaker / headphones')).toBeNull();
     expect(screen.queryByText('RF · Receive gain')).toBeNull();
   });
+
+  it.each([[95, '+', 100], [5, '−', 0]] as const)(
+    'clamps a parameter step from %i at the advertised limit',
+    (value, button, expected) => {
+      const rig = rigWith([{
+        name: 'BACKLIGHT',
+        kind: 'parm',
+        range: { float: false, min: 0, max: 100, step: 10 },
+        settable: true,
+        value,
+      }]);
+      mount(rig);
+      fireEvent.click(screen.getByRole('button', { name: 'BACKLIGHT ' + button }));
+      expect(rig.set).toHaveBeenCalledWith('BACKLIGHT', expected);
+      expect(rig.commit).toHaveBeenCalledWith('BACKLIGHT');
+    },
+  );
 
   it('renders nothing when only promoted controls are present', () => {
     const { container } = render(
