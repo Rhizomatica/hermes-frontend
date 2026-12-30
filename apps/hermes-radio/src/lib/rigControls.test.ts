@@ -230,6 +230,25 @@ describe('applyRigValues', () => {
     const applied = applyRigValues(controls, { levels: { NR: 0.6 }, funcs: { NR: true } });
     expect(applied.every((c) => c.value === null)).toBe(true);
   });
+
+  it('ignores a value reported under the wrong kind', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NB', kind: 'func', type: 'bool' }),
+    ]);
+    // The daemon put the func's name in the levels bucket.
+    const applied = applyRigValues(controls, { levels: { NB: 1 } });
+    expect(applied.find((c) => c.name === 'NB')?.value).toBeNull();
+  });
+
+  it('ignores a value of the wrong type', () => {
+    const funcs = controlsFromCapabilities([info({ name: 'NB', kind: 'func', type: 'bool' })]);
+    const badFunc = applyRigValues(funcs, { funcs: { NB: 1 as unknown as boolean } });
+    expect(badFunc.find((c) => c.name === 'NB')?.value).toBeNull();
+
+    const levels = controlsFromCapabilities([info({ name: 'AF', kind: 'level', type: 'float' })]);
+    const badLevel = applyRigValues(levels, { levels: { AF: true as unknown as number } });
+    expect(badLevel.find((c) => c.name === 'AF')?.value).toBeNull();
+  });
 });
 
 describe('formatRigNumber', () => {

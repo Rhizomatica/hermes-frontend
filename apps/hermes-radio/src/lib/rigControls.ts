@@ -110,7 +110,13 @@ export function applyRigValues(controls: readonly RigControl[], values: RigValue
   return controls.map((control) => {
     if (control.conflicting) return control;
     const read = readRigValue(values, control.name);
-    return read ? { ...control, value: read.value } : control;
+    // A value must match the control's kind and type. A name the daemon
+    // reports under the wrong bucket (or with the wrong shape) is ignored
+    // rather than applied, so it cannot corrupt the control's value.
+    const applies =
+      read?.kind === control.kind &&
+      (control.kind === 'func' ? typeof read.value === 'boolean' : Number.isFinite(read.value));
+    return applies ? { ...control, value: read.value } : control;
   });
 }
 
