@@ -122,6 +122,10 @@ export function useRigControls({
   // same tick sees the value.
   const pendingRef = useRef<Record<string, number | boolean>>({});
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // Bumped whenever the connection session tears down, so an in-flight
+  // `rig.set` reply from a previous session is discarded instead of
+  // resurrecting a stale value after a disconnect or reconnect.
+  const generation = useRef(0);
   // The discovered capabilities and the names kept under the bounded watch,
   // captured for `readRemaining`.
   const infosRef = useRef<RigControlInfo[] | null>(null);
@@ -137,16 +141,19 @@ export function useRigControls({
   const flush = useCallback(
     async (name: string) => {
       timersRef.current.delete(name);
+      const session = generation.current;
       const value = pendingRef.current[name];
       if (value === undefined) return;
       try {
         const reply = (await send('rig.set', { name, value })) as RigValues;
+        if (session !== generation.current) return;
         setConfirmed((prev) => mergeRigValues(prev, reply));
         // Only clear the optimistic override if no newer value was queued while
         // this `rig.set` was in flight; otherwise the newer value still needs
         // to be flushed by its own timer/commit.
         if (pendingRef.current[name] === value) clearPending(name);
       } catch (e) {
+        if (session !== generation.current) return;
         const err = e as { code?: string; message?: string };
         if (pendingRef.current[name] === value) {
           clearPending(name);
@@ -322,6 +329,7 @@ export function useRigControls({
 
     return () => {
       cancelled = true;
+      generation.current += 1;
       unsubscribe?.();
     };
   }, [connectionState, enabled, send, subscribe]);

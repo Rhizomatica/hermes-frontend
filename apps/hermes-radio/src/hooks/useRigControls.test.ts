@@ -373,4 +373,42 @@ describe('useRigControls', () => {
 
     await waitFor(() => expect(result.current.controls).toEqual([]));
   });
+
+  it('discards an in-flight rig.set reply that lands after a reconnect', async () => {
+    let resolveSet: ((v: RigValues) => void) | undefined;
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+      const a = args as { names?: string[]; name?: string; value?: number | boolean };
+      if (cmd === 'rig.controls') return { controls: CAPABILITIES };
+      if (cmd === 'rig.get') return INITIAL_VALUES;
+      if (cmd === 'rig.watch') return { names: a.names, interval_ms: 1000 };
+      if (cmd === 'rig.set') {
+        return new Promise<RigValues>((resolve) => {
+          resolveSet = resolve;
+        });
+      }
+      return {};
+    });
+    const { result, rerender } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // A write goes in flight and does not resolve until after the reconnect.
+    act(() => {
+      result.current.set('AF', 0.8);
+      result.current.commit('AF');
+    });
+
+    // Drop and restore the connection; the new session re-reads AF = 0.5.
+    rerender({ connectionState: 'disconnected' });
+    rerender({ connectionState: 'connected' });
+    await waitFor(() =>
+      expect(result.current.controls.find((c) => c.name === 'AF')?.value).toBe(0.5),
+    );
+
+    // The stale reply lands; it must not overwrite the fresh read.
+    await act(async () => {
+      resolveSet?.({ levels: { AF: 0.8 } });
+    });
+
+    expect(result.current.controls.find((c) => c.name === 'AF')?.value).toBe(0.5);
+  });
 });
