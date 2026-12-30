@@ -6,7 +6,9 @@ import type { WebSocketState, WsTopicEvent } from '@hermes/shared-auth';
 import {
   applyRigValues,
   controlsFromCapabilities,
+  dropRigNames,
   mergeRigValues,
+  namesInRigValues,
   readableNames,
   type RigControl,
 } from '@/lib/rigControls';
@@ -37,6 +39,12 @@ export interface UseRigControlsResult {
   set: (name: string, value: number | boolean) => void;
   /** Flush a pending value now (slider release). */
   commit: (name: string) => void;
+  /**
+   * Read the readable controls not covered by the bounded watch, in batches.
+   * The rig-controls modal calls this when it opens so the long tail of
+   * controls (beyond the first {@link RIG_WATCH_MAX}) shows real values.
+   */
+  readRemaining: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -45,15 +53,55 @@ function isRigValues(data: unknown): data is RigValues {
 }
 
 /**
+ * Read `names` with `rig.get`, chunked at {@link RIG_WATCH_MAX}. A failing
+ * chunk is retried one control at a time so a single broken CAT read cannot
+ * blank every working control; the names that still fail are returned so the
+ * caller can mark them unavailable.
+ */
+async function readControls(
+  send: (cmd: string, args?: unknown) => Promise<unknown>,
+  names: string[],
+): Promise<{ values: RigValues; failed: string[] }> {
+  const values: RigValues = { levels: {}, funcs: {}, parms: {} };
+  const failed: string[] = [];
+  const merge = (incoming: unknown) => {
+    if (!isRigValues(incoming)) return;
+    if (incoming.levels) values.levels = { ...values.levels, ...incoming.levels };
+    if (incoming.funcs) values.funcs = { ...values.funcs, ...incoming.funcs };
+    if (incoming.parms) values.parms = { ...values.parms, ...incoming.parms };
+  };
+
+  for (let i = 0; i < names.length; i += RIG_WATCH_MAX) {
+    const chunk = names.slice(i, i + RIG_WATCH_MAX);
+    try {
+      merge(await send('rig.get', { names: chunk }));
+    } catch {
+      // Isolate the failing names: read one at a time so the working controls
+      // in the chunk keep their values.
+      for (const name of chunk) {
+        try {
+          merge(await send('rig.get', { names: [name] }));
+        } catch {
+          failed.push(name);
+        }
+      }
+    }
+  }
+  return { values, failed };
+}
+
+/**
  * useRigControls — discovers the rig's controls from `rig.controls`, reads
  * their initial values, then watches and sets them.
  *
  * Discovery is capability-driven: `rig.controls` returns every control the
- * rig has (name, kind, type, get/set, range). The readable names are then
- * read once with `rig.get` and streamed via `rig.watch` over `radio.rig`.
- * `set` is optimistic and coalesced to ≤ 10 `rig.set`s per second, with a
- * final value flushed on `commit`; a failed set reverts to the confirmed
- * value.
+ * rig has (name, kind, type, get/set, range). The first {@link RIG_WATCH_MAX}
+ * readable names are read once with `rig.get` and streamed via `rig.watch`
+ * over `radio.rig`; the remainder are read on demand via {@link readRemaining}
+ * (triggered by the modal) so the live poll stays bounded. Reads are chunked
+ * with per-name fallback so one failing CAT read is isolated. `set` is
+ * optimistic and coalesced to ≤ 10 `rig.set`s per second, with a final value
+ * flushed on `commit`; a failed set reverts to the confirmed value.
  */
 export function useRigControls({
   send,
@@ -64,6 +112,7 @@ export function useRigControls({
   const [model, setModel] = useState<RigControl[]>([]);
   const [confirmed, setConfirmed] = useState<RigValues | null>(null);
   const [pending, setPending] = useState<Record<string, number | boolean>>({});
+  const [unavailable, setUnavailable] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [unsupported, setUnsupported] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +122,10 @@ export function useRigControls({
   // same tick sees the value.
   const pendingRef = useRef<Record<string, number | boolean>>({});
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // The discovered capabilities and the names kept under the bounded watch,
+  // captured for `readRemaining`.
+  const infosRef = useRef<RigControlInfo[] | null>(null);
+  const watchedRef = useRef<Set<string>>(new Set());
 
   const clearPending = useCallback((name: string) => {
     const next = { ...pendingRef.current };
@@ -131,6 +184,26 @@ export function useRigControls({
     [flush],
   );
 
+  const readRemaining = useCallback(async () => {
+    const infos = infosRef.current;
+    if (!infos) return;
+    const all = readableNames(infos);
+    const watched = watchedRef.current;
+    const remaining = all.filter((name) => !watched.has(name));
+    if (remaining.length === 0) return;
+
+    const { values, failed } = await readControls(send, remaining);
+    setConfirmed((prev) => dropRigNames(mergeRigValues(prev, values), failed));
+    setUnavailable((prev) => {
+      const next = new Set(prev);
+      for (const name of failed) next.add(name);
+      for (const name of remaining) {
+        if (!failed.includes(name)) next.delete(name);
+      }
+      return next;
+    });
+  }, [send]);
+
   const clearError = useCallback(() => setError(null), []);
 
   // Discover the controls from `rig.controls`, read initial values, start the
@@ -139,7 +212,24 @@ export function useRigControls({
   // `setState` on mount.
   useEffect(() => {
     if (connectionState !== 'connected' || !enabled) {
-      queueMicrotask(() => setLoading(false));
+      // Drop the previous session's values so a reconnect cannot make old
+      // readings look current before the next discovery completes. Ref
+      // mutations happen synchronously; the state resets are deferred (like
+      // `discover` below) to avoid cascading renders from the effect body.
+      pendingRef.current = {};
+      timersRef.current.forEach((timer) => clearTimeout(timer));
+      timersRef.current.clear();
+      infosRef.current = null;
+      watchedRef.current = new Set();
+      queueMicrotask(() => {
+        setLoading(false);
+        setModel([]);
+        setConfirmed(null);
+        setUnavailable(new Set());
+        setUnsupported(false);
+        setError(null);
+        setPending({});
+      });
       return;
     }
 
@@ -177,14 +267,16 @@ export function useRigControls({
       }
 
       const names = readableNames(infos).slice(0, RIG_WATCH_MAX);
+      infosRef.current = infos;
+      watchedRef.current = new Set(names);
 
-      // Initial values in one read; the watch streams changes from here on.
+      // Initial values in one chunked read (with per-name isolation); the watch
+      // streams changes from here on.
       if (names.length > 0) {
-        try {
-          const values = (await send('rig.get', { names })) as RigValues;
-          if (!cancelled) setConfirmed(values);
-        } catch {
-          // Values still arrive via radio.rig once the watch is running.
+        const { values, failed } = await readControls(send, names);
+        if (!cancelled) {
+          setConfirmed((prev) => dropRigNames(mergeRigValues(prev, values), failed));
+          setUnavailable(new Set(failed));
         }
       }
 
@@ -207,7 +299,17 @@ export function useRigControls({
         // them. Merging keeps the known values and later diff events update
         // them; the control list itself comes from `rig.controls`, so stale
         // value buckets can never resurrect a removed control.
-        setConfirmed((prev) => mergeRigValues(prev, event.data as RigValues));
+        const data = event.data as RigValues;
+        setConfirmed((prev) => mergeRigValues(prev, data));
+        // A value that arrives over the watch is no longer unavailable.
+        const names = namesInRigValues(data);
+        if (names.size === 0) return;
+        setUnavailable((prev) => {
+          if ([...names].every((name) => !prev.has(name))) return prev;
+          const next = new Set(prev);
+          names.forEach((name) => next.delete(name));
+          return next;
+        });
       });
     }
 
@@ -229,12 +331,14 @@ export function useRigControls({
   }, []);
 
   const controls = useMemo(() => {
-    return applyRigValues(model, confirmed).map((control) =>
-      pending[control.name] !== undefined
-        ? { ...control, value: pending[control.name] }
-        : control,
-    );
-  }, [model, confirmed, pending]);
+    return applyRigValues(model, confirmed).map((control) => {
+      const next =
+        pending[control.name] !== undefined
+          ? { ...control, value: pending[control.name] }
+          : control;
+      return unavailable.has(control.name) ? { ...next, unavailable: true } : next;
+    });
+  }, [model, confirmed, pending, unavailable]);
 
-  return { controls, loading, unsupported, error, set, commit, clearError };
+  return { controls, loading, unsupported, error, set, commit, readRemaining, clearError };
 }

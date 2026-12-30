@@ -122,6 +122,7 @@
     "rigParms": "Parameters",
     "rigOn": "On",
     "rigOff": "Off",
+    "rigUnavailable": "Unavailable",
     "spectrum": "Spectrum"
   },
   "common": {

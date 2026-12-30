@@ -8,14 +8,23 @@ export interface LevelControlProps {
   label?: string;
   disabled?: boolean;
   onSet: (value: number) => void;
-  /** Flush a pending value (slider release). */
+  /** Flush a pending value (slider release / stepper press). */
   onCommit: () => void;
 }
 
+/** Clamp a value into the control's advertised range. */
+function clampToRange(value: number, range: RigControl['range']): number {
+  if (range && range.min != null && value < range.min) return range.min;
+  if (range && range.max != null && value > range.max) return range.max;
+  return value;
+}
+
 /**
- * LevelControl — a continuous float as a slider, or an integer as a stepper.
- * The slider only flushes `rig.set` on release (`onCommit`); a stepper commits
- * immediately on each press.
+ * LevelControl — a continuous float as a slider, an integer as a stepper, or a
+ * fixed-choice selector when the control reports `choices`. The slider only
+ * flushes `rig.set` on release (`onCommit`); a stepper or selector commits
+ * immediately on each press. Stepper buttons are disabled at the advertised
+ * limits so a press cannot send an out-of-range value.
  *
  * @example
  * <LevelControl control={control} onSet={(v) => onSet(name, v)} onCommit={() => onCommit(name)} />
@@ -24,6 +33,28 @@ export default function LevelControl({ control, label = control.name, disabled =
   const value = typeof control.value === 'number' ? control.value : null;
   const range = control.range;
   const interactive = !disabled && control.settable;
+
+  if (control.choices && control.choices.length > 0) {
+    return (
+      <select
+        value={value ?? ''}
+        disabled={!interactive}
+        onChange={(event) => {
+          onSet(Number(event.target.value));
+          onCommit();
+        }}
+        aria-label={label}
+        className="h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground disabled:opacity-40"
+      >
+        {value === null && <option value="">—</option>}
+        {control.choices.map((choice) => (
+          <option key={choice} value={choice}>
+            {formatRigNumber(choice, range)}
+          </option>
+        ))}
+      </select>
+    );
+  }
 
   if (range?.float) {
     return (
@@ -49,14 +80,16 @@ export default function LevelControl({ control, label = control.name, disabled =
   }
 
   const step = range?.step ?? 1;
+  const atMin = value !== null && range?.min != null && value <= range.min;
+  const atMax = value !== null && range?.max != null && value >= range.max;
   return (
     <div className="flex items-center gap-1.5">
       <button
         type="button"
         aria-label={`${label} −`}
-        disabled={!interactive}
+        disabled={!interactive || atMin}
         onClick={() => {
-          onSet((value ?? 0) - step);
+          onSet(clampToRange((value ?? 0) - step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"
@@ -70,9 +103,9 @@ export default function LevelControl({ control, label = control.name, disabled =
       <button
         type="button"
         aria-label={`${label} +`}
-        disabled={!interactive}
+        disabled={!interactive || atMax}
         onClick={() => {
-          onSet((value ?? 0) + step);
+          onSet(clampToRange((value ?? 0) + step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"

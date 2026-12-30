@@ -23,13 +23,15 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
   const range = control.range;
   const step = range?.step ?? 1;
   const interactive = !disabled && control.settable;
+  const atMin = value !== null && range?.min != null && value <= range.min;
+  const atMax = value !== null && range?.max != null && value >= range.max;
 
   return (
     <div className="flex items-center gap-1.5">
       <button
         type="button"
         aria-label={`${control.name} −`}
-        disabled={!interactive}
+        disabled={!interactive || atMin}
         onClick={() => {
           onSet((value ?? 0) - step);
           onCommit();
@@ -45,7 +47,7 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
       <button
         type="button"
         aria-label={`${control.name} +`}
-        disabled={!interactive}
+        disabled={!interactive || atMax}
         onClick={() => {
           onSet((value ?? 0) + step);
           onCommit();

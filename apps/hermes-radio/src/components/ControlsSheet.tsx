@@ -48,8 +48,49 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
   }
 
   function valueOf(control: RigControl) {
-    if (control.kind === 'func') return control.value === true ? t('rigOn') : t('rigOff');
+    if (control.kind === 'func') {
+      if (control.value === null) return '—';
+      return control.value === true ? t('rigOn') : t('rigOff');
+    }
     return formatRigNumber(control.value, control.range);
+  }
+
+  /**
+   * The value/editor for one control. A control whose value has not arrived yet
+   * (or whose read failed) renders as an unavailable placeholder rather than a
+   * misleading "Off" / minimum, and becomes interactive once a value is known.
+   */
+  function renderValue(control: RigControl) {
+    if (control.unavailable) {
+      return <span className="font-mono text-sm text-muted-foreground">{t('rigUnavailable')}</span>;
+    }
+    if (control.value === null) {
+      return <span className="font-mono text-sm tabular-nums text-muted-foreground">—</span>;
+    }
+    if (!control.settable) {
+      return <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>;
+    }
+    if (control.kind === 'func') {
+      return <FuncControl control={control} disabled={disabled} onSet={(value) => onSet(control.name, value)} />;
+    }
+    if (control.kind === 'parm') {
+      return (
+        <ParmControl
+          control={control}
+          disabled={disabled}
+          onSet={(value) => onSet(control.name, value)}
+          onCommit={() => onCommit(control.name)}
+        />
+      );
+    }
+    return (
+      <LevelControl
+        control={control}
+        disabled={disabled}
+        onSet={(value) => onSet(control.name, value)}
+        onCommit={() => onCommit(control.name)}
+      />
+    );
   }
 
   return (
@@ -61,16 +102,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
             {levels.map((control) => (
               <div key={control.name} className="rounded-xl border border-border bg-card p-4">
                 <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
-                  <LevelControl
-                    control={control}
-                    disabled={disabled}
-                    onSet={(value) => onSet(control.name, value)}
-                    onCommit={() => onCommit(control.name)}
-                  />
-                ) : (
-                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
-                )}
+                {renderValue(control)}
               </div>
             ))}
           </div>
@@ -87,11 +119,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
                 className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
               >
                 <span className="text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
-                  <FuncControl control={control} disabled={disabled} onSet={(value) => onSet(control.name, value)} />
-                ) : (
-                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
-                )}
+                {renderValue(control)}
               </li>
             ))}
           </ul>
@@ -105,16 +133,7 @@ export default function ControlsSheet({ controls, disabled = false, onSet, onCom
             {parms.map((control) => (
               <div key={control.name} className="rounded-xl border border-border bg-card p-4">
                 <span className="mb-3 block text-sm font-semibold text-foreground">{nameOf(control.name)}</span>
-                {control.settable ? (
-                  <ParmControl
-                    control={control}
-                    disabled={disabled}
-                    onSet={(value) => onSet(control.name, value)}
-                    onCommit={() => onCommit(control.name)}
-                  />
-                ) : (
-                  <span className="font-mono text-sm tabular-nums text-muted-foreground">{valueOf(control)}</span>
-                )}
+                {renderValue(control)}
               </div>
             ))}
           </div>

@@ -262,4 +262,88 @@ describe('useRigControls', () => {
     });
     expect(send).toHaveBeenCalledWith('rig.set', { name: 'AF', value: 0.7 });
   });
+
+  it('reads only the first 32 controls on discovery and the rest on demand', async () => {
+    const capabilities: RigControlInfo[] = Array.from({ length: 35 }, (_, i) => ({
+      name: `L${i}`,
+      kind: 'level',
+      type: 'float',
+      get: true,
+      set: true,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    }));
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+      const a = args as { names?: string[] };
+      if (cmd === 'rig.controls') return { controls: capabilities };
+      if (cmd === 'rig.get') {
+        const values: Record<string, number> = {};
+        for (const name of a.names ?? []) values[name] = 0.5;
+        return { levels: values };
+      }
+      if (cmd === 'rig.watch') return { names: a.names, interval_ms: 1000 };
+      return {};
+    });
+    const { result } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // The bounded watch covers only the first 32; the tail is still unknown.
+    const getCalls = send.mock.calls.filter(([c]) => c === 'rig.get');
+    expect(getCalls).toHaveLength(1);
+    expect((getCalls[0][1] as { names: string[] }).names).toHaveLength(32);
+    expect(result.current.controls.find((c) => c.name === 'L33')?.value).toBeNull();
+
+    await act(async () => {
+      await result.current.readRemaining();
+    });
+
+    const callsAfter = send.mock.calls.filter(([c]) => c === 'rig.get');
+    expect(callsAfter).toHaveLength(2);
+    expect((callsAfter[1][1] as { names: string[] }).names).toEqual(['L32', 'L33', 'L34']);
+    expect(result.current.controls.find((c) => c.name === 'L33')?.value).toBe(0.5);
+  });
+
+  it('isolates a failing CAT read so working controls keep their values', async () => {
+    const capabilities: RigControlInfo[] = [
+      { name: 'AF', kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01 },
+      { name: 'RF', kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01 },
+      { name: 'VOX', kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null },
+    ];
+    const send = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (cmd, args) => {
+      const a = args as { names?: string[] };
+      if (cmd === 'rig.controls') return { controls: capabilities };
+      if (cmd === 'rig.get') {
+        if ((a.names ?? []).includes('RF')) throw new Error('RF: read error');
+        const values: RigValues = { levels: {}, funcs: {} };
+        for (const name of a.names ?? []) {
+          if (name === 'VOX') values.funcs![name] = true;
+          else values.levels![name] = 0.5;
+        }
+        return values;
+      }
+      if (cmd === 'rig.watch') return { names: a.names };
+      return {};
+    });
+    const { result } = setup({ send });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const af = result.current.controls.find((c) => c.name === 'AF');
+    const vox = result.current.controls.find((c) => c.name === 'VOX');
+    const rf = result.current.controls.find((c) => c.name === 'RF');
+    expect(af?.value).toBe(0.5);
+    expect(vox?.value).toBe(true);
+    expect(rf?.value).toBeNull();
+    expect(rf?.unavailable).toBe(true);
+  });
+
+  it('clears previous-session values on reconnect', async () => {
+    const { result, rerender } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.controls.find((c) => c.name === 'AF')?.value).toBe(0.5);
+
+    rerender({ connectionState: 'disconnected' });
+
+    await waitFor(() => expect(result.current.controls).toEqual([]));
+  });
 });

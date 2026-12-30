@@ -24,6 +24,7 @@ function rigWith(controls: RigControl[]): UseRigControlsResult {
     error: null,
     set: vi.fn(),
     commit: vi.fn(),
+    readRemaining: vi.fn(),
     clearError: vi.fn(),
   };
 }
