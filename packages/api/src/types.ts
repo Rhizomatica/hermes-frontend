@@ -335,6 +335,9 @@ export interface RadioState {
   ref_w?: number | null;
   s_meter_db?: number | null;
   protection?: boolean;
+  /** Advisory flags persist through RX and clear on the next key-up. */
+  power_alert?: boolean;
+  meter_alert?: boolean;
   digital_voice?: boolean;
   noise_reduction?: boolean;
   backend: 'sbitx' | 'hamlib' | 'none';

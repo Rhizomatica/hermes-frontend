@@ -166,6 +166,38 @@ test.describe('operating screen', () => {
     await expect(page.getByRole('button', { name: /hold to talk/i })).toBeVisible();
   });
 
+  test('TX warnings stay visible after release and never unkey the operator', async ({ page }) => {
+    await setup(page, {}, 'headset');
+    await page.goto('/');
+    const hold = page.getByRole('button', { name: /hold to talk/i });
+    await expect(hold).toBeEnabled();
+    await hold.hover();
+    await page.mouse.down();
+    await expect(page.getByRole('button', { name: /stop tx/i })).toBeVisible();
+
+    const update = (patch: Record<string, boolean>) => page.evaluate((data) => {
+      // @ts-expect-error — test-only global bridge
+      window.__fakeStation.setState(data);
+    }, patch);
+    await update({ power_alert: true });
+    await expect(page.getByText(/TX active · Power limit exceeded/)).toBeVisible();
+    await update({ meter_alert: true });
+    await expect(page.getByText(/Power or SWR readings failed/)).toBeVisible();
+    const ptt = async () => (await sentCommands(page)).filter(c => c.cmd === 'radio.ptt').map(c => c.args.on);
+    expect(await ptt()).toEqual([true]);
+
+    await page.mouse.up();
+    await expect(page.getByText(/Last TX · Power limit exceeded/)).toBeVisible();
+    expect(await ptt()).toEqual([true, false]);
+    await expect(hold).toBeEnabled();
+
+    await update({ tx: true, meter_alert: false, power_alert: false });
+    await expect(page.getByText(/Power limit exceeded/)).toHaveCount(0);
+    await update({ tx: false, protection: true });
+    await expect(page.getByText(/High-SWR protection is active/)).toBeVisible();
+    await expect(hold).toBeDisabled();
+  });
+
   test('PTT refusal clears without another press', async ({ page }) => {
     await setup(page, { pttError: 'no_ptt' }, 'headset');
     await page.goto('/');

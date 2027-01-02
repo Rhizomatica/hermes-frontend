@@ -16,6 +16,7 @@ import { useAudioPreference } from '@/hooks/useAudioPreference';
 import { useRadioAudio } from '@/hooks/useRadioAudio';
 import { useRigControls } from '@/hooks/useRigControls';
 import { useStationSession } from '@/hooks/useStationSession';
+import TxAlerts from '@/components/TxAlerts';
 import StatusStrip from '@/components/StatusStrip';
 import Spectrum from '@/components/Spectrum';
 import VoiceSelector from '@/components/VoiceSelector';
@@ -260,6 +261,7 @@ export default function RadioPage() {
 
         <div className="radio-footer min-w-0">
           <div className="space-y-1">
+            {state && <TxAlerts state={state} />}
             {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
               TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
               {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}

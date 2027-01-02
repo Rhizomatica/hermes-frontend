@@ -44,6 +44,7 @@ interface FakeStation {
   sockets: FakeSocket[];
   commands: Array<{ cmd: string; args: Record<string, unknown> }>;
   closeAll: () => void;
+  setState: (patch: Record<string, unknown>) => void;
   setRig: (name: string, value: number | boolean) => void;
 }
 
@@ -78,6 +79,10 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     commands: [],
     closeAll: () => {
       station.sockets.forEach((socket) => socket.close(1000));
+    },
+    setState: (patch) => {
+      Object.assign(state, patch);
+      broadcast('radio.state', patch);
     },
     setRig: (name, value) => {
       const control = controls[name];
