@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:3000',
+    // Keep REST calls on page.route mocks even when the production worker claims the page.
+    serviceWorkers: 'block',
     trace: 'on-first-retry',
   },
   projects: [
