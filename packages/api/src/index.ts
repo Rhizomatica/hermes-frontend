@@ -98,6 +98,7 @@ export type {
   TripsResponse,
   RadioStatus,
   RadioState,
+  TxMeter,
   RadioProfile,
   RadioSettings,
   RadioSetArgs,

@@ -10,6 +10,7 @@ import { useAle } from '@hermes/ale';
 import AlePanel from '@/components/AlePanel';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
+import { useTxReadings } from '@/hooks/useTxReadings';
 import { usePtt } from '@/hooks/usePtt';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
@@ -56,6 +57,7 @@ export default function RadioPage() {
     send,
   } = useRadio();
 
+  const readings = useTxReadings(state);
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
@@ -246,6 +248,7 @@ export default function RadioPage() {
 
           <StatusStrip
             state={state}
+            swr={readings.swr}
             onResetProtection={
               disabled ? undefined : () => void run(() => send('radio.reset_protection'))
             }
@@ -263,8 +266,8 @@ export default function RadioPage() {
           <div className="space-y-1">
             {state && <TxAlerts state={state} />}
             {state?.tx && <div role="status" className="text-center font-mono text-sm font-bold text-error">
-              TX · {state.frequency_hz / 1000} kHz · FWD {state.fwd_w?.toFixed(1) ?? '—'} W
-              {' · '}REF {state.ref_w?.toFixed(1) ?? '—'} W · {t('swr')} {state.swr?.toFixed(1) ?? '—'}
+              TX · {state.frequency_hz / 1000} kHz · FWD {readings.forward}
+              {' · '}REF {readings.reflected} · {t('swr')} {readings.swr}
             </div>}
             {state && <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold">
               <span>{t('profile')} {state.active_profile} · {(tune.frequency ?? state.frequency_hz) / 1000} kHz {state.mode}</span>

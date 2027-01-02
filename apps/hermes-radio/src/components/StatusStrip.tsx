@@ -8,6 +8,7 @@ import { formatSMeter } from '@/lib/radioFormat';
 
 interface StatusStripProps {
   state: RadioState | null;
+  swr: string;
   onResetProtection?: () => void;
 }
 
@@ -60,7 +61,7 @@ function Readout({ label, value, tone, live, icon, divider }: ReadoutProps) {
  * with an internal divider grid. Missing readings render as an em dash, never
  * as zero.
  */
-export default function StatusStrip({ state, onResetProtection }: StatusStripProps) {
+export default function StatusStrip({ state, swr, onResetProtection }: StatusStripProps) {
   const t = useTranslations('radio');
   const tx = state?.tx;
 
@@ -84,12 +85,12 @@ export default function StatusStrip({ state, onResetProtection }: StatusStripPro
           />
           <Readout
             label={t('swr')}
-            value={state?.swr != null ? state.swr.toFixed(1) : '—'}
+            value={swr}
             icon={<Waves className="h-3.5 w-3.5" />}
             divider={dividerFor(2)}
           />
           <Readout
-            label={t('power')}
+            label={t('drive')}
             value={state?.power != null ? `${state.power}%` : '—'}
             icon={<Zap className="h-3.5 w-3.5" />}
             divider={dividerFor(3)}

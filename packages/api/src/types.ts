@@ -317,6 +317,30 @@ export interface Problem {
 /** Operating modes from `Mode` in api-rest.yaml. */
 export type Mode = 'LSB' | 'USB' | 'CW' | 'FM' | 'AM' | 'DRM' | 'FT8' | 'JS8' | 'RTTY' | 'DSTAR';
 
+/** One atomic radio.state poll. A valid forward reading need not have an SWR. */
+export interface TxMeter {
+  tx: boolean;
+  tx_valid: boolean;
+  tx_epoch: number;
+  seq: number;
+  age_ms: number | null;
+  fresh: boolean;
+  valid: boolean;
+  fwd_valid: boolean;
+  swr_valid: boolean;
+  fwd_unit: 'W';
+  swr_unit: 'ratio';
+  fwd_w: number | null;
+  swr: number | null;
+  bridge?: {
+    fwd_raw: number;
+    ref_raw: number;
+    compensation: number;
+    fwd_mw: number | null;
+    ref_mw: number | null;
+  };
+}
+
 /**
  * Live radio state (`radio.state` topic and `GET /api/v2/radio`).
  *
@@ -330,6 +354,7 @@ export interface RadioState {
   frequency_hz: number;
   mode: Mode;
   power?: number;
+  tx_meter?: TxMeter;
   swr?: number | null;
   fwd_w?: number | null;
   ref_w?: number | null;
