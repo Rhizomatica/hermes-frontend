@@ -6,6 +6,7 @@ export { default as LoadingSpinner, InlineSpinner } from './LoadingSpinner';
 export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as SearchInput } from './SearchInput';
 export { default as PasswordDialog } from './PasswordDialog';
+export { default as Modal } from './Modal';
 export { default as PageContainer, type PageWidth, type PagePaddingY } from './PageContainer';
 export { default as PageShell, APP_BACKGROUND_CLASS } from './PageShell';
 export { default as AppHeader } from './AppHeader';

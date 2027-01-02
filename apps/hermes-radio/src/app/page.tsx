@@ -10,7 +10,6 @@ import { useAle } from '@hermes/ale';
 import AlePanel from '@/components/AlePanel';
 import { useRadio } from '@/providers/RadioProvider';
 import { useTune } from '@/hooks/useTune';
-import { usePanelPreference } from '@/hooks/usePanelPreference';
 import { usePtt } from '@/hooks/usePtt';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useAudioPreference } from '@/hooks/useAudioPreference';
@@ -26,8 +25,7 @@ import ProfilePicker from '@/components/ProfilePicker';
 import PttButton from '@/components/PttButton';
 import AudioControls from '@/components/AudioControls';
 import LevelsStrip from '@/components/LevelsStrip';
-import RigControlsPanel from '@/components/RigControlsPanel';
-import Collapsible from '@/components/Collapsible';
+import RigControlsModal from '@/components/RigControlsModal';
 
 const CONNECTION_LABELS = {
   connecting: 'stateConnecting',
@@ -61,7 +59,7 @@ export default function RadioPage() {
   const stepHz = selectedStep ?? settings?.step_hz ?? 1_000;
   const [actionError, setActionError] = useState<string | null>(null);
   const toolsRef = useRef<HTMLElement>(null);
-  const [rigOpen, toggleRig] = usePanelPreference('rigControls');
+  const [rigOpen, setRigOpen] = useState(false);
   const [pttMode, setPttMode] = useState<'hold' | 'latch'>('hold');
   const { state: ale } = useAle();
   const operator = role === 'admin' || role === 'operator';
@@ -124,7 +122,15 @@ export default function RadioPage() {
     onPttRelease: () => ptt.release(),
     pttArmed: canTalk && pttMode === 'hold',
     keyed: ptt.keyed,
-    enabled: controls && !state.tx && !ale?.call_waiting && (!ale?.owner || ale.owner === 'none'),
+    // The rig-controls modal is a dialog outside the editable-target check, so
+    // gate new tuning/PTT presses while it is open. Escape/keyup release are
+    // handled before this flag, so an in-progress or latched TX stays stoppable.
+    enabled:
+      controls &&
+      !state.tx &&
+      !ale?.call_waiting &&
+      (!ale?.owner || ale.owner === 'none') &&
+      !rigOpen,
   });
 
   const router = useRouter();
@@ -321,19 +327,24 @@ export default function RadioPage() {
           />
 
           {state && (
-            <Collapsible
-              label={t('rigControls')}
-              icon={<SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden />}
-              title={t('rigControls')}
-              open={rigOpen}
-              onToggle={() => {
-                if (!rigOpen && toolsRef.current) toolsRef.current.scrollTop = 0;
-                toggleRig();
-              }}
-              bodyId="rig-panel"
-            >
-              <RigControlsPanel rig={rig} disabled={disabled || ptt.keyed} />
-            </Collapsible>
+            <>
+              <button
+                type="button"
+                disabled={ptt.keyed}
+                onClick={() => setRigOpen(true)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-elevated disabled:opacity-40"
+                style={{ minHeight: '44px' }}
+              >
+                <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+                {t('rigControls')}
+              </button>
+              <RigControlsModal
+                rig={rig}
+                disabled={disabled || ptt.keyed}
+                open={rigOpen && !ptt.keyed}
+                onClose={() => setRigOpen(false)}
+              />
+            </>
           )}
 
           <ProfilePicker

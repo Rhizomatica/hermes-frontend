@@ -158,6 +158,7 @@ test.describe('operating screen', () => {
     await page.mouse.down();
 
     await expect(page.getByRole('button', { name: /stop tx/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Rig controls/i })).toBeDisabled();
     const ptt = (await sentCommands(page)).find((c) => c.cmd === 'radio.ptt');
     expect(ptt?.args).toEqual({ on: true });
 
@@ -194,9 +195,36 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
-    await page.getByRole('button', { name: /Rig controls/i }).click();
+    // Promoted AF renders in the always-visible levels strip.
     await expect(page.getByRole('slider', { name: 'AF' })).toBeVisible();
+    // Secondary controls are organised in the rig controls modal.
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(page.getByRole('switch', { name: 'NB' })).toBeVisible();
+  });
+
+  test('isolates failed CAT reads and loads VOX beyond the live watch', async ({ page }) => {
+    const levels = Object.fromEntries(
+      Array.from({ length: 28 }, (_, i) => ['L' + i, { kind: 'level', value: 0.3 }]),
+    );
+    await setup(page, {
+      controls: {
+        AF: { kind: 'level', value: 0.5 },
+        APF: { kind: 'level', value: 0 },
+        IF: { kind: 'level', value: 0 },
+        RF: { kind: 'level', value: 0.9 },
+        ...levels,
+        VOX: { kind: 'func', value: true },
+      },
+      failedReads: ['APF', 'IF'],
+    });
+    await page.goto('/');
+    await expect(page.getByRole('slider', { name: 'RF', exact: true })).toHaveValue('0.9');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    await expect(page.getByRole('switch', { name: 'VOX' })).toBeChecked();
+    const commands = await sentCommands(page);
+    const watched = commands.find((c) => c.cmd === 'rig.watch')?.args.names;
+    expect(watched).toEqual(['AF', 'RF', ...Object.keys(levels)]);
+    expect(commands.some((c) => c.cmd === 'rig.set')).toBe(false);
   });
 
   test('remembers rig controls across reloads without changing the radio', async ({ page }) => {
@@ -208,24 +236,18 @@ test.describe('operating screen', () => {
     });
     await page.goto('/');
 
-    const panel = page.getByRole('button', { name: /Rig controls/i });
-    const gain = page.getByRole('slider', { name: /Receive gain/i });
+    // Promoted RF renders in the always-visible strip; MICGAIN lives in the modal.
+    const gain = page.getByRole('slider', { name: 'RF' });
+    await expect(gain).toHaveValue('0.75');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     const mic = page.getByRole('slider', { name: 'MICGAIN' });
-    await panel.click();
-    await expect(gain).toBeVisible();
-    await page.getByRole('button', { name: /More controls/i }).click();
     await expect(mic).toBeVisible();
 
     await page.reload();
-    await expect(panel).toHaveAttribute('aria-expanded', 'true');
     await expect(gain).toHaveValue('0.75');
+    await page.getByRole('button', { name: /Rig controls/i }).click();
     await expect(mic).toBeVisible();
     expect((await sentCommands(page)).filter(({ cmd }) => ['rig.set', 'radio.set', 'radio.ptt'].includes(cmd))).toEqual([]);
-
-    await panel.click();
-    await page.reload();
-    await expect(panel).toHaveAttribute('aria-expanded', 'false');
-    await expect(gain).toBeHidden();
   });
 
   test('setting a rig control sends rig.set', async ({ page }) => {
@@ -247,5 +269,28 @@ test.describe('operating screen', () => {
       .toBe(true);
     const set = (await sentCommands(page)).find((c) => c.cmd === 'rig.set');
     expect(set?.args).toEqual({ name: 'NB', value: true });
+  });
+
+  test('rig controls modal swallows operating hotkeys', async ({ page }) => {
+    await setup(page, {
+      controls: {
+        AF: { kind: 'level', value: 0.5 },
+        NB: { kind: 'func', value: false },
+      },
+    }, 'headset');
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /Rig controls/i }).click();
+    const heading = page.getByRole('heading', { name: 'Rig controls' });
+    await expect(heading).toBeVisible();
+    // Click the non-focusable heading so focus lands on the dialog (not a
+    // button/input); the window hotkeys must still not key or tune the radio.
+    await heading.click();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Space');
+
+    const commands = await sentCommands(page);
+    expect(commands.some((c) => c.cmd === 'radio.set')).toBe(false);
+    expect(commands.some((c) => c.cmd === 'radio.ptt')).toBe(false);
   });
 });

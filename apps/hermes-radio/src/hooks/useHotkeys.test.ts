@@ -74,6 +74,12 @@ describe('useHotkeys', () => {
     expect(idle.options.onPttRelease).not.toHaveBeenCalled();
   });
 
+  it('still releases on Escape while transmitting when the modal disables presses', () => {
+    const { options } = setup({ keyed: true, enabled: false });
+    key('keydown', 'Escape');
+    expect(options.onPttRelease).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores shortcuts while typing in an input', () => {
     const { options } = setup();
     const input = document.createElement('input');

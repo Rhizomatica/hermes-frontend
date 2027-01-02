@@ -27,6 +27,8 @@ export interface FakeStationOptions {
   state?: Record<string, unknown>;
   /** Controls the fake rig reports, keyed by Hamlib token name. */
   controls?: Record<string, FakeRigControl>;
+  /** Advertised names that refuse CAT reads in the current mode. */
+  failedReads?: string[];
   /** Reply to `rtc.offer` with `not_supported` (no WebRTC build). */
   noWebRtc?: boolean;
   /** Reply to `radio.ptt` with this error code (e.g. `no_ptt`, `busy`). */
@@ -68,6 +70,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     ...(options.state ?? {}),
   };
   const controls: Record<string, FakeRigControl> = { ...(options.controls ?? {}) };
+  let watched: string[] = [];
   let seq = 1;
 
   const station: FakeStation = {
@@ -109,6 +112,23 @@ export function installFakeStation(options: FakeStationOptions = {}) {
     return values;
   }
 
+  // The capability list for `rig.controls`: levels, then functions, then
+  // parameters, each with a plausible range. Derived from the test's controls.
+  function rigCapabilities(): Array<Record<string, unknown>> {
+    const order: Record<RigControlKind, number> = { level: 0, func: 1, parm: 2 };
+    return Object.entries(controls)
+      .sort(([, a], [, b]) => order[a.kind] - order[b.kind])
+      .map(([name, control]) => {
+        if (control.kind === 'func') {
+          return { name, kind: 'func', type: 'bool', get: true, set: true, min: null, max: null, step: null };
+        }
+        if (control.kind === 'parm') {
+          return { name, kind: 'parm', type: 'int', get: true, set: true, min: 0, max: 100, step: 1 };
+        }
+        return { name, kind: 'level', type: 'float', get: true, set: true, min: 0, max: 1, step: 0.01 };
+      });
+  }
+
   class FakeWebSocket implements FakeSocket {
     static CONNECTING = 0;
     static OPEN = 1;
@@ -141,6 +161,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           'radio.select_profile',
           'radio.ptt',
           'radio.reset_protection',
+          'rig.controls',
           'rig.get',
           'rig.set',
           'rig.watch',
@@ -175,7 +196,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
             broadcast('radio.state', { ...state }, true);
           } else if (topic === 'radio.rig') {
             this.reply(frame.id, true, {});
-            broadcast('radio.rig', rigValues(), true);
+            broadcast('radio.rig', rigValues(watched), true);
           }
         }
         return;
@@ -216,9 +237,17 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           broadcast('radio.state', { protection: false });
           return;
         }
+        case 'rig.controls': {
+          this.reply(id, true, { controls: rigCapabilities() });
+          return;
+        }
         case 'rig.get': {
           const names = (args.names as string[] | undefined) ?? [];
           for (const name of names) {
+            if (options.failedReads?.includes(name)) {
+              this.replyError(id, 'rig_timeout', name + ': CAT read failed');
+              return;
+            }
             if (!controls[name]) {
               this.replyError(id, 'not_supported', `${name}: this rig has no such control`);
               return;
@@ -241,6 +270,7 @@ export function installFakeStation(options: FakeStationOptions = {}) {
           return;
         }
         case 'rig.watch': {
+          watched = args.names as string[];
           this.reply(id, true, { names: args.names, interval_ms: args.interval_ms ?? 1000 });
           return;
         }

@@ -1,14 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import type { RigValues } from '@hermes/api';
+import type { RigControlInfo, RigValues } from '@hermes/api';
 import {
-  buildControls,
+  applyRigValues,
+  controlsFromCapabilities,
+  dropRigNames,
   formatRigNumber,
   mergeRigValues,
+  namesInRigValues,
+  readableNames,
   readRigValue,
-  seedFor,
-  seedNames,
-  RIG_CONTROL_SEED,
 } from './rigControls';
+
+function info(partial: Partial<RigControlInfo> & { name: string }): RigControlInfo {
+  return {
+    kind: 'level',
+    type: 'float',
+    get: true,
+    set: true,
+    min: null,
+    max: null,
+    step: null,
+    ...partial,
+  };
+}
 
 describe('readRigValue', () => {
   it('reads a level', () => {
@@ -57,50 +71,183 @@ describe('mergeRigValues', () => {
   });
 });
 
-describe('seedFor / seedNames', () => {
-  it('finds a seed by name', () => {
-    expect(seedFor('AF')?.kind).toBe('level');
-    expect(seedFor('DOES_NOT_EXIST')).toBeUndefined();
+describe('namesInRigValues', () => {
+  it('collects names from all three buckets', () => {
+    expect(
+      namesInRigValues({ levels: { AF: 0.5 }, funcs: { NB: true }, parms: { ANN: 1 } }),
+    ).toEqual(new Set(['AF', 'NB', 'ANN']));
   });
 
-  it('returns names in seed order', () => {
-    expect(seedNames()).toEqual(RIG_CONTROL_SEED.map((entry) => entry.name));
+  it('returns an empty set for a null payload', () => {
+    expect(namesInRigValues(null)).toEqual(new Set());
+    expect(namesInRigValues(undefined)).toEqual(new Set());
   });
 });
 
-describe('buildControls', () => {
-  it('only includes controls present in values', () => {
-    const values: RigValues = { levels: { AF: 0.5 }, funcs: { NB: true } };
-    const controls = buildControls(values);
-    expect(controls.map((c) => c.name).sort()).toEqual(['AF', 'NB']);
+describe('dropRigNames', () => {
+  it('removes names from every bucket', () => {
+    const values = { levels: { AF: 0.5, RF: 0.3 }, funcs: { NB: true }, parms: { ANN: 1 } };
+    expect(dropRigNames(values, ['AF', 'NB'])).toEqual({
+      levels: { RF: 0.3 },
+      funcs: {},
+      parms: { ANN: 1 },
+    });
   });
 
-  it('uses the discovered kind, not the seed hint', () => {
-    // NB is seeded as a func but reported under levels here; the real bucket wins.
-    const values: RigValues = { levels: { NB: 0.7 } };
-    const [control] = buildControls(values);
-    expect(control.kind).toBe('level');
+  it('returns the input unchanged when no names are dropped', () => {
+    const values = { levels: { AF: 0.5 } };
+    expect(dropRigNames(values, [])).toBe(values);
+  });
+});
+
+describe('controlsFromCapabilities', () => {
+  it('maps a capability to a control with a null value', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'AF', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+    ]);
+    expect(control).toEqual({
+      name: 'AF',
+      kind: 'level',
+      range: { float: true, min: 0, max: 1, step: 0.01 },
+      choices: null,
+      settable: true,
+      conflicting: false,
+      value: null,
+    });
   });
 
-  it('orders core controls first', () => {
-    const values: RigValues = {
-      levels: { AF: 0.5, MICGAIN: 0.3 },
-      funcs: { NB: true },
-    };
-    const controls = buildControls(values);
-    expect(controls[0].name).toBe('AF');
-    expect(controls[0].core).toBe(true);
-    expect(controls.some((c) => c.name === 'MICGAIN' && !c.core)).toBe(true);
+  it('carries a fixed-choice control\'s choices through', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'AGC', kind: 'level', type: 'int', min: 0, max: 5, step: 1, choices: [0, 2, 3, 5] }),
+    ]);
+    expect(control.choices).toEqual([0, 2, 3, 5]);
   });
 
-  it('marks read-only controls as not settable', () => {
-    const values: RigValues = { levels: { STRENGTH: 12 } };
-    const [control] = buildControls(values);
+  it('disables a name reported under more than one kind', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NR', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+    ]);
+    const level = controls.find((c) => c.kind === 'level');
+    const func = controls.find((c) => c.kind === 'func');
+    expect(level?.conflicting).toBe(true);
+    expect(level?.settable).toBe(false);
+    expect(func?.conflicting).toBe(true);
+    expect(func?.settable).toBe(false);
+  });
+
+  it('leaves a discrete control read-only while the daemon withholds its choices', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'AGC', kind: 'level', type: 'int', min: 0, max: 5, step: 1 }),
+    ]);
     expect(control.settable).toBe(false);
   });
 
-  it('returns an empty list for null values', () => {
-    expect(buildControls(null)).toEqual([]);
+  it('gives a function no range and carries its settability', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'NB', kind: 'func', type: 'bool', min: null, max: null, step: null, set: false }),
+    ]);
+    expect(control.range).toBeNull();
+    expect(control.settable).toBe(false);
+  });
+
+  it('marks an integer level as a stepper', () => {
+    const [control] = controlsFromCapabilities([
+      info({ name: 'PREAMP', kind: 'level', type: 'int', min: 0, max: 20, step: 10 }),
+    ]);
+    expect(control.range).toEqual({ float: false, min: 0, max: 20, step: 10 });
+  });
+
+  it('normalises a zero step: floats to hundredths, integers to one', () => {
+    const [floatControl] = controlsFromCapabilities([
+      info({ name: 'AF', kind: 'level', type: 'float', min: 0, max: 1, step: 0 }),
+    ]);
+    expect(floatControl.range?.step).toBe(0.01);
+
+    const [intControl] = controlsFromCapabilities([
+      info({ name: 'RIT', kind: 'level', type: 'int', min: -999, max: 999, step: 0 }),
+    ]);
+    expect(intControl.range?.step).toBe(1);
+  });
+
+  it('gives a level without a range a null range', () => {
+    const [control] = controlsFromCapabilities([info({ name: 'AF', type: 'float', min: null, max: null })]);
+    expect(control.range).toBeNull();
+  });
+
+  it('preserves the daemon order', () => {
+    const names = controlsFromCapabilities([
+      info({ name: 'AF', kind: 'level' }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+      info({ name: 'ANN', kind: 'parm' }),
+    ]).map((c) => c.name);
+    expect(names).toEqual(['AF', 'NR', 'ANN']);
+  });
+});
+
+describe('readableNames', () => {
+  it('keeps only readable controls, in order', () => {
+    const infos = [
+      info({ name: 'AF', get: true }),
+      info({ name: 'TUNER', kind: 'func', type: 'bool', get: false }),
+      info({ name: 'RF', get: true }),
+    ];
+    expect(readableNames(infos)).toEqual(['AF', 'RF']);
+  });
+
+  it('deduplicates a name reported under more than one kind', () => {
+    const infos = [
+      info({ name: 'NR', kind: 'level', get: true }),
+      info({ name: 'NR', kind: 'func', type: 'bool', get: true }),
+    ];
+    expect(readableNames(infos)).toEqual(['NR']);
+  });
+});
+
+describe('applyRigValues', () => {
+  it('fills in values by name and keeps others null', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'AF', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+    ]);
+    const applied = applyRigValues(controls, { levels: { AF: 0.6 } });
+    expect(applied.find((c) => c.name === 'AF')?.value).toBe(0.6);
+    expect(applied.find((c) => c.name === 'NR')?.value).toBeNull();
+  });
+
+  it('returns a copy when values are null', () => {
+    const controls = controlsFromCapabilities([info({ name: 'AF' })]);
+    const applied = applyRigValues(controls, null);
+    expect(applied).toEqual(controls);
+    expect(applied).not.toBe(controls);
+  });
+
+  it('leaves conflicting (multi-kind) names untouched', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NR', kind: 'level', type: 'float', min: 0, max: 1, step: 0.01 }),
+      info({ name: 'NR', kind: 'func', type: 'bool' }),
+    ]);
+    const applied = applyRigValues(controls, { levels: { NR: 0.6 }, funcs: { NR: true } });
+    expect(applied.every((c) => c.value === null)).toBe(true);
+  });
+
+  it('ignores a value reported under the wrong kind', () => {
+    const controls = controlsFromCapabilities([
+      info({ name: 'NB', kind: 'func', type: 'bool' }),
+    ]);
+    // The daemon put the func's name in the levels bucket.
+    const applied = applyRigValues(controls, { levels: { NB: 1 } });
+    expect(applied.find((c) => c.name === 'NB')?.value).toBeNull();
+  });
+
+  it('ignores a value of the wrong type', () => {
+    const funcs = controlsFromCapabilities([info({ name: 'NB', kind: 'func', type: 'bool' })]);
+    const badFunc = applyRigValues(funcs, { funcs: { NB: 1 as unknown as boolean } });
+    expect(badFunc.find((c) => c.name === 'NB')?.value).toBeNull();
+
+    const levels = controlsFromCapabilities([info({ name: 'AF', kind: 'level', type: 'float' })]);
+    const badLevel = applyRigValues(levels, { levels: { AF: true as unknown as number } });
+    expect(badLevel.find((c) => c.name === 'AF')?.value).toBeNull();
   });
 });
 

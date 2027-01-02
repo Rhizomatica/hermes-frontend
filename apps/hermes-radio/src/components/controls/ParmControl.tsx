@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import { formatRigNumber, type RigControl } from '@/lib/rigControls';
+import { clampToRange, formatRigNumber, type RigControl } from '@/lib/rigControls';
 
 export interface ParmControlProps {
   control: RigControl;
@@ -23,15 +23,17 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
   const range = control.range;
   const step = range?.step ?? 1;
   const interactive = !disabled && control.settable;
+  const atMin = value !== null && range?.min != null && value <= range.min;
+  const atMax = value !== null && range?.max != null && value >= range.max;
 
   return (
     <div className="flex items-center gap-1.5">
       <button
         type="button"
         aria-label={`${control.name} −`}
-        disabled={!interactive}
+        disabled={!interactive || atMin}
         onClick={() => {
-          onSet((value ?? 0) - step);
+          onSet(clampToRange((value ?? 0) - step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"
@@ -45,9 +47,9 @@ export default function ParmControl({ control, disabled = false, onSet, onCommit
       <button
         type="button"
         aria-label={`${control.name} +`}
-        disabled={!interactive}
+        disabled={!interactive || atMax}
         onClick={() => {
-          onSet((value ?? 0) + step);
+          onSet(clampToRange((value ?? 0) + step, range));
           onCommit();
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-elevated disabled:opacity-40"

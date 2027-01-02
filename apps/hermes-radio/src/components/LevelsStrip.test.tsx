@@ -12,7 +12,6 @@ function level(name: string, value: number): RigControl {
     range: { float: true, min: 0, max: 1, step: 0.01 },
     settable: true,
     value,
-    core: true,
   };
 }
 
@@ -47,6 +46,17 @@ describe('LevelsStrip', () => {
     mount({ af: level('AF', 0.4), rf: level('RF', 0.6) });
     expect(screen.getByText('AF · Radio speaker / headphones')).toBeTruthy();
     expect(screen.getByText('RF · Receive gain')).toBeTruthy();
+  });
+
+  it('keeps the AF and RF labels but hides sliders without a valid reading', () => {
+    mount({
+      af: { ...level('AF', 0.4), unavailable: true },
+      rf: { ...level('RF', 0.6), value: null },
+    });
+    expect(screen.getByText('AF · Radio speaker / headphones')).toBeTruthy();
+    expect(screen.getByText('RF · Receive gain')).toBeTruthy();
+    expect(screen.queryAllByRole('slider')).toHaveLength(1); // browser volume only
+    expect(screen.getByText(messages.radio.rigUnavailable)).toBeTruthy();
   });
 
   it('shows TX drive only when power is known', () => {

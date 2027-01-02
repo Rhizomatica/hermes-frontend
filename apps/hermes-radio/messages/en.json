@@ -122,8 +122,7 @@
     "rigParms": "Parameters",
     "rigOn": "On",
     "rigOff": "Off",
-    "rigMore": "More controls",
-    "rigLess": "Fewer controls",
+    "rigUnavailable": "Unavailable",
     "spectrum": "Spectrum"
   },
   "common": {
@@ -131,6 +130,7 @@
     "themeToggle": "Toggle theme",
     "localeToggle": "Change language",
     "logout": "Sign out",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "close": "Close"
   }
 }

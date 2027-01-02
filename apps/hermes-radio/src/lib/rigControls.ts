@@ -1,18 +1,13 @@
-import type { RigControlKind, RigValues } from '@hermes/api';
+import type { RigControlInfo, RigControlKind, RigValues } from '@hermes/api';
 
 /**
- * Rig-control model and seed vocabulary.
+ * Rig-control model, built from the daemon's `rig.controls` capability list.
  *
- * The daemon has no `rig.controls` command yet (gap G1 in the contract plan),
- * so the app cannot enumerate a rig's controls, ranges or settability. Until
- * that lands, this module carries a small, documented seed of well-known
- * Hamlib token names (radiod's control vocabulary, `radio/radio_controls.h`)
- * that the UI probes with `rig.get`. A control the rig does not report is
- * absent, never rendered as a disabled placeholder.
- *
- * The seed's `kind` and `range` are hints only: `rig.get`/`radio.rig` place
- * each value under the bucket of its real kind (`levels`/`funcs`/`parms`), and
- * that is authoritative.
+ * The daemon enumerates the rig's controls (name, kind, value type, whether
+ * they can be read and set, and their range) without reading the rig; live
+ * values arrive separately from `rig.get` and the `radio.rig` topic. The UI
+ * is therefore driven entirely by the rig's own capability list — no seed
+ * vocabulary, no per-model table.
  */
 
 /** How a level or parameter value is rendered and edited. */
@@ -24,75 +19,105 @@ export interface RigControlRange {
   step: number;
 }
 
-/** A candidate control from the seed vocabulary. */
-export interface RigControlSeed {
-  name: string;
-  kind: RigControlKind;
-  /** Rendering hint for levels/parameters; absent for functions (switches). */
-  range?: RigControlRange;
-  /** False for read-only controls (e.g. meters). Defaults to true. */
-  settable?: boolean;
-  /** Shown in the primary list rather than behind "More controls". */
-  core?: boolean;
-}
-
-/** A discovered control: seed metadata merged with the live value. */
+/** A discovered control: the daemon's capabilities plus its live value. */
 export interface RigControl {
   name: string;
   kind: RigControlKind;
   range: RigControlRange | null;
+  /** Valid discrete choices; when present the control is a fixed-choice
+   * selector. Null means a free-range slider/stepper. */
+  choices?: number[] | null;
   settable: boolean;
   value: number | boolean | null;
-  core: boolean;
+  /** True when the same name appears under more than one kind (e.g. an
+   * IC-7100 `NR` reported as both level and func). Such a control cannot be
+   * read or set unambiguously, so it is disabled and shown as unknown. */
+  conflicting?: boolean;
+  /** True when the last read failed; the value is stale or absent. */
+  unavailable?: boolean;
 }
 
-const FLOAT = (min: number, max: number, step: number): RigControlRange => ({
-  float: true,
-  min,
-  max,
-  step,
-});
-
-const INT = (min: number, max: number, step: number): RigControlRange => ({
-  float: false,
-  min,
-  max,
-  step,
-});
+/**
+ * The editing range for one capability entry. Functions have no range; a
+ * level/parameter uses the rig's min/max/step. A missing or zero step is
+ * normalised so widgets still move: floats step in hundredths of the span,
+ * integers step by one.
+ */
+function rangeFor(info: RigControlInfo): RigControlRange | null {
+  if (info.type === 'bool' || info.min == null || info.max == null) return null;
+  const float = info.type === 'float';
+  let step = info.step ?? 0;
+  if (float) {
+    if (step <= 0) step = (info.max - info.min) / 100;
+  } else if (step <= 0) {
+    step = 1;
+  }
+  return { float, min: info.min, max: info.max, step };
+}
 
 /**
- * Seed vocabulary, ordered for the UI. `kind`/`range` mirror the daemon's
- * stub and Hamlib conventions; discovery is authoritative. Replace this seed
- * with `rig.controls` once the daemon exposes it.
+ * Temporary read-only guard for discrete controls whose valid choices the
+ * daemon does not yet report via `rig.controls` `choices`. Until radiod sends
+ * `choices`, stepping a free-range integer control can land on a value the rig
+ * rejects (e.g. the sBitx AGC maps `4` → Off). Remove each name here as the
+ * daemon starts reporting its `choices` — see PR #19 review (rafael2k).
  */
-export const RIG_CONTROL_SEED: readonly RigControlSeed[] = [
-  { name: 'RFPOWER', kind: 'level', range: FLOAT(0, 1, 0.01), core: true },
-  { name: 'AF', kind: 'level', range: FLOAT(0, 1, 0.01), core: true },
-  { name: 'RF', kind: 'level', range: FLOAT(0, 1, 0.01), core: true },
-  { name: 'MICGAIN', kind: 'level', range: FLOAT(0, 1, 0.01) },
-  { name: 'SQUELCH', kind: 'level', range: FLOAT(0, 1, 0.01) },
-  { name: 'VOXGAIN', kind: 'level', range: FLOAT(0, 1, 0.01) },
-  { name: 'NOTCHF', kind: 'level', range: FLOAT(0, 1, 0.01) },
-  { name: 'PREAMP', kind: 'level', range: INT(0, 20, 10) },
-  { name: 'ATT', kind: 'level', range: INT(0, 30, 10) },
-  { name: 'STRENGTH', kind: 'level', range: INT(-54, 60, 1), settable: false },
-  { name: 'NB', kind: 'func', core: true },
-  { name: 'COMP', kind: 'func' },
-  { name: 'VOX', kind: 'func' },
-  { name: 'TUNER', kind: 'func' },
-  { name: 'RIT', kind: 'func' },
-  { name: 'XIT', kind: 'func' },
-  { name: 'NR', kind: 'func' },
-  { name: 'ANF', kind: 'func' },
-  { name: 'APF', kind: 'func' },
-  { name: 'KEYER', kind: 'func' },
-  { name: 'BACKLIGHT', kind: 'parm', range: FLOAT(0, 1, 0.01) },
-  { name: 'ANN', kind: 'parm', range: INT(0, 1, 1) },
-];
+const DISCRETE_PENDING_CHOICES = new Set(['AGC']);
 
-/** Look up a seed entry by name (case-sensitive, as Hamlib spells it). */
-export function seedFor(name: string): RigControlSeed | undefined {
-  return RIG_CONTROL_SEED.find((entry) => entry.name === name);
+/**
+ * Build the control model from a `rig.controls` reply, in the daemon's order
+ * (levels, then functions, then parameters, each by name). Values start null
+ * and are filled in by {@link applyRigValues} once the rig is read.
+ *
+ * A name reported under more than one kind is disabled (the wire API keys
+ * read/set by name only, so it cannot be addressed unambiguously). A discrete
+ * control whose `choices` the daemon has not reported yet is likewise left
+ * read-only.
+ */
+export function controlsFromCapabilities(infos: readonly RigControlInfo[]): RigControl[] {
+  const occurrences = new Map<string, number>();
+  for (const info of infos) occurrences.set(info.name, (occurrences.get(info.name) ?? 0) + 1);
+
+  return infos.map((info) => {
+    const conflicting = (occurrences.get(info.name) ?? 0) > 1;
+    const pendingChoices = info.choices == null && DISCRETE_PENDING_CHOICES.has(info.name);
+    return {
+      name: info.name,
+      kind: info.kind,
+      range: rangeFor(info),
+      choices: info.choices ?? null,
+      settable: info.set && !conflicting && !pendingChoices,
+      conflicting,
+      value: null,
+    };
+  });
+}
+
+/** The readable control names, in capability order, for `rig.get`/`rig.watch`. */
+export function readableNames(infos: readonly RigControlInfo[]): string[] {
+  const names = infos.filter((info) => info.get).map((info) => info.name);
+  return [...new Set(names)];
+}
+
+/**
+ * Apply live values (from `rig.get` / `radio.rig`) to the control model,
+ * matching by name. Controls the rig cannot read keep their previous value,
+ * and conflicting (multi-kind) names are left untouched because their value
+ * cannot be resolved unambiguously.
+ */
+export function applyRigValues(controls: readonly RigControl[], values: RigValues | null): RigControl[] {
+  if (!values) return [...controls];
+  return controls.map((control) => {
+    if (control.conflicting) return control;
+    const read = readRigValue(values, control.name);
+    // A value must match the control's kind and type. A name the daemon
+    // reports under the wrong bucket (or with the wrong shape) is ignored
+    // rather than applied, so it cannot corrupt the control's value.
+    const applies =
+      read?.kind === control.kind &&
+      (control.kind === 'func' ? typeof read.value === 'boolean' : Number.isFinite(read.value));
+    return applies ? { ...control, value: read.value } : control;
+  });
 }
 
 /**
@@ -125,38 +150,36 @@ export function mergeRigValues(a: RigValues | null, b: RigValues | null): RigVal
   };
 }
 
-/**
- * Build the visible control list from the live values and the seed. Only
- * controls present in `values` are returned; the seed supplies kind/range
- * fallbacks and the core/read-only flags. Ordered: core first, then by the
- * seed's order.
- */
-export function buildControls(
-  values: RigValues | null,
-  seed: readonly RigControlSeed[] = RIG_CONTROL_SEED,
-): RigControl[] {
-  if (!values) return [];
-
-  const controls: RigControl[] = [];
-  for (const entry of seed) {
-    const read = readRigValue(values, entry.name);
-    if (!read) continue;
-    controls.push({
-      name: entry.name,
-      kind: read.kind,
-      range: entry.range ?? null,
-      settable: entry.settable !== false,
-      value: read.value,
-      core: entry.core === true,
-    });
-  }
-
-  return controls.sort((a, b) => Number(b.core) - Number(a.core));
+/** The set of control names present in a rig-value payload. */
+export function namesInRigValues(values: RigValues | null | undefined): Set<string> {
+  if (!values) return new Set();
+  return new Set([
+    ...Object.keys(values.levels ?? {}),
+    ...Object.keys(values.funcs ?? {}),
+    ...Object.keys(values.parms ?? {}),
+  ]);
 }
 
-/** All distinct seed names, in seed order (the candidate probe list). */
-export function seedNames(seed: readonly RigControlSeed[] = RIG_CONTROL_SEED): string[] {
-  return seed.map((entry) => entry.name);
+/** Remove the given names from every bucket of a rig-value payload. */
+export function dropRigNames(values: RigValues | null, names: readonly string[]): RigValues {
+  if (!values) return { levels: {}, funcs: {}, parms: {} };
+  if (names.length === 0) return values;
+  const drop = new Set(names);
+  const filter = <T>(record: Record<string, T> | undefined): Record<string, T> => {
+    const next: Record<string, T> = {};
+    for (const [key, value] of Object.entries(record ?? {})) {
+      if (!drop.has(key)) next[key] = value;
+    }
+    return next;
+  };
+  return { levels: filter(values.levels), funcs: filter(values.funcs), parms: filter(values.parms) };
+}
+
+/** Clamp a value into the control's advertised range. */
+export function clampToRange(value: number, range: RigControl['range']): number {
+  if (range && range.min != null && value < range.min) return range.min;
+  if (range && range.max != null && value > range.max) return range.max;
+  return value;
 }
 
 /**
