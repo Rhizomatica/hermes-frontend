@@ -43,13 +43,17 @@ it('requests the station stream as well as registering the local decoder', () =>
   expect(detach).toHaveBeenCalledTimes(2);
 });
 
-it('scrolls on the audio time grid with dim holds and empty rows on packet loss', () => {
+it.each([
+  [76, 28], // Two lines of TX warnings on an 800 × 480 display.
+  [100, 40],
+  [200, 124],
+])('keeps scrolling history on a %i px canvas, including gaps on packet loss', (height, historyRows) => {
   let tick!: FrameRequestCallback;
   vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { tick = fn; return 1; });
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   vi.spyOn(performance, 'now').mockReturnValue(10);
-  vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(height);
   const rows: number[][] = [];
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
@@ -70,6 +74,7 @@ it('scrolls on the audio time grid with dim holds and empty rows on packet loss'
   tick(50);
   tick(350);
   expect(rows).toHaveLength(3);
+  expect(rows[0]).toHaveLength(historyRows);
   expect(rows[0][0]).toBe(255);
   expect(rows[1].slice(0, 2)).toEqual([175, 255]);
   expect(rows[2].slice(0, 8)).toEqual([0, 0, 0, 0, 0, 0, 175, 255]);

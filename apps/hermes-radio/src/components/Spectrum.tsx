@@ -57,12 +57,17 @@ export default function Spectrum({ kind = 3, waterfallRows = 76, lsb = false,
     let lastPeak = 0;
     let peak = 0;
     const dpr = window.devicePixelRatio || 1;
-    const traceHeight = Math.round(TRACE * dpr);
+    let traceHeight: number;
     const axisHeight = Math.round(AXIS * dpr);
     const rowHeight = Math.max(1, Math.round(dpr));
     const resize = () => {
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      const rows = Math.max(1, canvas.clientHeight - TRACE - AXIS);
+      // Share a short canvas with the waterfall even when a warning takes
+      // another line. Keep the normal peak trace height on larger displays.
+      const available = Math.max(2, canvas.clientHeight - AXIS);
+      const traceRows = Math.min(TRACE, Math.floor(available / 2));
+      traceHeight = Math.round(traceRows * dpr);
+      const rows = available - traceRows;
       canvas.height = traceHeight + axisHeight + rows * rowHeight;
       history = ctx.createImageData(canvas.width, rows * rowHeight);
     };

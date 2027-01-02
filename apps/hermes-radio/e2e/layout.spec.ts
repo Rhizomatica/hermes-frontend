@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { installFakeStation } from './fake-station';
 
 /**
  * hermes-radio — canonical sBitx layout checks (800×480).
@@ -47,6 +48,36 @@ test.describe('800×480 radio layout', () => {
         body: JSON.stringify({ step_hz: 1000 }),
       }),
     );
+  });
+
+  test('keeps both plots in view in RX, TX and protection states', async ({ page }) => {
+    await page.addInitScript(installFakeStation, { state: { power: 3 } });
+    await page.goto('/');
+    const plots = page.locator('.radio-spectra canvas');
+    const ptt = page.getByRole('button', { name: /^PTT ·/i });
+    const check = async () => {
+      await expect(plots).toHaveCount(2);
+      for (const plot of await plots.all()) {
+        await expect(plot).toBeInViewport({ ratio: 0.99 });
+        expect((await plot.boundingBox())!.height).toBeGreaterThanOrEqual(60);
+      }
+      await expect(ptt).toBeInViewport({ ratio: 1 });
+    };
+
+    await expect(page.getByText('3%', { exact: true }).first()).toBeVisible();
+    await check();
+    await page.evaluate(() => {
+      // @ts-expect-error — test-only global bridge
+      window.__fakeStation.setState({ tx: true, power_alert: true, meter_alert: true });
+    });
+    await expect(page.getByText(/TX active · Power limit exceeded/)).toBeInViewport();
+    await check();
+    await page.evaluate(() => {
+      // @ts-expect-error — test-only global bridge
+      window.__fakeStation.setState({ tx: false, protection: true, power_alert: false, meter_alert: false });
+    });
+    await expect(page.getByRole('button', { name: 'Reset protection' })).toBeInViewport();
+    await check();
   });
 
   test('keeps PTT visible without scrolling', async ({ page }) => {
